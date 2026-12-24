@@ -266,6 +266,10 @@ export type AuthLogin201 = EnvelopeDto & {
   result: TokenDto;
 };
 
+export type AuthRefreshTokensHeaders = {
+  refreshToken: string;
+};
+
 export type AuthRefreshTokens200 = EnvelopeDto & {
   result: TokenDto;
 };

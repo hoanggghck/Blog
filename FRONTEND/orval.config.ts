@@ -35,6 +35,7 @@ export default defineConfig(async () => {
         client: 'axios-functions',
         httpClient: 'axios',
         clean: true,
+        headers: true,
         override: {
           enumGenerationType: 'union',
           mutator: { path: 'src/lib/base-api.private.ts', name: 'privateRequest' },

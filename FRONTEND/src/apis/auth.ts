@@ -10,6 +10,7 @@ import type {
   AuthLogin201,
   AuthLogout200,
   AuthRefreshTokens200,
+  AuthRefreshTokensHeaders,
   AuthRegister201,
   GoogleLoginDto,
   LoginDto,
@@ -43,10 +44,11 @@ import { privateRequest } from '../lib/base-api.private';
       );
     }
   export const authRefreshTokens = (
-
+    headers: AuthRefreshTokensHeaders,
  ) => {
       return publicRequest<AuthRefreshTokens200>(
-      {url: `/refresh`, method: 'GET'
+      {url: `/refresh`, method: 'GET',
+      headers
     },
       );
     }

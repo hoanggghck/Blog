@@ -81,14 +81,17 @@ export function useLogout() {
   const { clearUser } = useAuthenStore();
     return useMutation({
         mutationFn: async () => await authLogout(),
-        onSuccess: async (res) => {
-            sessionStorage.removeItem('accessToken')
-            removeCookies();
+        onSuccess: (res) => {
             toast.success(res.message);
-            clearUser();
         },
         onError: (err: any) => {
-            toast.error(err.response.data.message ?? 'Logout thất bại');
+            toast.error(err.response?.data?.message ?? 'Logout thất bại');
+        },
+        // Also on failure: a session the server already dropped must not stay in the browser.
+        onSettled: () => {
+            sessionStorage.removeItem('accessToken')
+            removeCookies();
+            clearUser();
         },
     });
 }
