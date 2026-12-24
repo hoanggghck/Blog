@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsEnum } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsEnum, IsString } from 'class-validator';
 import { BlogStatus } from '../enums/blog-status.enum';
 
 export class CreateBlogDto {
@@ -9,6 +9,7 @@ export class CreateBlogDto {
     slug: string;
 
     @IsNotEmpty()
+    @IsString()
     content: string;
 
     @IsNotEmpty()

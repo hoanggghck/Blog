@@ -13,6 +13,7 @@ import { Category } from '../category/entities/category.entity';
 import { BlogType } from 'src/types/blog';
 import { COLOR_PALETTE } from 'src/common/constant/color';
 import { ROLES } from 'src/common/constant/role';
+import { sanitizePostHtml } from 'src/utils/sanitize-post';
 import { UserService } from '../user/user.service';
 
 @Injectable()
@@ -66,6 +67,7 @@ export class BlogService {
 
     async create(dto: CreateBlogDto, authorId: number, file?: Express.Multer.File) {
         const newdto = { ...dto, 
+            content: sanitizePostHtml(dto.content),
             categoryId: dto.categoryId !== 'underfine' ? Number(dto.categoryId) : 0,
             tagId: dto.tagId !== 'underfine' ? Number(dto.tagId) : 0,
         };
@@ -160,7 +162,7 @@ export class BlogService {
 
     async update(id: number, dto: UpdateBlogDto, userId: number, file?: Express.Multer.File) {
         const blog = await this.findEditable(id, userId);
-        const { tagId, categoryId, ...fields } = dto;
+        const { tagId, categoryId, content, ...fields } = dto;
     
         if (tagId) {
           const tag = await this.tagRepo.findOne({ where: { id: Number(tagId) } });
@@ -179,6 +181,7 @@ export class BlogService {
           blog.thumbnail = `${this.backendUrl}${image.url}`;
         }
     
+        if (content) blog.content = sanitizePostHtml(content);
         Object.assign(blog, fields);
         await this.blogRepo.save(blog);
         return { id: blog.id };
