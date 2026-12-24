@@ -3,7 +3,8 @@ import { BadGatewayException, Injectable, NotFoundException } from '@nestjs/comm
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
+import { ROLES } from 'src/common/constant/role';
 
 @Injectable()
 export class UserService {
@@ -17,6 +18,13 @@ export class UserService {
         });
         if (!user) throw new NotFoundException('Không tìm thấy người dùng');
         return user;
+    }
+
+    /** Always false for a banned or deleted user. */
+    async hasRole(id: number | undefined, ...roles: ROLES[]): Promise<boolean> {
+        // TypeORM skips an undefined condition, so without this check any user with the role would match.
+        if (!id) return false;
+        return this.userRepo.existsBy({ id, isActive: true, status: 1, role: { name: In(roles) } });
     }
 
     async findAll(page = 1, limit = 10) {

@@ -4,6 +4,7 @@ import {
     Get,
     Param,
     Delete,
+    Req,
     UseInterceptors,
     UploadedFile,
 } from '@nestjs/common';
@@ -21,10 +22,10 @@ export class ImageController extends BaseResponse {
 
     @Post('upload')
     @UseInterceptors(FileInterceptor('file'))
-    async upload(@UploadedFile() file: Express.Multer.File) {
+    async upload(@UploadedFile() file: Express.Multer.File, @Req() req: any) {
         return this.success({
             message: 'Upload ảnh thành công',
-            result: await this.imageService.uploadImage(file),
+            result: await this.imageService.uploadImage(file, req.userId),
         });
     }
 
@@ -37,10 +38,10 @@ export class ImageController extends BaseResponse {
     }
 
     @Delete(':id')
-    async remove(@Param('id') id: string) {
+    async remove(@Param('id') id: string, @Req() req: any) {
         return this.success({
             message: 'Xóa ảnh thành công',
-            result: await this.imageService.remove(+id),
+            result: await this.imageService.remove(+id, req.userId),
         });
     }
 }

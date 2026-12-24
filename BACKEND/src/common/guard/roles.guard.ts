@@ -1,44 +1,28 @@
-import {
-CanActivate,
-ExecutionContext,
-Injectable,
-NotFoundException,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { InjectRepository } from '@nestjs/typeorm';
-import { User } from 'src/modules/user/entities/user.entity';
-import { Repository } from 'typeorm';
+
+import { UserService } from 'src/modules/user/user.service';
 import { ROLES } from '../constant/role';
 
-
+/** Runs after JwtAuthGuard, which sets `request.userId`. */
 @Injectable()
-    export class RolesGuard implements CanActivate {
+export class RolesGuard implements CanActivate {
     constructor(
-        private reflector: Reflector,
-
-        @InjectRepository(User)
-        private readonly userRepo: Repository<User>,
+        private readonly reflector: Reflector,
+        private readonly userService: UserService,
     ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
-        const isPublic = this.reflector.getAllAndOverride<boolean>("isPublic", [
+        const roles = this.reflector.getAllAndOverride<ROLES[]>('roles', [
             context.getHandler(),
             context.getClass(),
         ]);
+        if (!roles) return true;
 
-        if (isPublic) {
-            return true;
+        const { userId } = context.switchToHttp().getRequest();
+        if (!(await this.userService.hasRole(userId, ...roles))) {
+            throw new ForbiddenException('Bạn không có quyền thực hiện thao tác này');
         }
-        
-        const userId = context.switchToHttp().getRequest().userId;
-        const userFound = await this.userRepo.findOne({
-            where: { id: userId }
-        });
-        
-        if (!userFound) throw new NotFoundException('Không tìm thấy người dùng');
-        if (userFound.role?.id === ROLES.ADMIN) {
-            return true;
-        }
-        return false;
+        return true;
     }
 }

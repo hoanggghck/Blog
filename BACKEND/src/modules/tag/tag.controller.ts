@@ -1,7 +1,9 @@
-import { Controller, Get, Post, Body, Param, Delete, Put, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Put } from '@nestjs/common';
 import { TagService } from './tag.service';
 import { CreateTagDto } from './dto/create-tag.dto';
 import { UpdateTagDto } from './dto/update-tag.dto';
+import { Roles } from 'src/common/decorator/roles.decorator';
+import { ROLES } from 'src/common/constant/role';
 import { BaseResponse } from 'src/base/base.response';
 import { Public } from 'src/common/decorator/public.router';
 
@@ -11,7 +13,7 @@ export class TagController extends BaseResponse {
         super()
     }
 
-    // @Roles('admin')
+    @Roles(ROLES.ADMIN)
     @Post()
     async create(@Body() createTagDto: CreateTagDto) {
         return this.success({
@@ -38,6 +40,7 @@ export class TagController extends BaseResponse {
         });
     }
 
+    @Roles(ROLES.ADMIN)
     @Put(':id')
     async update(@Param('id') id: string, @Body() dto: UpdateTagDto) {
         return this.success({
@@ -46,6 +49,7 @@ export class TagController extends BaseResponse {
         });
     }
 
+    @Roles(ROLES.ADMIN)
     @Delete(':id')
     async remove(@Param('id') id: string) {
         return this.success({

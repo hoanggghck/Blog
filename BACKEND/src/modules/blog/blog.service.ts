@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateBlogDto } from './dto/create-blog.dto';
 import { UpdateBlogDto } from './dto/update-blog.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -12,6 +12,8 @@ import { ImageService } from '../image/image.service';
 import { Category } from '../category/entities/category.entity';
 import { BlogType } from 'src/types/blog';
 import { COLOR_PALETTE } from 'src/common/constant/color';
+import { ROLES } from 'src/common/constant/role';
+import { UserService } from '../user/user.service';
 
 @Injectable()
 export class BlogService {
@@ -33,6 +35,7 @@ export class BlogService {
         private readonly imageRepo: Repository<Image>,
         
         private readonly imageService: ImageService,
+        private readonly userService: UserService,
     ) {
         this.backendUrl = process.env.BACKEND_URL || 'http://localhost:3088';
     }
@@ -49,6 +52,16 @@ export class BlogService {
             createdAt: blog.createdAt.toString(),
             thumbnailUrl: blog.thumbnail ?? '',
         };
+    }
+
+    /** Loads a post for a change. Only the author or an admin may change it. */
+    private async findEditable(id: number, userId: number): Promise<Blog> {
+        const blog = await this.blogRepo.findOne({ where: { id } });
+        if (!blog) throw new NotFoundException('Không tìm thấy blog');
+        if (blog.authorId !== userId && !(await this.userService.hasRole(userId, ROLES.ADMIN))) {
+            throw new ForbiddenException('Bạn không có quyền thay đổi bài viết này');
+        }
+        return blog;
     }
 
     async create(dto: CreateBlogDto, authorId: number, file?: Express.Multer.File) {
@@ -69,7 +82,7 @@ export class BlogService {
     
         let image: Image | null = null;
         if (file) {
-          image = await this.imageService.uploadImage(file);
+          image = await this.imageService.uploadImage(file, authorId);
         }
     
         const blog = this.blogRepo.create({
@@ -86,9 +99,10 @@ export class BlogService {
         }
     }
 
+    /** Public list: published posts only. */
     async findAll(page: number, limit: number , keyword?: string, category_id?: string,) {
         const skip = (page - 1) * limit;
-        const where: any = {};
+        const where: any = { status: BlogStatus.PUBLISHED };
         if (keyword && keyword.trim() !== '') {
             where.title = ILike(`%${keyword.trim()}%`);
         }
@@ -98,104 +112,89 @@ export class BlogService {
                 where.categoryId = catId; 
             }
         }
-        
-        try {
-            const [blogs, total] = await this.blogRepo.findAndCount({
-                where,
-                relations: ['author', 'tag', 'category'],
-                order: { createdAt: 'DESC' },
-                skip,
-                take: limit,
-            });
-            return {
-                items: blogs.map((blog) => this.mapBlogEntityToDto(blog)),
-                page: Number(page),
-                total,
-                limit: Number(limit)
-            };
-        } catch (error) {
-          throw new InternalServerErrorException(error.message || 'Lỗi không lấy được thông tin');
-        }
+
+        const [blogs, total] = await this.blogRepo.findAndCount({
+            where,
+            relations: ['author', 'tag', 'category'],
+            order: { createdAt: 'DESC' },
+            skip,
+            take: limit,
+        });
+        return {
+            items: blogs.map((blog) => this.mapBlogEntityToDto(blog)),
+            page: Number(page),
+            total,
+            limit: Number(limit)
+        };
     }
 
-    async findAllFull(page: number, limit: number , keyword?: string, category_id?: string,) {
+    /** Posts in every status: all of them for an admin, only their own for anyone else. */
+    async findAllFull(userId: number, page: number, limit: number) {
         const skip = (page - 1) * limit;
-        
-        try {
-            const [blogs, total] = await this.blogRepo.findAndCount({
-                order: { createdAt: 'DESC' },
-                relations: ['author', 'tag', 'category'],
-                skip,
-                take: limit,
-            });
-            return {
-                items: blogs.map((blog) => this.mapBlogEntityToDto(blog)),
-                page: Number(page),
-                total,
-                limit: Number(limit)
-            };
-        } catch (error) {
-            console.log(error);
-            
-          throw new InternalServerErrorException(error.message || 'Lỗi không lấy được thông tin');
-        }
+        const isAdmin = await this.userService.hasRole(userId, ROLES.ADMIN);
+
+        const [blogs, total] = await this.blogRepo.findAndCount({
+            where: isAdmin ? {} : { authorId: userId },
+            order: { createdAt: 'DESC' },
+            relations: ['author', 'tag', 'category'],
+            skip,
+            take: limit,
+        });
+        return {
+            items: blogs.map((blog) => this.mapBlogEntityToDto(blog)),
+            page: Number(page),
+            total,
+            limit: Number(limit)
+        };
     }
     
+    /** Public detail: published posts only. */
     async findOne(id: number): Promise<BlogType> {
-        // await new Promise(resolve => setTimeout(resolve, 10000));
         const blog = await this.blogRepo.findOne({
-            where: { id },
+            where: { id, status: BlogStatus.PUBLISHED },
             relations: ['author', 'tag', 'category'],
         });
         if (!blog) throw new NotFoundException('Không tìm thấy blog');
         return this.mapBlogEntityToDto(blog);
     }
 
-    async update(id: number, dto: UpdateBlogDto, file?: Express.Multer.File) {
-        const blog = await this.blogRepo.findOne({ where: { id }, relations: ['thumbnail'] });
-        if (!blog) throw new NotFoundException('Không tìm thấy blog');
+    async update(id: number, dto: UpdateBlogDto, userId: number, file?: Express.Multer.File) {
+        const blog = await this.findEditable(id, userId);
+        const { tagId, categoryId, ...fields } = dto;
     
-        if (dto.tagId) {
-          const tag = await this.tagRepo.findOne({ where: { id: Number(dto.tagId) } });
+        if (tagId) {
+          const tag = await this.tagRepo.findOne({ where: { id: Number(tagId) } });
           if (!tag) throw new NotFoundException('Không tìm thấy tag');
-          blog.tag = tag;
+          blog.tagId = tag.id;
         }
     
-        if (dto.categoryId) {
-          const category = await this.categoryRepo.findOne({ where: { id: Number(dto.categoryId) } });
+        if (categoryId) {
+          const category = await this.categoryRepo.findOne({ where: { id: Number(categoryId) } });
           if (!category) throw new NotFoundException('Không tìm thấy category');
-          blog.category = category;
+          blog.categoryId = category.id;
         }
     
         if (file) {
-          const image = await this.imageService.uploadImage(file);
-          blog.thumbnail = image ? `${this.backendUrl}${image?.url}` : '';
+          const image = await this.imageService.uploadImage(file, userId);
+          blog.thumbnail = `${this.backendUrl}${image.url}`;
         }
     
-        Object.assign(blog, dto);
-        return await this.blogRepo.save(blog);
+        Object.assign(blog, fields);
+        await this.blogRepo.save(blog);
+        return { id: blog.id };
     }
 
-    async remove(id: number) {
-        try {
-          const blog = await this.blogRepo.findOne({ where: { id } });
-          if (!blog) throw new NotFoundException('Không tìm thấy blog');
-    
-        //   if (blog.thumbnail) {
-        //     await this.imageService.remove(blog.thumbnail.id);
-        //   }
-    
-          await this.blogRepo.remove(blog);
-          return { success: true };
-        } catch (error) {
-          throw new InternalServerErrorException(error.message || 'Lỗi xóa blog');
-        }
+    async remove(id: number, userId: number) {
+        const blog = await this.findEditable(id, userId);
+        await this.blogRepo.remove(blog);
+        return { success: true };
     }
 
     async countPostsByCategory() {
         const result = await this.blogRepo
             .createQueryBuilder('blog')
             .innerJoin('blog.category', 'category')
+            .where('blog.status = :status', { status: BlogStatus.PUBLISHED })
             .select('category.name', 'name')
             .addSelect('category.description', 'description')
             .addSelect('category.id', 'id')

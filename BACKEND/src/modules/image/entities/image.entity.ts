@@ -17,6 +17,10 @@ export class Image {
     @Column()
     url: string;
 
+    /** Null for images from before this column existed. Only an admin can delete those. */
+    @Column({ type: 'int', nullable: true })
+    ownerId: number | null;
+
     @CreateDateColumn()
     createdAt: Date;
 

@@ -1,4 +1,5 @@
+/** Values of the `name` column in the `roles` table. */
 export enum ROLES {
-    ADMIN = 1,
-    VIEWER = 2
+    ADMIN = 'admin',
+    BLOGGER = 'blogger',
 }

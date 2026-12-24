@@ -48,13 +48,15 @@ export class BlogController extends BaseResponse {
             result: await this.blogService.countPostsByCategory(),
         });
     }
+
     @Get('full')
     async findAllFull(
+        @Req() req: any,
         @Query('page') page: string = '1',
     ) {
         return this.success({
             message: 'Lấy danh sách thành công',
-            result: await this.blogService.findAllFull(parseInt(page, 10), 12),
+            result: await this.blogService.findAllFull(req.userId, parseInt(page, 10), 12),
         });
     }
 
@@ -72,19 +74,20 @@ export class BlogController extends BaseResponse {
     async update(
         @Param('id') id: string,
         @Body() dto: UpdateBlogDto,
+        @Req() req: any,
         @UploadedFile() file?: Express.Multer.File,
     ) {
         return this.success({
             message: 'Cập nhật blog thành công',
-            result: await this.blogService.update(+id, dto, file),
+            result: await this.blogService.update(+id, dto, req.userId, file),
         });
     }
 
     @Delete(':id')
-    async remove(@Param('id') id: string) {
+    async remove(@Param('id') id: string, @Req() req: any) {
         return this.success({
             message: 'Xóa blog thành công',
-            result: await this.blogService.remove(+id),
+            result: await this.blogService.remove(+id, req.userId),
         });
     }
 }
