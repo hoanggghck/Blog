@@ -1,0 +1,52 @@
+# Blog platform
+
+Two independent npm apps in one repository, with no workspace tooling between them.
+
+| Path | What | Dev URL |
+|---|---|---|
+| `FRONTEND/` | Next.js 15 App Router, React 19, TanStack Query 5, Zustand 5, Tailwind 4, shadcn/ui | http://localhost:3000 |
+| `BACKEND/` | NestJS 11, TypeORM, PostgreSQL 15, Redis 7 | http://localhost:3088 |
+
+Before working in an app, read its own guide: [FRONTEND/AGENTS.md](FRONTEND/AGENTS.md) or [BACKEND/AGENTS.md](BACKEND/AGENTS.md).
+
+## Where the truth is
+
+1. The code.
+2. The `AGENTS.md` files and `.claude/rules/`.
+3. `docs/OPTIMIZATION_PLAN.md`: known problems, target design and order of work. It is git-ignored on purpose, so it exists only in the main checkout and search tools may skip it. Never commit it or copy its findings into a commit, PR or tracked file.
+
+The READMEs and `FRONTEND/docs/` describe features and folders that do not exist. Do not use them as evidence of how the code works.
+
+## Commands
+
+Run these inside the app folder.
+
+| Task | FRONTEND | BACKEND |
+|---|---|---|
+| Dev server | `npm run dev` | `npm run wdev` |
+| Build | `npm run build` | `npm run build` |
+| Lint | `npm run lint` | `npm run lint` (rewrites files: it runs with `--fix`) |
+| Unit tests | none | `npm test` (no specs yet) |
+
+- `/` and `/category` fetch from the API while the frontend builds, so a build error there can mean the backend is not running.
+- `BACKEND/test/app.e2e-spec.ts` is the untouched Nest template. Its failure says nothing about your change.
+
+## Rules for every change
+
+- **Seeding can wipe data.** While `BACKEND/src/database/seeds/01-clear.seed.ts` exists, `npm run seed` truncates the tables and flushes Redis, and `docker compose up` runs it for the backend. Ask first.
+- **An API change touches both apps.** Nothing generates or checks the shared types, so update both sides in the same change.
+- **Text people see is Vietnamese:** UI labels, toasts, validation and API messages. Code, comments, commits and docs are English.
+- **No new dependency** when the platform or an installed package already does the job. Say why when you add one.
+- **Stay in scope.** List unrelated problems at the end instead of fixing them.
+
+## Git
+
+- Work on a branch and open a pull request into `main`. Never commit to `main` directly.
+- Commit subject: `type(scope): what changes for the user or developer`, with type `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build` or `chore`. The scope is the module, such as `blog`, `auth` or `seed`.
+- Commit body: `- why:` bullets with the reason. The diff already shows the what.
+
+## Done means
+
+1. The changed behaviour was exercised, by a request, a browser or a test, and you can say what you saw.
+2. `npm run build` passes in each app you changed.
+3. Anything you could not check is named in the report.

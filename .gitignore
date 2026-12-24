@@ -1,0 +1,9 @@
+# Local notes, not for the public repository
+/docs/OPTIMIZATION_PLAN.md
+
+# Personal Claude Code files
+/.claude/settings.local.json
+/CLAUDE.local.md
+
+# Local environment files (FRONTEND/.gitignore covers only .env)
+.env*.local

@@ -1,0 +1,24 @@
+---
+paths:
+  - "BACKEND/src/modules/auth/**"
+  - "BACKEND/src/modules/token/**"
+  - "BACKEND/src/common/guard/**"
+  - "BACKEND/src/**/*.controller.ts"
+  - "BACKEND/src/**/*.gateway.ts"
+  - "FRONTEND/src/lib/**"
+  - "FRONTEND/src/hooks/auth/**"
+  - "FRONTEND/src/middleware.ts"
+---
+
+# Auth and access
+
+- The backend decides access. Frontend middleware and hidden buttons only improve navigation.
+- Identity comes from a token whose signature was verified. `jwtService.decode()` verifies nothing, so never base a decision on it.
+- Any failure while checking a token ends in an exception. A `catch` that falls through grants access.
+- A route that changes data needs an owner check or an admin check, on top of the login. Do the owner check in the service, against the stored row.
+- A decorator such as `@Roles()` is only metadata. Confirm that a guard reads it on that route.
+- Public reads return published posts only.
+- Never log tokens, passwords or hashes, and never put a secret in a tracked file.
+- Tokens stay out of `localStorage`, and the refresh token stays in its `httpOnly` cookie.
+
+To verify a change here, send real requests for all of these: no token, a malformed token, an expired token, another user's token, the owner's token and an admin's token. Report the status code of each.
