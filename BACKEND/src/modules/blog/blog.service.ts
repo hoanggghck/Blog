@@ -13,6 +13,7 @@ import { Category } from '../category/entities/category.entity';
 import { BlogDto } from './dto/blog.dto';
 import { COLOR_PALETTE } from 'src/common/constant/color';
 import { ROLES } from 'src/common/constant/role';
+import { rejectDuplicate } from 'src/common/exceptions/db-conflict';
 import { sanitizePostHtml } from 'src/utils/sanitize-post';
 import { UserService } from '../user/user.service';
 
@@ -51,7 +52,8 @@ export class BlogService {
             tag: { id: blog.tag.id, name: blog.tag.name },
             category: { id: blog.category.id, name: blog.category.name },
             createdAt: blog.createdAt.toString(),
-            thumbnailUrl: blog.thumbnail ?? '',
+            // An uploaded cover is stored as a path on this server, so its address follows BACKEND_URL.
+            thumbnailUrl: blog.thumbnail?.startsWith('/') ? `${this.backendUrl}${blog.thumbnail}` : (blog.thumbnail ?? ''),
         };
     }
 
@@ -82,20 +84,15 @@ export class BlogService {
         const author = await this.userRepo.findOne({ where: { id: authorId } });
         if (!author) throw new NotFoundException('Không tìm thấy user');
     
-        let image: Image | null = null;
-        if (file) {
-          image = await this.imageService.uploadImage(file, authorId);
-        }
-    
         const blog = this.blogRepo.create({
             ...newdto,
             author,
             tag,
             category,
-            // thumbnail: image ?? null,
+            thumbnail: file && (await this.imageService.uploadImage(file, authorId)).url,
             status: dto.status ?? BlogStatus.DRAFT,
         });
-        await this.blogRepo.save(blog);
+        await rejectDuplicate(this.blogRepo.save(blog), 'Slug đã tồn tại');
         return {
             id: blog.id
         }
@@ -177,13 +174,12 @@ export class BlogService {
         }
     
         if (file) {
-          const image = await this.imageService.uploadImage(file, userId);
-          blog.thumbnail = `${this.backendUrl}${image.url}`;
+          blog.thumbnail = (await this.imageService.uploadImage(file, userId)).url;
         }
     
         if (content) blog.content = sanitizePostHtml(content);
         Object.assign(blog, fields);
-        await this.blogRepo.save(blog);
+        await rejectDuplicate(this.blogRepo.save(blog), 'Slug đã tồn tại');
         return { id: blog.id };
     }
 
