@@ -37,10 +37,11 @@ export function useUpdateTag(onSuccessCallback?: () => void) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({p, id}: {p: TagFormType, id: number}) => await tagUpdate(id, toTagBody(p)),
-    onSuccess: async (res) => {
+    onSuccess: async (res, { id }) => {
       const { message } = res;
       toast.success(message ?? '');
       queryClient.invalidateQueries({ queryKey: ['tags'] });
+      queryClient.invalidateQueries({ queryKey: ['tag', id] });
       if (onSuccessCallback) onSuccessCallback();
     },
     onError: (err: any) => {
@@ -64,7 +65,7 @@ export function useRemoveTag() {
 
 export function useGetTag(id: number) {
   return useQuery({
-    queryKey: ["tag"],
+    queryKey: ["tag", id],
     queryFn: async () => {
       if (id) {
         const { result } = await tagFindOne(id);
