@@ -9,12 +9,9 @@ import {
     OnGatewayInit,
   } from '@nestjs/websockets';
 import { Namespace, Socket } from 'socket.io';
-import { ForbiddenException, Injectable } from '@nestjs/common';
-import { checkAccessTokenExpired, checkRefreshTokenValid } from 'src/utils/checkAuthen';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Token } from '../token/entities/token.entity';
+import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { Repository } from 'typeorm';
+import { stripBearer, verifyToken } from 'src/utils/token.util';
 import { MyLogger } from 'src/logger/my.log';
   
 @WebSocketGateway({
@@ -28,37 +25,20 @@ export class NotificationGateway implements OnGatewayInit, OnGatewayConnection, 
     constructor(
         private readonly logger: MyLogger,
         private readonly jwtService: JwtService,
-        @InjectRepository(Token)
-        private readonly tokenRepo: Repository<Token>,
     ) {}
 
     afterInit(): void {
         this.logger.log(`Websocket Gateway intilized`, 'NotificationGateway');
     }
 
-    async handleConnection(client: Socket) {
+    handleConnection(client: Socket) {
         try {
-            let accessToken =
-            (client.handshake.auth?.token as string) ||
-            (client.handshake.headers['authorization'] as string);
-            const refreshToken = client.handshake.headers['refreshtoken'] as string;
-
-            if (!accessToken || !refreshToken) {
-                client.disconnect(true); // <- chặn luôn, không cho kết nối
-                return;
-            }
-
-            if (accessToken.startsWith('Bearer ')) {
-                accessToken = accessToken.split(' ')[1];
-            }
-
-            await checkRefreshTokenValid(this.jwtService, accessToken, refreshToken, this.tokenRepo);
-            const payload = await checkAccessTokenExpired(this.jwtService, accessToken, {});
-            if (!payload) {
-                throw new ForbiddenException('Thiếu thông tin payload');
-            }
+            const accessToken =
+                (client.handshake.auth?.token as string) ||
+                client.handshake.headers['authorization'];
+            verifyToken(this.jwtService, stripBearer(accessToken), 'access');
         } catch (e) {
-            client.disconnect();
+            client.disconnect(true);
         }
     }
 

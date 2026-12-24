@@ -26,6 +26,8 @@ RUN npm run build
 
 # ---- Production stage ----
 FROM base AS production-stage
+# Turns on the production safety checks (JWT_SECRET strength, no db:reset)
+ENV NODE_ENV=production
 # Chỉ cài deps cần cho production
 RUN npm ci --omit=dev
 

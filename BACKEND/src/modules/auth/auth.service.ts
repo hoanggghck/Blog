@@ -8,12 +8,15 @@ import { OAuth2Client } from 'google-auth-library';
 
 import { LoginDto } from './dto/login.dto';
 import { User } from 'src/modules/user/entities/user.entity';
-import { generateTokens } from 'src/utils/token.util';
+import { generateTokens, verifyToken } from 'src/utils/token.util';
 import { Token } from 'src/modules/token/entities/token.entity';
-import { checkRefreshTokenValid } from 'src/utils/checkAuthen';
+import { RefreshTokenMismatchException } from 'src/common/exceptions/refresh-token.exception';
 import { Role } from 'src/modules/role/entities/role.entity';
 import { HttpService } from '@nestjs/axios';
 import { lastValueFrom } from 'rxjs';
+
+/** How many used refresh tokens are remembered to detect a stolen one. */
+const MAX_USED_TOKENS = 5;
 
 @Injectable()
 export class AuthService {
@@ -88,32 +91,39 @@ export class AuthService {
         };
     }
 
-    async refreshTokens(accessToken: string, refreshToken: string) {
-        const token = await checkRefreshTokenValid(this.jwtService, accessToken, refreshToken, this.tokenRepo);
-        const decoded = this.jwtService.decode(accessToken);
-        if(!decoded.sub) throw new UnauthorizedException('Token không hợp lệ');
+    async refreshTokens(refreshToken: string) {
+        // The user comes only from the verified refresh token, never from another header.
+        const { sub: userId, tokenSecret } = verifyToken(this.jwtService, refreshToken, 'refresh');
 
-        const { accessToken: newAT, refreshToken: newRT, refreshTokenHash} = await generateTokens({ id: decoded.sub, name: decoded.username}, this.jwtService, token.refreshTokenExpiresAt.toString());
+        const session = await this.tokenRepo.findOne({ where: { userId } });
+        const user = await this.userRepo.findOne({ where: { id: userId } });
+        if (!session || !user) throw new UnauthorizedException('Token không hợp lệ');
+
+        const isCurrent = await bcrypt.compare(tokenSecret, session.refreshTokenHash);
+        if (!isCurrent) {
+            // A used token that comes back may have been stolen, so the session ends.
+            for (const usedTokenHash of session.usedTokens ?? []) {
+                if (await bcrypt.compare(tokenSecret, usedTokenHash)) {
+                    await this.tokenRepo.delete({ userId });
+                    throw new RefreshTokenMismatchException();
+                }
+            }
+            throw new UnauthorizedException('Token không hợp lệ');
+        }
+
+        const { accessToken: newAT, refreshToken: newRT, refreshTokenHash } = await generateTokens(user, this.jwtService, session.refreshTokenExpiresAt);
         await this.tokenRepo.update(
-            { userId: decoded?.sub },
+            { userId },
             {
                 refreshTokenHash,
-                usedTokens: [...(token.usedTokens || []), token.refreshTokenHash]
+                usedTokens: [...(session.usedTokens ?? []), session.refreshTokenHash].slice(-MAX_USED_TOKENS),
             }
         );
         return { accessToken: newAT, refreshToken: newRT };
     }
 
-    async logout(accessToken: string) {
-        
-        const decoded = await this.jwtService.decode(accessToken);
-        if (!decoded.sub) throw new UnauthorizedException('Không tìm thấy người dùng này');
-        const tokenRecord = await this.tokenRepo.findOne({ where: { userId: decoded.sub } });
-        if (!tokenRecord) {
-            throw new UnauthorizedException('Không tìm thấy người dùng này');
-        }
-        await this.tokenRepo.delete({ userId: tokenRecord.userId });
-        
+    async logout(userId: number) {
+        await this.tokenRepo.delete({ userId });
         return true;
     }
 

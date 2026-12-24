@@ -34,14 +34,9 @@ export class AuthController extends BaseResponse {
     @Public()
     @Get('refresh')
     async refreshTokens(@Req() req) {
-        let accessToken = req.headers['authorization'];
-        const refreshToken = req.headers['refreshtoken'];
-        if (accessToken && accessToken.startsWith('Bearer ')) {
-            accessToken = accessToken.split(' ')[1];
-        }
         return this.success<TokenResponseType>({
             message: 'Làm mới token thành công',
-            result: await this.authService.refreshTokens(accessToken, refreshToken)
+            result: await this.authService.refreshTokens(req.headers['refreshtoken'])
         });
     }
 
@@ -55,10 +50,9 @@ export class AuthController extends BaseResponse {
 
     @Get('logout')
     async logout(@Req() req) {
-        const refreshToken = req.headers['refreshtoken'];
         return this.success<boolean>({
             message: 'Đăng xuất thành công',
-            result: await this.authService.logout(refreshToken),
+            result: await this.authService.logout(req.userId),
         });
     }
 

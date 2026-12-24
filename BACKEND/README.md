@@ -89,10 +89,10 @@ These shapes are enforced through a **GlobalExceptionFilter** and a **TransformI
 - Short-lived (15 minutes)
 - Sent as `Authorization: Bearer <token>` header
 - Validated by `JwtAuthGuard` on every protected route
-- Never stored in the database
+- Never stored in the database, so it keeps working until it expires, also after logout
 
 ### Refresh Token (RT)
-- Long-lived (7 days)
+- Long-lived (30 days)
 - Stored **hashed** in the database (user record)
 - Sent via **HttpOnly cookie** — inaccessible to JavaScript
 - `POST /auth/refresh` validates the RT, issues a new AT + RT pair (rotation)
@@ -202,10 +202,7 @@ REDIS_HOST=localhost
 REDIS_PORT=6379
 
 # JWT
-JWT_ACCESS_SECRET=...
-JWT_ACCESS_EXPIRES=15m
-JWT_REFRESH_SECRET=...
-JWT_REFRESH_EXPIRES=7d
+JWT_SECRET=... # at least 32 random characters, the app refuses to start in production otherwise
 
 # OAuth
 GOOGLE_CLIENT_ID=...
