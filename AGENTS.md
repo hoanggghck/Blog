@@ -29,7 +29,7 @@ Run these inside the app folder.
 | API contract | `npm run api:gen` (needs the backend running, or `OPENAPI_SOURCE`) | `npm run openapi` (writes `openapi.json`, needs no database) |
 | Unit tests | none | `npm test` (no specs yet) |
 
-- `/` and `/category` fetch from the API while the frontend builds, so a build error there can mean the backend is not running.
+- The frontend builds without the backend: `/` and `/category` read the API on each request. Keep it that way, because CI has no backend.
 - `BACKEND/test/app.e2e-spec.ts` is the untouched Nest template. Its failure says nothing about your change.
 
 ## Rules for every change
