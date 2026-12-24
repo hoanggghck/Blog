@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { useRouter } from 'next/navigation';
 import { useGoogleLogin } from "@react-oauth/google";
 
+import type { AxiosError } from "axios";
 import type { UserInfoType } from "@/types";
 import type { LoginType, RegisterType } from "@/types/auth";
 
@@ -27,7 +28,8 @@ export function useLogin() {
       router.back()
     }
     },
-    onError: (err: any) => {
+    onError: (err: AxiosError<{ message: string }>) => {
+      toast.error(err.response?.data?.message ?? "Đăng nhập thất bại");
     },
   });
 }
