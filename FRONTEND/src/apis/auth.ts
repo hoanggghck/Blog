@@ -10,6 +10,5 @@ export const authApi = {
   loginGoogle: async (p: GoogleLoginType) => await apiServicePublic.post<GoogleLoginType, LoginResponseType>('/google-login', p),
   register: async (p: RegisterType) => await apiServicePublic.post<RegisterType, LoginResponseType>('/register', p),
   logout: async () => await apiServicePrivate.get<any>('/logout'),
-  refresh: async () => await apiServicePrivate.get<LoginResponseType>('/refresh'),
   getInfo: async () => await apiServicePrivate.get<UserInfoType>('/info')
 }
