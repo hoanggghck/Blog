@@ -42,7 +42,8 @@ Run these inside the app folder.
 
 ## Git
 
-- Work on a branch and open a pull request into `main`. Never commit to `main` directly.
+- One branch, one pull request. Start each task on a new branch from the latest `origin/main`, named `type/short-name`. Never commit to `main` directly.
+- Delete the branch locally and on GitHub once its pull request is merged. A follow-up gets a new branch, never the merged one.
 - Commit subject: `type(scope): what changes for the user or developer`, with type `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build` or `chore`. The scope is the module, such as `blog`, `auth` or `seed`.
 - Commit body: `- why:` bullets with the reason. The diff already shows the what.
 
