@@ -8,11 +8,15 @@ import {
     UseInterceptors,
     UploadedFile,
 } from '@nestjs/common';
+import { ApiBody, ApiConsumes, ApiParam } from '@nestjs/swagger';
 import type { Express } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 import { ImageService } from './image.service';
 import { BaseResponse } from 'src/base/base.response';
+import { ImageDto } from './dto/image.dto';
+import { SuccessDto } from 'src/common/dto/result.dto';
+import { ApiResult } from 'src/common/decorator/api-result.decorator';
   
 @Controller('images')
 export class ImageController extends BaseResponse {
@@ -20,6 +24,9 @@ export class ImageController extends BaseResponse {
         super();
     }
 
+    @ApiConsumes('multipart/form-data')
+    @ApiBody({ schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } }, required: ['file'] } })
+    @ApiResult(ImageDto)
     @Post('upload')
     @UseInterceptors(FileInterceptor('file'))
     async upload(@UploadedFile() file: Express.Multer.File, @Req() req: any) {
@@ -29,6 +36,8 @@ export class ImageController extends BaseResponse {
         });
     }
 
+    @ApiParam({ name: 'id', type: Number })
+    @ApiResult(ImageDto)
     @Get(':id')
     async getImage(@Param('id') id: string) {
         return this.success({
@@ -37,6 +46,8 @@ export class ImageController extends BaseResponse {
         });
     }
 
+    @ApiParam({ name: 'id', type: Number })
+    @ApiResult(SuccessDto)
     @Delete(':id')
     async remove(@Param('id') id: string, @Req() req: any) {
         return this.success({

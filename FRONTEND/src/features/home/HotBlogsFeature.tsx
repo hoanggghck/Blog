@@ -1,18 +1,15 @@
 import { Suspense } from "react";
 import { Flame } from "lucide-react";
 
-import type { BlogType } from "@/types";
-
-import { blogApi } from "@/apis";
+import { getBlogs } from "@/services/blog";
 import { BlogList } from "@/components/blog/BlogList";
 import { SkeletonListBlog } from "@/components/blog/skeleton/BlogListSkeleton";
 
 const HotBlogsContent = async () => {
-  const { data } = await blogApi.getList();
-  const blogs: BlogType[] = data.result.items;
+  const { items } = await getBlogs();
 
   return (
-    <BlogList blogs={blogs} />
+    <BlogList blogs={items} />
   )
 }
 

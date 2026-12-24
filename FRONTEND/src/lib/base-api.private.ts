@@ -7,17 +7,13 @@ import axios, {
 import toast from 'react-hot-toast';
 
 import type { LoginResponseType } from '@/types/auth';
-import type { ApiResponseType } from '@/types/common';
 
 import { HTTP_STATUS } from '@/const/httpStatus';
+import { publicRequest } from '@/lib/base-api.public';
 import { getCookies, removeCookies, setCookies } from '@/lib/cookies';
 import { navigateTo } from '@/utils/navigation';
 
 type RetriableConfig = InternalAxiosRequestConfig & { isRetry?: boolean };
-
-const baseURL = typeof window === 'undefined'
-  ? (process.env.INTERNAL_API || 'http://localhost:3088')   // server-side
-  : (process.env.NEXT_PUBLIC_BASE_API || 'http://localhost:3088'); // client-side
 
 const currentBearer = () => `Bearer ${sessionStorage.getItem('accessToken')}`;
 
@@ -34,11 +30,12 @@ async function requestNewTokens() {
   if (!refreshToken && !sessionStorage.getItem('accessToken')) throw new Error('Not signed in');
 
   try {
-    const { data } = await axios.get<ApiResponseType<LoginResponseType, unknown>>(`${baseURL}/refresh`, {
-      headers: { refreshToken, 'Cache-Control': 'no-cache' },
+    const { result } = await publicRequest<{ result: LoginResponseType }>({
+      url: '/refresh',
+      headers: { refreshToken },
     });
-    sessionStorage.setItem('accessToken', data.result.accessToken);
-    await setCookies(data.result.refreshToken);
+    sessionStorage.setItem('accessToken', result.accessToken);
+    await setCookies(result.refreshToken);
   } catch (error) {
     // Only a 401 ends the session. A network error or a 500 can pass, so the tokens stay.
     if (axios.isAxiosError(error) && error.response?.status === HTTP_STATUS.Unauthorized) {
@@ -62,8 +59,11 @@ export class BaseApiService {
   private static instance: BaseApiService;
   protected client: AxiosInstance;
   constructor(headers: Record<string, string> = { 'Content-Type': 'application/json' }) {
+    const baseURL = typeof window === 'undefined'
+    ? (process.env.INTERNAL_API || 'http://localhost:3088')   // server-side
+    : (process.env.NEXT_PUBLIC_BASE_API || 'http://localhost:3088'); // client-side
     this.client = axios.create({
-      baseURL,
+      baseURL: baseURL,
       headers: {
         ...headers,
         "Cache-Control": "no-cache",
@@ -127,38 +127,14 @@ export class BaseApiService {
       },
     );
   }
-  public async get<T, D = unknown>(
-    url: string,
-    config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponseType<T, D>>> {
-    return this.client.get(url, config);
-  }
 
-  public async post<T, D, E = unknown>(
-    url: string,
-    data?: T,
-    config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponseType<D, E>>> {
-    return this.client.post(url, data, config);
-  }
-
-  public async put<T, D, E = unknown>(
-    url: string,
-    data?: T,
-    config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponseType<D, E>>> {
-    return this.client.put(url, data, config);
-  }
-
-  public async delete<T, E = unknown>(
-    url: string,
-    config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponseType<T, E>>> {
-    return this.client.delete(url, config);
+  public request<T>(config: AxiosRequestConfig): Promise<AxiosResponse<T>> {
+    return this.client.request(config);
   }
 }
 
-export const apiServicePrivate = BaseApiService.getInstance();
-export const apiServicePrivateUploadFile = new BaseApiService({
-  'Content-Type': 'multipart/form-data'
-});
+const apiServicePrivate = BaseApiService.getInstance();
+
+/** Used by the generated functions in `apis/` for routes that need a login. Browser only. */
+export const privateRequest = async <T>(config: AxiosRequestConfig): Promise<T> =>
+  (await apiServicePrivate.request<T>(config)).data;

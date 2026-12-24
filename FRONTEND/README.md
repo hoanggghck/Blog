@@ -132,27 +132,29 @@ export function useCreatePost() {
 
 ---
 
-## 🔌 API Layer — 2-Tier Design
-
-A deliberate split into **two Axios instances** to isolate authentication concerns:
-
-### `lib/api/public.ts` — For unauthenticated requests
-- Sets `baseURL` from environment variable
-- No Authorization header
-- Used for: fetching blog posts, categories, tags, searching
-
-### `lib/api/private.ts` — For authenticated requests
-- Injects `Authorization: Bearer <accessToken>` on every request via request interceptor
-- Automatically handles **Access Token expiry**: on 401, triggers a silent refresh using the Refresh Token (stored in HttpOnly cookie)
-- If refresh fails (RT expired or revoked), clears auth state and redirects to login
-- Used for: creating posts, liking, commenting, profile updates
+## 🔌 API Layer — Generated from the Backend
 
 ```
-Request → private.ts → inject AT → 401? → call /auth/refresh → retry with new AT → success
-                                         → refresh fails → logout → redirect /login
+backend /docs-json → src/apis (generated) → src/mappers → src/types → hooks, services, UI
 ```
 
-> This pattern eliminates the need for the user to manually re-login on AT expiry. The experience is seamless.
+| Folder | Role |
+|---|---|
+| `src/apis/` | Written by [orval](https://orval.dev). Never edit it: every run empties the folder. |
+| `src/mappers/` | The only place that knows both shapes. `toBlog` reads a response, `toBlogBody` builds a request. |
+| `src/types/` | What the UI uses. It does not follow the backend. |
+
+After a backend change, with the backend running:
+
+```bash
+npm run api:gen
+npm run build     # a changed field shows up as a type error in src/mappers
+```
+
+Set `OPENAPI_SOURCE` to read another URL or a file, such as `../BACKEND/openapi.json` from `npm run openapi`.
+
+- `@Public()` routes go through `lib/base-api.public.ts`. All others go through `lib/base-api.private.ts`, which adds the tokens and refreshes them. `orval.config.ts` reads this from the document.
+- ESLint allows `@/apis` only in `hooks/`, `services/` and `mappers/`, and the backend types only in `mappers/`.
 
 ---
 

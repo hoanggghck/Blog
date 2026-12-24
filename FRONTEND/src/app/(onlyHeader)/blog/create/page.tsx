@@ -5,7 +5,7 @@ import { Trash, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { debounce } from "lodash";
 
-import type { BlogType } from "@/types";
+import type { BlogFormType } from "@/types";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -26,7 +26,7 @@ import { toSlug } from "@/utils";
 
 export default function CreateBlog() {
   const { register, handleSubmit, control, watch, setValue } =
-    useForm<BlogType>({
+    useForm<BlogFormType>({
       defaultValues: {
         categoryId: 0,
         content: "",
@@ -36,22 +36,6 @@ export default function CreateBlog() {
         tagId: 0,
         title: "",
         thumbnail: null,
-        id: 0,
-        author: {
-          avatar: "",
-          id: 0,
-          name: "",
-        },
-        category: {
-          id: 0,
-          name: "",
-        },
-        tag: {
-          id: 0,
-          name: "",
-        },
-        createdAt: "",
-        thumbnailUrl: "",
       },
     });
   // Define
@@ -64,7 +48,7 @@ export default function CreateBlog() {
   const router = useRouter();
   // Methods
   const onSubmit = (values: any) => {
-    const payload: BlogType = {
+    const payload: BlogFormType = {
       ...values,
       tagId: values.tagIds?.[0] ?? null,
     };

@@ -18,8 +18,8 @@ export class User {
     @Column({ type: 'varchar', nullable: true })
     passwordHash: string | null;
 
-    @Column({ nullable: true })
-    avatarUrl?: string;
+    @Column({ type: 'varchar', nullable: true })
+    avatarUrl: string | null;
 
     @Column({ default: true })
     isActive: boolean;

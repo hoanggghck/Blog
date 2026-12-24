@@ -1,14 +1,18 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
-import { reactionApi } from "@/apis/reaction";
-import { HTTP_STATUS } from "@/const/httpStatus";
+import {
+  reactionAddReaction,
+  reactionCountReactions,
+  reactionHadReaction,
+  reactionRemoveReaction,
+} from "@/apis/reaction";
 import { queryClient } from "@/lib/react-query";
 
 export function useCreateReaction() {
   return useMutation({
     mutationFn: async (blogId: number) => {
-      return await reactionApi.createReaction(blogId)
+      return await reactionAddReaction(blogId)
     },
     onSuccess: (_res, blogId) => {
       queryClient.invalidateQueries({ queryKey: ['reactionsLiked', blogId] });
@@ -23,7 +27,7 @@ export function useCreateReaction() {
 export function useRemoveReaction() {
   return useMutation({
     mutationFn: async (blogId: number) => {
-      return await reactionApi.removeReaction(blogId)
+      return await reactionRemoveReaction(blogId)
     },
     onSuccess: (_res, blogId) => {
       queryClient.invalidateQueries({ queryKey: ['reactionsLiked', blogId] });
@@ -42,10 +46,7 @@ export const useGetUserHasReactionBlog = (id: number) => {
     queryFn: async () => {
       const token = sessionStorage.getItem('accessToken');
       if (token) {
-        const { data, status } = await reactionApi.hasReaction(id);
-        if (status === HTTP_STATUS.Success) {
-          return data.result;
-        }
+        return (await reactionHadReaction(id)).result;
       }
       return false;
     },
@@ -58,11 +59,7 @@ export const useGetReactionsByBlog = (id: number) => {
   return useQuery<number, Error>({
     queryKey: ["reactionsLiked", id],
     queryFn: async () => {
-      const { data, status } = await reactionApi.getReactions(id);
-      if (status === HTTP_STATUS.Success) {
-        return data.result;
-      }
-      return 0;
+      return (await reactionCountReactions(id)).result;
     },
     retry: false,
     staleTime: Infinity,

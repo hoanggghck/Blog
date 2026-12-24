@@ -3,16 +3,15 @@ import toast from "react-hot-toast";
 
 import type { CategoryFormType } from "@/types";
 
-import { categoryApi } from "@/apis";
+import { categoryCreate, categoryFindAll, categoryFindOne, categoryRemove, categoryUpdate } from "@/apis/category";
+import { toCategory, toCategoryBody } from "@/mappers/category";
 
 export function useCategories() {
   return useQuery({
     queryKey: ["categories"],
     queryFn: async () => {
-      const res = await categoryApi.getList();
-      if (res.data.result.length) {
-        return res.data.result;
-      } else return [];
+      const { result } = await categoryFindAll();
+      return result.map(toCategory);
     },
     staleTime: 0,
     refetchOnWindowFocus: false,
@@ -22,9 +21,9 @@ export function useCategories() {
 export function useCreateCategory(onSuccessCallback?: () => void) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (p: CategoryFormType) => await categoryApi.create(p),
+    mutationFn: async (p: CategoryFormType) => await categoryCreate(toCategoryBody(p)),
     onSuccess: async (res) => {
-      const { result, message } = res.data;
+      const { message } = res;
       toast.success(message ?? '');
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       if (onSuccessCallback) onSuccessCallback();
@@ -37,9 +36,9 @@ export function useCreateCategory(onSuccessCallback?: () => void) {
 export function useUpdateCategory(onSuccessCallback?: () => void) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({p, id}: {p: CategoryFormType, id: number}) => await categoryApi.update(p, id),
+    mutationFn: async ({p, id}: {p: CategoryFormType, id: number}) => await categoryUpdate(id, toCategoryBody(p)),
     onSuccess: async (res) => {
-      const { result, message } = res.data;
+      const { message } = res;
       toast.success(message ?? '');
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       if (onSuccessCallback) onSuccessCallback();
@@ -52,9 +51,9 @@ export function useUpdateCategory(onSuccessCallback?: () => void) {
 export function useRemoveCategory() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (p: number) => await categoryApi.delete(p),
+    mutationFn: async (p: number) => await categoryRemove(p),
     onSuccess: async (res) => {
-      const { result, message } = res.data;
+      const { message } = res;
       toast.success(message ?? '');
       queryClient.invalidateQueries({ queryKey: ['categories'] });
     },
@@ -68,10 +67,8 @@ export function useGetCategory(id: number) {
     queryKey: ["category", id],
     queryFn: async () => {
       if (id) {
-        const res = await categoryApi.getDetail(id);
-        if (res.data.result) {
-          return res.data.result;
-        } else return null;
+        const { result } = await categoryFindOne(id);
+        return toCategory(result);
       } return null
     },
     staleTime: 0,

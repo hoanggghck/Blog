@@ -16,13 +16,13 @@ description: Step-by-step recipes for the Next.js app in FRONTEND/ - add a query
 ## How data flows
 
 ```
-Server:  app/**/page.tsx -> apis/ or services/ -> apiServicePublic -> props -> features/ -> components/
-Browser: features/ -> hooks/<domain>/ -> apis/<domain>.ts -> apiServicePublic | apiServicePrivate -> API
+Server:  app/**/page.tsx -> services/ -> apis/ (generated) -> mappers/ -> props -> features/ -> components/
+Browser: features/ -> hooks/<domain>/ -> apis/ (generated) -> mappers/ -> hook result
 ```
 
 ## Order of work
 
 1. Send the request and read the real response. The types in `src/types/` can be wrong.
-2. Work upwards: type, API call, hook, component, feature, page. Skip the layers you do not need.
+2. Work upwards: `npm run api:gen`, type, mapper, hook, component, feature, page. Skip the layers you do not need.
 3. Find the closest existing screen and match its structure.
 4. Try the result in a browser: success, empty, error, and signed out.

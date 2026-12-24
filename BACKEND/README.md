@@ -232,24 +232,20 @@ npm run seed          # Seed the database
 
 ---
 
-## 📊 API Overview
+## 📊 API Contract
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/auth/register` | ❌ | Register new account |
-| POST | `/auth/login` | ❌ | Login with email/password |
-| GET | `/auth/google` | ❌ | Initiate Google OAuth |
-| POST | `/auth/refresh` | RT Cookie | Refresh access token |
-| POST | `/auth/logout` | ✅ | Revoke refresh token |
-| GET | `/posts` | ❌ | List posts (paginated, filterable) |
-| GET | `/posts/:slug` | ❌ | Get post by slug |
-| POST | `/posts` | ✅ | Create post |
-| PUT | `/posts/:id` | ✅ | Update post |
-| DELETE | `/posts/:id` | ✅ | Delete post |
-| POST | `/posts/:id/like` | ✅ | Toggle like (Redis) |
-| GET | `/comments?postId=` | ❌ | List comments for a post |
-| POST | `/comments` | ✅ | Add comment |
-| DELETE | `/comments/:id` | ✅ | Delete comment |
-| POST | `/upload/image` | ✅ | Upload image |
-| GET | `/categories` | ❌ | List categories |
-| GET | `/tags` | ❌ | List tags |
+The code generates the OpenAPI document. With the server running:
+
+- Swagger UI: http://localhost:3088/docs
+- Document: http://localhost:3088/docs-json
+
+Both are off when `NODE_ENV=production`. `npm run openapi` writes the same document to `openapi.json` without a database.
+
+When you add or change a route:
+
+1. Describe the response as a class in `dto/<name>.dto.ts`. The Swagger compiler plugin reads `*.dto.ts`, so plain fields need no decorator.
+2. Put `@ApiResult(BlogDto)`, `@ApiResult([BlogDto])` or `@ApiResult(Boolean)` above `@Get()` or `@Post()`. The build fails when the route returns something else.
+3. Add `@ApiParam` or `@ApiQuery` with `type: Number` for numbers, because the handlers receive strings.
+4. Run `npm run api:gen` in `FRONTEND` and commit the result. CI fails when it is out of date.
+
+`@Public()` also marks the route as public in the document, and the frontend picks its HTTP client from that.

@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { CommentDto } from './dto/comment.dto';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
 import { Comment } from './entities/comment.entity';
@@ -20,7 +21,7 @@ export class CommentService {
         private readonly userRepo: Repository<User>,
     ) {}
 
-    async create(dto: CreateCommentDto, userId: number) {
+    async create(dto: CreateCommentDto, userId: number): Promise<CommentDto> {
         const user = await this.userRepo.findOneBy({ id: userId });
         if (!user) {
         throw new NotFoundException('Không tìm thấy user');
@@ -39,8 +40,14 @@ export class CommentService {
             userId: user.id,
             user,
         });
+        await this.commentRepo.save(comment);
 
-        return this.commentRepo.save(comment);
+        return {
+            id: comment.id,
+            content: comment.content,
+            createdAt: comment.createdAt,
+            user: { id: user.id, name: user.name },
+        };
     }
 
     /* ================= READ ================= */
