@@ -1,9 +1,12 @@
 import { Controller, Get, Post, Body, Param, Delete, Put, UseGuards } from '@nestjs/common';
+import { ApiParam } from '@nestjs/swagger';
 import { TagService } from './tag.service';
 import { CreateTagDto } from './dto/create-tag.dto';
 import { UpdateTagDto } from './dto/update-tag.dto';
 import { BaseResponse } from 'src/base/base.response';
 import { Public } from 'src/common/decorator/public.router';
+import { TagDto } from './dto/tag.dto';
+import { ApiResult } from 'src/common/decorator/api-result.decorator';
 
 @Controller('tag')
 export class TagController extends BaseResponse {
@@ -12,6 +15,7 @@ export class TagController extends BaseResponse {
     }
 
     // @Roles('admin')
+    @ApiResult(Boolean)
     @Post()
     async create(@Body() createTagDto: CreateTagDto) {
         return this.success({
@@ -21,6 +25,7 @@ export class TagController extends BaseResponse {
     }
 
     @Public()
+    @ApiResult([TagDto])
     @Get()
     async findAll() {
         const items = await this.tagService.findAll();
@@ -30,6 +35,8 @@ export class TagController extends BaseResponse {
         });
     }
 
+    @ApiParam({ name: 'id', type: Number })
+    @ApiResult(TagDto)
     @Get(':id')
     async findOne(@Param('id') id: string) {
         return this.success({
@@ -38,6 +45,8 @@ export class TagController extends BaseResponse {
         });
     }
 
+    @ApiParam({ name: 'id', type: Number })
+    @ApiResult(Boolean)
     @Put(':id')
     async update(@Param('id') id: string, @Body() dto: UpdateTagDto) {
         return this.success({
@@ -46,6 +55,8 @@ export class TagController extends BaseResponse {
         });
     }
 
+    @ApiParam({ name: 'id', type: Number })
+    @ApiResult(Boolean)
     @Delete(':id')
     async remove(@Param('id') id: string) {
         return this.success({

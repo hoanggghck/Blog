@@ -1,4 +1,4 @@
-export type TokenResponseType = {
+export class TokenDto {
     accessToken: string;
     refreshToken: string;
-};
+}

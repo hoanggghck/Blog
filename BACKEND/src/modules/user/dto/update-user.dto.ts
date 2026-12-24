@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
 
 export class UpdateUserDto {
     @IsNotEmpty()
@@ -7,5 +7,6 @@ export class UpdateUserDto {
 
     @IsNotEmpty()
     @MinLength(6)
+    @IsEmail()
     email: string;
 }

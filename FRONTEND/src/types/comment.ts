@@ -1,10 +1,12 @@
 export interface CommentType {
   content: string;
   blogId: number;
-  createdAt?: string;
 }
-export interface CommentWithUserType extends CommentType {
+
+export interface CommentWithUserType {
   id: number;
+  content: string;
+  createdAt: string;
   user: {
     id: number;
     name: string;

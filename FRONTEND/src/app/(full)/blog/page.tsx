@@ -1,4 +1,4 @@
-import { blogApi } from "@/apis";
+import { getBlogs } from "@/services/blog";
 import BlogFeature from "@/features/blog/BlogFeature";
 
 interface PageProps {
@@ -17,8 +17,8 @@ export async function generateMetadata() {
 }
 export default async function Blogs({searchParams}: PageProps) {
   const { keyword, category_id } = await searchParams;
-  const { data } = await blogApi.getList({params: {keyword, category_id}});
+  const blogs = await getBlogs({keyword, category_id});
   return (
-    <BlogFeature data={data.result} />
+    <BlogFeature data={blogs} />
   )
 }

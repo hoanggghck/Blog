@@ -6,13 +6,18 @@ export interface UserType {
   name: string;
   email: string;
   avatarUrl: string;
-  role: {
-    id: ROLES;
-    name: string;
-  };
-  roleName?: string;
+  roleName: string;
   createdAt: string;
   status: USER_STATUS;
 }
 
-export interface UserInfoType extends Omit<UserType, 'createdAt' | 'status'> {}
+export interface UserInfoType {
+  id: number;
+  name: string;
+  email: string;
+  avatarUrl: string;
+  role: {
+    id: ROLES;
+    name: string;
+  };
+}

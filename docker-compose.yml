@@ -15,7 +15,8 @@ services:
       DB_USER: postgres
       DB_PASS: postgres
       DB_NAME: blogdb
-      JWT_SECRET: MyJWT
+      # Development only. Set your own JWT_SECRET for anything other people can reach.
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret}
       CORS_ORIGINS: http://localhost:3000,http://localhost:3088
       REDIS_HOST: redis
       REDIS_PORT: 6379

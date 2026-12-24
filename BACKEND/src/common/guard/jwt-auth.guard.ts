@@ -1,51 +1,27 @@
-import { ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-import { Repository } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
-import { AuthGuard } from '@nestjs/passport';
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-//
-import { Token } from 'src/modules/token/entities/token.entity';
-import { checkAccessTokenExpired, checkRefreshTokenValid } from 'src/utils/checkAuthen';
+import { JwtService } from '@nestjs/jwt';
+
+import { stripBearer, verifyToken } from 'src/utils/token.util';
 
 @Injectable()
-export class JwtAuthGuard extends AuthGuard('jwt') {
+export class JwtAuthGuard implements CanActivate {
     constructor(
-        private reflector: Reflector,
+        private readonly reflector: Reflector,
         private readonly jwtService: JwtService,
-        @InjectRepository(Token)
-        private readonly tokenRepo: Repository<Token>,
-    ) {
-        super();
-    }
-    async canActivate(context: ExecutionContext) {
-        const isPublic = this.reflector.getAllAndOverride<boolean>("isPublic", [
+    ) {}
+
+    canActivate(context: ExecutionContext): boolean {
+        const isPublic = this.reflector.getAllAndOverride<boolean>('isPublic', [
             context.getHandler(),
             context.getClass(),
         ]);
-
-        if (isPublic) {
-            return true;
-        }
+        if (isPublic) return true;
 
         const request = context.switchToHttp().getRequest();
-        let accessToken = request.headers['authorization'];
-        const refreshToken = request.headers['refreshtoken'];
-        if (accessToken && accessToken.startsWith('Bearer ')) {
-            accessToken = accessToken.split(' ')[1];
-        }
-        
-        if (
-            typeof accessToken !== "string" ||
-            accessToken === '' ||
-            accessToken === 'null'
-        ) {
-            throw new UnauthorizedException('Token không hợp lệ');
-        }
-        
-        const token = await checkRefreshTokenValid(this.jwtService, accessToken, refreshToken, this.tokenRepo);
-        await checkAccessTokenExpired(this.jwtService, accessToken, request);
-        if (token) request.userId = token.userId;
+        const payload = verifyToken(this.jwtService, stripBearer(request.headers['authorization']), 'access');
+        request.user = payload;
+        request.userId = payload.sub;
         return true;
     }
 }

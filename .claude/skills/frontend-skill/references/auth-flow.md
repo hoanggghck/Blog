@@ -20,7 +20,7 @@ Check the code before relying on this page, because this area is due to be redes
 | 403 | Goes to `/` |
 | No token at all | Rejects with `code: 'NO_AUTH_TOKEN'` and no `response` |
 
-- When the refresh call itself fails, the original request resolves with `undefined`. Code that reads `res.data` then throws.
+- When the refresh call itself fails, the original request resolves with `undefined`, and `privateRequest` then throws a `TypeError` without `response`.
 - `UserHydrator` is mounted in the `(full)` and `(onlyHeader)` layouts. Under `(blank)`, after a reload, the store holds its empty initial user.
 - `GoogleOAuthProvider` is mounted only in `(blank)`, and only when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set. `useAuthGoogle()` fails without it.
 - `navigateTo()` works outside React because `RouterProvider` registers the router. In a component, use `useRouter()`.

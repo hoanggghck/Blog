@@ -1,5 +1,5 @@
 
-import { BadGatewayException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadGatewayException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
@@ -60,12 +60,15 @@ export class UserService {
 
     async update(id: number, updateUserDto: UpdateUserDto) {
         await this.checkUserEsist(id);
+        const emailOwner = await this.userRepo.findOne({ where: { email: updateUserDto.email } });
+        if (emailOwner && emailOwner.id !== id) throw new ConflictException('Email đã tồn tại');
+
         const result = await this.userRepo.update(
-            { name: updateUserDto.username},
-            { email: updateUserDto.email}
+            { id },
+            { name: updateUserDto.username, email: updateUserDto.email }
         );
 
-        if (result.affected && result.affected > 0) {
+        if (!result.affected) {
             throw new BadGatewayException('Cập nhật thất bại')
         }
         return `Cập nhật thành công`;

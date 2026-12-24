@@ -3,16 +3,15 @@ import toast from "react-hot-toast";
 
 import type { TagFormType } from "@/types";
 
-import { tagApi } from "@/apis";
+import { tagCreate, tagFindAll, tagFindOne, tagRemove, tagUpdate } from "@/apis/tag";
+import { toTag, toTagBody } from "@/mappers/tag";
 
 export function useGetTags() {
   return useQuery({
     queryKey: ["tags"],
     queryFn: async () => {
-      const res = await tagApi.getList();
-      if (res.data.result.length) {
-        return res.data.result;
-      } else return [];
+      const { result } = await tagFindAll();
+      return result.map(toTag);
     },
     staleTime: 0,
     refetchOnWindowFocus: false,
@@ -22,9 +21,9 @@ export function useGetTags() {
 export function useCreateTag(onSuccessCallback?: () => void) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (p: TagFormType) => await tagApi.create(p),
+    mutationFn: async (p: TagFormType) => await tagCreate(toTagBody(p)),
     onSuccess: async (res) => {
-      const { result, message } = res.data;
+      const { message } = res;
       toast.success(message ?? '');
       queryClient.invalidateQueries({ queryKey: ['tags'] });
       if (onSuccessCallback) onSuccessCallback();
@@ -37,11 +36,12 @@ export function useCreateTag(onSuccessCallback?: () => void) {
 export function useUpdateTag(onSuccessCallback?: () => void) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({p, id}: {p: TagFormType, id: number}) => await tagApi.update(p, id),
-    onSuccess: async (res) => {
-      const { result, message } = res.data;
+    mutationFn: async ({p, id}: {p: TagFormType, id: number}) => await tagUpdate(id, toTagBody(p)),
+    onSuccess: async (res, { id }) => {
+      const { message } = res;
       toast.success(message ?? '');
       queryClient.invalidateQueries({ queryKey: ['tags'] });
+      queryClient.invalidateQueries({ queryKey: ['tag', id] });
       if (onSuccessCallback) onSuccessCallback();
     },
     onError: (err: any) => {
@@ -52,9 +52,9 @@ export function useUpdateTag(onSuccessCallback?: () => void) {
 export function useRemoveTag() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (p: number) => await tagApi.delete(p),
+    mutationFn: async (p: number) => await tagRemove(p),
     onSuccess: async (res) => {
-      const { result, message } = res.data;
+      const { message } = res;
       toast.success(message ?? '');
       queryClient.invalidateQueries({ queryKey: ['tags'] });
     },
@@ -65,13 +65,11 @@ export function useRemoveTag() {
 
 export function useGetTag(id: number) {
   return useQuery({
-    queryKey: ["tag"],
+    queryKey: ["tag", id],
     queryFn: async () => {
       if (id) {
-        const res = await tagApi.getDetail(id);
-        if (res.data.result) {
-          return res.data.result;
-        } else return null;
+        const { result } = await tagFindOne(id);
+        return toTag(result);
       } return null
     },
     staleTime: 0,

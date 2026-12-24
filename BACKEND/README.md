@@ -89,10 +89,10 @@ These shapes are enforced through a **GlobalExceptionFilter** and a **TransformI
 - Short-lived (15 minutes)
 - Sent as `Authorization: Bearer <token>` header
 - Validated by `JwtAuthGuard` on every protected route
-- Never stored in the database
+- Never stored in the database, so it keeps working until it expires, also after logout
 
 ### Refresh Token (RT)
-- Long-lived (7 days)
+- Long-lived (30 days)
 - Stored **hashed** in the database (user record)
 - Sent via **HttpOnly cookie** — inaccessible to JavaScript
 - `POST /auth/refresh` validates the RT, issues a new AT + RT pair (rotation)
@@ -167,11 +167,14 @@ Seed data includes:
 - 50+ blog posts with realistic content
 - Sample comments and likes
 
-Seeders are idempotent — safe to run multiple times without duplicating data.
+The seeder only fills an empty database. Restarting the backend never changes existing data.
 
 ```bash
-# Run seeder manually
+# Run seeder manually (skipped when the database already has users)
 npm run seed
+
+# Delete all data and seed again (refuses to run when NODE_ENV=production)
+npm run db:reset
 ```
 
 ---
@@ -199,10 +202,7 @@ REDIS_HOST=localhost
 REDIS_PORT=6379
 
 # JWT
-JWT_ACCESS_SECRET=...
-JWT_ACCESS_EXPIRES=15m
-JWT_REFRESH_SECRET=...
-JWT_REFRESH_EXPIRES=7d
+JWT_SECRET=... # at least 32 random characters, the app refuses to start in production otherwise
 
 # OAuth
 GOOGLE_CLIENT_ID=...
@@ -229,24 +229,20 @@ npm run seed          # Seed the database
 
 ---
 
-## 📊 API Overview
+## 📊 API Contract
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/auth/register` | ❌ | Register new account |
-| POST | `/auth/login` | ❌ | Login with email/password |
-| GET | `/auth/google` | ❌ | Initiate Google OAuth |
-| POST | `/auth/refresh` | RT Cookie | Refresh access token |
-| POST | `/auth/logout` | ✅ | Revoke refresh token |
-| GET | `/posts` | ❌ | List posts (paginated, filterable) |
-| GET | `/posts/:slug` | ❌ | Get post by slug |
-| POST | `/posts` | ✅ | Create post |
-| PUT | `/posts/:id` | ✅ | Update post |
-| DELETE | `/posts/:id` | ✅ | Delete post |
-| POST | `/posts/:id/like` | ✅ | Toggle like (Redis) |
-| GET | `/comments?postId=` | ❌ | List comments for a post |
-| POST | `/comments` | ✅ | Add comment |
-| DELETE | `/comments/:id` | ✅ | Delete comment |
-| POST | `/upload/image` | ✅ | Upload image |
-| GET | `/categories` | ❌ | List categories |
-| GET | `/tags` | ❌ | List tags |
+The code generates the OpenAPI document. With the server running:
+
+- Swagger UI: http://localhost:3088/docs
+- Document: http://localhost:3088/docs-json
+
+Both are off when `NODE_ENV=production`. `npm run openapi` writes the same document to `openapi.json` without a database.
+
+When you add or change a route:
+
+1. Describe the response as a class in `dto/<name>.dto.ts`. The Swagger compiler plugin reads `*.dto.ts`, so plain fields need no decorator.
+2. Put `@ApiResult(BlogDto)`, `@ApiResult([BlogDto])` or `@ApiResult(Boolean)` above `@Get()` or `@Post()`. The build fails when the route returns something else.
+3. Add `@ApiParam` or `@ApiQuery` with `type: Number` for numbers, because the handlers receive strings.
+4. Run `npm run api:gen` in `FRONTEND` and commit the result. CI fails when it is out of date.
+
+`@Public()` also marks the route as public in the document, and the frontend picks its HTTP client from that.

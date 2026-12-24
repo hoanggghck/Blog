@@ -1,9 +1,12 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Req, Query, UseGuards } from '@nestjs/common';
+import { ApiParam, ApiQuery } from '@nestjs/swagger';
 
 import { UserService } from './user.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { BaseResponse } from 'src/base/base.response';
 import { RolesGuard } from 'src/common/guard/roles.guard';
+import { UserInfoDto, UserListDto } from './dto/user.dto';
+import { ApiResult } from 'src/common/decorator/api-result.decorator';
 
 @UseGuards(RolesGuard)
 @Controller('user')
@@ -14,6 +17,9 @@ export class UserController extends BaseResponse {
         super();
     }
     
+    @ApiQuery({ name: 'page', type: Number, required: false })
+    @ApiQuery({ name: 'limit', type: Number, required: false })
+    @ApiResult(UserListDto)
     @Get()
     async findAll(
         @Query('page') page: string = '1',
@@ -27,6 +33,8 @@ export class UserController extends BaseResponse {
         });
     }
 
+    @ApiParam({ name: 'id', type: Number })
+    @ApiResult(UserInfoDto)
     @Get(':id')
     async findOne(@Param('id') id: number) {
         return this.success({
@@ -35,11 +43,15 @@ export class UserController extends BaseResponse {
         })
     }
     
+    @ApiParam({ name: 'id', type: Number })
+    @ApiResult(String)
     @Patch(':id')
     update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
         return this.userService.update(+id, updateUserDto);
     }
 
+    @ApiParam({ name: 'id', type: Number })
+    @ApiResult(String)
     @Delete(':id')
     remove(@Param('id') id: string) {
         return this.userService.remove(+id);
