@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import toast from "react-hot-toast";
+
+import type { AxiosError } from "axios";
 
 import {
   reactionAddReaction,
@@ -8,6 +9,7 @@ import {
   reactionRemoveReaction,
 } from "@/apis/reaction";
 import { queryClient } from "@/lib/react-query";
+import { toastError } from "@/lib/toast-error";
 
 export function useCreateReaction() {
   return useMutation({
@@ -18,10 +20,7 @@ export function useCreateReaction() {
       queryClient.invalidateQueries({ queryKey: ['reactionsLiked', blogId] });
       queryClient.invalidateQueries({ queryKey: ['hasReaction', blogId] });
     },
-    onError: (err: any) => {
-      const res = err.response;
-      toast.error(res.data.message);
-    },
+    onError: (err: AxiosError<{ message: string }>) => toastError(err, "Thích bài viết thất bại"),
   });
 }
 export function useRemoveReaction() {
@@ -33,10 +32,7 @@ export function useRemoveReaction() {
       queryClient.invalidateQueries({ queryKey: ['reactionsLiked', blogId] });
       queryClient.invalidateQueries({ queryKey: ['hasReaction', blogId] });
     },
-    onError: (err: any) => {
-      const res = err.response;
-      toast.error(res.data.message);
-    },
+    onError: (err: AxiosError<{ message: string }>) => toastError(err, "Bỏ thích bài viết thất bại"),
   });
 }
 

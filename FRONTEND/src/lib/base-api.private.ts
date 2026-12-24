@@ -11,15 +11,17 @@ import type { LoginResponseType } from '@/types/auth';
 import { HTTP_STATUS } from '@/const/httpStatus';
 import { publicRequest } from '@/lib/base-api.public';
 import { getCookies, removeCookies, setCookies } from '@/lib/cookies';
+import { useAuthenStore } from '@/stores/useAuthenStore';
 import { navigateTo } from '@/utils/navigation';
 
 type RetriableConfig = InternalAxiosRequestConfig & { isRetry?: boolean };
 
 const currentBearer = () => `Bearer ${sessionStorage.getItem('accessToken')}`;
 
-/** Forgets the tokens, so that public pages work again as a guest, and asks for a new login. */
+/** Forgets the tokens and the user, so that public pages work again as a guest, and asks for a new login. */
 async function endSession(message?: string) {
   sessionStorage.removeItem('accessToken');
+  useAuthenStore.getState().clearUser();
   await removeCookies();
   toast.error(message || 'Vui lòng đăng nhập lại');
   navigateTo('/login');
@@ -83,17 +85,7 @@ export class BaseApiService {
     this.client.interceptors.request.use(
       async (config) => {
         // A new tab shares the cookie but has no access token yet.
-        if (!sessionStorage.getItem('accessToken')) {
-          try {
-            await renewTokens();
-          } catch {
-            return Promise.reject({
-              code: 'NO_AUTH_TOKEN',
-              message: 'Missing access token',
-              config,
-            });
-          }
-        }
+        if (!sessionStorage.getItem('accessToken')) await renewTokens();
         config.headers['Authorization'] = currentBearer();
         return config;
       },

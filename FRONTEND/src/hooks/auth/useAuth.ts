@@ -9,6 +9,7 @@ import type { LoginType, RegisterType } from "@/types/auth";
 
 import { authGetInfo, authGoogleLogin, authLogin, authLogout, authRegister } from "@/apis/auth";
 import { removeCookies, setCookies } from "@/lib/cookies";
+import { toastError } from "@/lib/toast-error";
 import { toGoogleLoginBody, toLoginBody, toRegisterBody, toTokens } from "@/mappers/auth";
 import { toUserInfo } from "@/mappers/user";
 import { useAuthenStore } from "@/stores/useAuthenStore";
@@ -86,9 +87,7 @@ export function useLogout() {
         onSuccess: (res) => {
             toast.success(res.message);
         },
-        onError: (err: any) => {
-            toast.error(err.response?.data?.message ?? 'Logout thất bại');
-        },
+        onError: (err: AxiosError<{ message: string }>) => toastError(err, 'Logout thất bại'),
         // Also on failure: a session the server already dropped must not stay in the browser.
         onSettled: () => {
             sessionStorage.removeItem('accessToken')
