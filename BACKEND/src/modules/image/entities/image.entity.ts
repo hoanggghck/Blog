@@ -20,6 +20,7 @@ export class Image {
     url: string;
 
     /** Null for images from before this column existed. Only an admin can delete those. */
+    @Exclude()
     @Column({ type: 'int', nullable: true })
     ownerId: number | null;
 
