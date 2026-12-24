@@ -167,11 +167,14 @@ Seed data includes:
 - 50+ blog posts with realistic content
 - Sample comments and likes
 
-Seeders are idempotent — safe to run multiple times without duplicating data.
+The seeder only fills an empty database. Restarting the backend never changes existing data.
 
 ```bash
-# Run seeder manually
+# Run seeder manually (skipped when the database already has users)
 npm run seed
+
+# Delete all data and seed again (refuses to run when NODE_ENV=production)
+npm run db:reset
 ```
 
 ---
