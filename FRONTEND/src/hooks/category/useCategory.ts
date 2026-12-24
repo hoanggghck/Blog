@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
+import type { AxiosError } from "axios";
 import type { CategoryFormType } from "@/types";
 
 import { categoryCreate, categoryFindAll, categoryFindOne, categoryRemove, categoryUpdate } from "@/apis/category";
+import { toastError } from "@/lib/toast-error";
 import { toCategory, toCategoryBody } from "@/mappers/category";
 
 export function useCategories() {
@@ -28,8 +30,7 @@ export function useCreateCategory(onSuccessCallback?: () => void) {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       if (onSuccessCallback) onSuccessCallback();
     },
-    onError: (err: any) => {
-    },
+    onError: (err: AxiosError<{ message: string }>) => toastError(err, "Tạo danh mục thất bại"),
   });
 }
 
@@ -43,8 +44,7 @@ export function useUpdateCategory(onSuccessCallback?: () => void) {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       if (onSuccessCallback) onSuccessCallback();
     },
-    onError: (err: any) => {
-    },
+    onError: (err: AxiosError<{ message: string }>) => toastError(err, "Cập nhật danh mục thất bại"),
   });
 }
 
@@ -57,8 +57,7 @@ export function useRemoveCategory() {
       toast.success(message ?? '');
       queryClient.invalidateQueries({ queryKey: ['categories'] });
     },
-    onError: (err: any) => {
-    },
+    onError: (err: AxiosError<{ message: string }>) => toastError(err, "Xóa danh mục thất bại"),
   });
 }
 

@@ -30,7 +30,7 @@ export default function CategoryTable() {
   // Methods
 
   const handleConfirm = () => {
-    if (!selectedId) {
+    if (selectedId) {
       removeCategory.mutate(selectedId);
       setSelectedId(0);
     }
