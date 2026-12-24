@@ -2,29 +2,18 @@ import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import React from "react";
 
-import { blogApi } from "@/apis/blog";
-import { BlogType } from "@/types";
-import { HTTP_STATUS } from "@/const/httpStatus";
-import { ApiResponseListType } from "@/types/common";
+import type { BlogFormType, BlogType } from "@/types";
+import type { ApiResponseListType } from "@/types/common";
+
+import { blogCreate, blogFindAll, blogFindAllFull, blogFindOne } from "@/apis/blog";
+import { toBlog, toBlogBody, toBlogQuery } from "@/mappers/blog";
+import { toPage } from "@/mappers/common";
 
 export function useCreateBlog() {
   return useMutation({
-    mutationFn: async (payload: BlogType) => {
-      const formData = new FormData();
-      formData.append("title", payload.title);
-      formData.append("slug", payload.slug);
-      formData.append("content", payload.content);
-      formData.append("categoryId", payload.categoryId?.toString());
-      formData.append("tagId", payload.tagId?.toString());
-      formData.append("status", payload.status === 1 ? "published" : "draft");
-      if (payload.thumbnail) {
-        formData.append("thumbnail", payload.thumbnail);
-      }
-
-      return await blogApi.createBlog(formData);
-    },
+    mutationFn: async (payload: BlogFormType) => await blogCreate(toBlogBody(payload)),
     onSuccess: (res) => {
-      const { message } = res.data;
+      const { message } = res;
       toast.success(message ?? "Tạo blog thành công");
     },
     onError: (err: any) => {
@@ -54,8 +43,8 @@ export const useGetBlogs = (
       params.category_id,
     ],
     queryFn: async () => {
-      const { data } = await blogApi.getList({ params });
-      return data.result;
+      const { result } = await blogFindAll(toBlogQuery(params));
+      return toPage(result, toBlog);
     },
     initialData: shouldUseInitialData ? initialData : undefined,
     staleTime: 5 * 60 * 1000, // Cache 5 phút
@@ -71,8 +60,8 @@ export const useGetFullBlogs = (
       page,
     ],
     queryFn: async () => {
-      const { data } = await blogApi.getFullList({ params: { page }});
-      return data.result;
+      const { result } = await blogFindAllFull({ page });
+      return toPage(result, toBlog);
     },
     staleTime: 5 * 60 * 1000
   });
@@ -82,11 +71,8 @@ export const useGetBlog = (id: number, options?: { enabled?: boolean }) => {
   return useQuery<BlogType, Error>({
     queryKey: ["blogs", id],
     queryFn: async () => {
-      const { data, status } = await blogApi.getDetail(id);
-      if (status === HTTP_STATUS.Success) {
-        return data.result;
-      }
-      throw new Error(data?.message || "Failed to fetch blog");
+      const { result } = await blogFindOne(id);
+      return toBlog(result);
     },
     staleTime: Infinity,
     retry: false,

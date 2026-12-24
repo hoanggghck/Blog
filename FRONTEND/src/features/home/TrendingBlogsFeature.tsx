@@ -1,19 +1,16 @@
 import { Suspense } from "react";
 import { TrendingUp } from "lucide-react";
 
-import type { BlogType } from "@/types";
-
-import { blogApi } from "@/apis";
+import { getBlogs } from "@/services/blog";
 import { SkeletonListBlog } from "@/components/blog/skeleton/BlogListSkeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BlogList } from "@/components/blog/BlogList";
 
 
 const TrendingBlogsContent = async () => {
-  const { data } = await blogApi.getList();
-  const blogs: BlogType[] = data.result.items;
+  const { items } = await getBlogs();
 
-  return <BlogList blogs={blogs} />;
+  return <BlogList blogs={items} />;
 };
 
 export default function TrendingBlogsFeature() {

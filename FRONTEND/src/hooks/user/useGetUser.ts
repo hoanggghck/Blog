@@ -1,15 +1,15 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+import type { ApiResponseListType } from "@/types/common";
 import type { UserType } from "@/types/user";
 
-import { userApi } from "@/apis/user";
-import { ApiResponseListType } from "@/types/common";
+import { userFindAll } from "@/apis/user";
+import { toPage } from "@/mappers/common";
+import { toUser } from "@/mappers/user";
 
 const fetchUsers = async (page: number): Promise<ApiResponseListType<UserType>> => {
-  const { data } = await userApi.getList({ params: { page }});
-  if (data.result)
-  return data.result;
-  return {} as ApiResponseListType<UserType>;
+  const { result } = await userFindAll({ page });
+  return toPage(result, toUser);
 };
 
 export const useGetUsers = (page: number) => {

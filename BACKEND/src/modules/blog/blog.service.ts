@@ -10,7 +10,7 @@ import { BlogStatus } from './enums/blog-status.enum';
 import { Image } from '../image/entities/image.entity';
 import { ImageService } from '../image/image.service';
 import { Category } from '../category/entities/category.entity';
-import { BlogType } from 'src/types/blog';
+import { BlogDto } from './dto/blog.dto';
 import { COLOR_PALETTE } from 'src/common/constant/color';
 
 @Injectable()
@@ -37,7 +37,7 @@ export class BlogService {
         this.backendUrl = process.env.BACKEND_URL || 'http://localhost:3088';
     }
 
-    private mapBlogEntityToDto(blog: Blog): BlogType {
+    private mapBlogEntityToDto(blog: Blog): BlogDto {
         return {
             id: blog.id,
             slug: blog.slug,
@@ -141,7 +141,7 @@ export class BlogService {
         }
     }
     
-    async findOne(id: number): Promise<BlogType> {
+    async findOne(id: number): Promise<BlogDto> {
         // await new Promise(resolve => setTimeout(resolve, 10000));
         const blog = await this.blogRepo.findOne({
             where: { id },

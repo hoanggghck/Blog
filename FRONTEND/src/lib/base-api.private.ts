@@ -5,8 +5,6 @@ import axios, {
 } from 'axios';
 import toast from 'react-hot-toast';
 
-import type { ApiResponseType } from '@/types/common';
-
 import { HTTP_STATUS } from '@/const/httpStatus';
 import { getCookies, setCookies } from '@/lib/cookies';
 import { navigateTo } from '@/utils/navigation';
@@ -95,38 +93,14 @@ export class BaseApiService {
       },
     );
   }
-  public async get<T, D = unknown>(
-    url: string,
-    config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponseType<T, D>>> {
-    return this.client.get(url, config);
-  }
 
-  public async post<T, D, E = unknown>(
-    url: string,
-    data?: T,
-    config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponseType<D, E>>> {
-    return this.client.post(url, data, config);
-  }
-
-  public async put<T, D, E = unknown>(
-    url: string,
-    data?: T,
-    config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponseType<D, E>>> {
-    return this.client.put(url, data, config);
-  }
-
-  public async delete<T, E = unknown>(
-    url: string,
-    config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponseType<T, E>>> {
-    return this.client.delete(url, config);
+  public request<T>(config: AxiosRequestConfig): Promise<AxiosResponse<T>> {
+    return this.client.request(config);
   }
 }
 
-export const apiServicePrivate = BaseApiService.getInstance();
-export const apiServicePrivateUploadFile = new BaseApiService({
-  'Content-Type': 'multipart/form-data'
-});
+const apiServicePrivate = BaseApiService.getInstance();
+
+/** Used by the generated functions in `apis/` for routes that need a login. Browser only. */
+export const privateRequest = async <T>(config: AxiosRequestConfig): Promise<T> =>
+  (await apiServicePrivate.request<T>(config)).data;

@@ -4,8 +4,6 @@ import axios, {
   AxiosResponse,
 } from 'axios';
 
-import type { ApiResponseType } from '@/types/common';
-
 import { HTTP_STATUS } from '@/const/httpStatus';
 import { navigateTo } from '@/utils/navigation';
 
@@ -60,35 +58,14 @@ export class BaseApiService {
       },
     );
   }
-  public async get<T, D = unknown>(
-    url: string,
-    config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponseType<T, D>>> {
-    return this.client.get(url, config);
-  }
 
-  public async post<T, D, E = unknown>(
-    url: string,
-    data?: T,
-    config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponseType<D, E>>> {
-    return this.client.post(url, data, config);
-  }
-
-  public async put<T, D, E = unknown>(
-    url: string,
-    data?: T,
-    config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponseType<D, E>>> {
-    return this.client.put(url, data, config);
-  }
-
-  public async delete<T, E = unknown>(
-    url: string,
-    config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponseType<T, E>>> {
-    return this.client.delete(url, config);
+  public request<T>(config: AxiosRequestConfig): Promise<AxiosResponse<T>> {
+    return this.client.request(config);
   }
 }
 
-export const apiServicePublic = BaseApiService.getInstance();
+const apiServicePublic = BaseApiService.getInstance();
+
+/** Used by the generated functions in `apis/` for `@Public()` routes. */
+export const publicRequest = async <T>(config: AxiosRequestConfig): Promise<T> =>
+  (await apiServicePublic.request<T>(config)).data;

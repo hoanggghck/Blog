@@ -9,6 +9,7 @@ import { AppModule } from './app.module';
 import { MyLogger } from './logger/my.log';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { TimeoutInterceptor } from './common/interceptors/timeout.interceptor';
+import { setupSwagger } from './openapi';
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
@@ -27,10 +28,12 @@ async function bootstrap() {
     // Cho phép public folder images
     app.use('/images', cors(),express.static(join(__dirname, '..', 'public/images')));
      
+    setupSwagger(app);
     // CORS setup
     app.enableCors({
         origin: (origin, callback) => {
-            if (allowedOrigins.includes(origin)) {
+            // Same-origin GET requests, such as those from Swagger UI, carry no Origin
+            if (!origin || allowedOrigins.includes(origin)) {
                 return callback(null, true);
             }
             return callback(new Error('Not allowed by CORS'), false);

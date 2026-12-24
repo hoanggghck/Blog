@@ -6,21 +6,22 @@ import { useGoogleLogin } from "@react-oauth/google";
 import type { UserInfoType } from "@/types";
 import type { LoginType, RegisterType } from "@/types/auth";
 
-import { authApi } from "@/apis/auth";
+import { authGetInfo, authGoogleLogin, authLogin, authLogout, authRegister } from "@/apis/auth";
 import { removeCookies, setCookies } from "@/lib/cookies";
-import { HTTP_STATUS } from "@/const/httpStatus";
+import { toGoogleLoginBody, toLoginBody, toRegisterBody, toTokens } from "@/mappers/auth";
+import { toUserInfo } from "@/mappers/user";
 import { useAuthenStore } from "@/stores/useAuthenStore";
 
 
 export function useLogin() {
   const router = useRouter();
   return useMutation({
-    mutationFn: async (p: LoginType) => await authApi.login(p),
+    mutationFn: async (p: LoginType) => await authLogin(toLoginBody(p)),
     onSuccess: async (res) => {
-    const { result, message } = res.data;
+    const { result, message } = res;
     toast.success(message ?? '');
     if (result) {
-      const {accessToken, refreshToken} = result;
+      const {accessToken, refreshToken} = toTokens(result);
       sessionStorage.setItem('accessToken', accessToken);
       await setCookies(refreshToken)
       router.back()
@@ -35,12 +36,12 @@ export function useRegister() {
     const router = useRouter();
 
     return useMutation({
-        mutationFn: async (payload: RegisterType) => await authApi.register(payload),
+        mutationFn: async (payload: RegisterType) => await authRegister(toRegisterBody(payload)),
         onSuccess: async (res) => {
-            const { result, message } = res.data;
+            const { result, message } = res;
             toast.success(message ?? '');
             if (result) {
-                const {accessToken, refreshToken} = result;
+                const {accessToken, refreshToken} = toTokens(result);
                 sessionStorage.setItem('accessToken', accessToken);
                 await setCookies(refreshToken);
                 router.push('/');
@@ -60,12 +61,9 @@ export function useAuthGoogle() {
     flow: "implicit",
     onSuccess: async (tokenResponse) => {
         try {
-            const {status, data} = await authApi.loginGoogle({accessToken: tokenResponse.access_token});
-            if (status !== HTTP_STATUS.Created) {
-                throw new Error(data.message || "Google login thất bại");
-            }
-            if (data.result) {
-                const {accessToken, refreshToken} = data.result;
+            const { result } = await authGoogleLogin(toGoogleLoginBody({accessToken: tokenResponse.access_token}));
+            if (result) {
+                const {accessToken, refreshToken} = toTokens(result);
                 sessionStorage.setItem('accessToken', accessToken);
                 await setCookies(refreshToken);
                 router.push('/');
@@ -82,11 +80,11 @@ export function useAuthGoogle() {
 export function useLogout() {
   const { clearUser } = useAuthenStore();
     return useMutation({
-        mutationFn: async () => await authApi.logout(),
+        mutationFn: async () => await authLogout(),
         onSuccess: async (res) => {
             sessionStorage.removeItem('accessToken')
             removeCookies();
-            toast.success(res.data?.message);
+            toast.success(res.message);
             clearUser();
         },
         onError: (err: any) => {
@@ -100,11 +98,8 @@ export const useGetUser = () => {
   return useQuery<UserInfoType | null, Error>({
     queryKey: ["userInfo"],
     queryFn: async () => {
-      const { data, status } = await authApi.getInfo();
-      if (status === HTTP_STATUS.Success) {
-        return data.result;
-      }
-      return null;  
+      const { result } = await authGetInfo();
+      return toUserInfo(result);
     },
     enabled: !!token,
     retry: false,

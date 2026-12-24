@@ -20,7 +20,7 @@ export class ReactionService {
         return `blog:${blogId}:reactions`;
     }
 
-    async addReaction(blogId: string, userId: string) {
+    async addReaction(blogId: string, userId: number) {
         const key = this.getReactionKey(blogId);
         const added = await this.redisClient.sadd(key, userId);
       
@@ -37,7 +37,7 @@ export class ReactionService {
     }
 
     // User bỏ "like"
-    async removeReaction(blogId: string, userId: string) {
+    async removeReaction(blogId: string, userId: number) {
         const key = this.getReactionKey(blogId);
         await this.redisClient.srem(key, userId); // xoá userId khỏi set
         return { blogId, userId, reacted: false };
@@ -56,14 +56,14 @@ export class ReactionService {
     }
 
     // Kiểm tra user đã reaction chưa
-    async hasReacted(blogId: string, userId: string): Promise<boolean> {
+    async hasReacted(blogId: string, userId: number): Promise<boolean> {
         const key = this.getReactionKey(blogId);
         const result = await this.redisClient.sismember(key, userId);
         return result === 1;
     }
 
     //test socket 
-    async addLike(blogId: string, userId: string) {
+    async addLike(blogId: string, userId: number) {
         // giả định chủ post = user123
         const postOwnerId = 'user123';
     

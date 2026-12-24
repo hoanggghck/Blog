@@ -1,3 +1,5 @@
+import { BLOG_STATUS } from "@/const/status";
+
 export interface BlogType {
   id: number;
   title: string;
@@ -8,8 +10,6 @@ export interface BlogType {
     id: number;
     name: string;
   };
-  categoryId: number;
-  tagId: number;
   category: {
     id: number;
     name: string;
@@ -19,10 +19,18 @@ export interface BlogType {
     name: string;
   };
   createdAt: string;
-  status: number;
-  thumbnail?: File | null;
   thumbnailUrl: string;
 };
+
+export interface BlogFormType {
+  title: string;
+  slug: string;
+  content: string;
+  categoryId: number;
+  tagId: number;
+  status: BLOG_STATUS;
+  thumbnail?: File | null;
+}
 
 export interface CategoryBlogType {
   id: number;

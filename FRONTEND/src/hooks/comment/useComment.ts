@@ -3,16 +3,17 @@ import toast from "react-hot-toast";
 
 import type { CommentType } from "@/types/comment";
 
-import { commentApi } from "@/apis/comment";
+import { commentCreate, commentGetCommentsByBlogId } from "@/apis/comment";
 import { queryClient } from "@/lib/react-query";
+import { toComment, toCommentBody } from "@/mappers/comment";
 
 export function useCreateComment() {
   return useMutation({
     mutationFn: async (p: CommentType) => {
-      return await commentApi.createComment(p)
+      return await commentCreate(toCommentBody(p))
     },
     onSuccess: (_res) => {
-      toast.success(_res.data.message);
+      toast.success(_res.message);
       queryClient.invalidateQueries({ queryKey: ['comment'] });
     },
     onError: (err: any) => {
@@ -26,10 +27,8 @@ export function useGetComment(blogId: number) {
     queryKey: ["comment"],
     queryFn: async () => {
       if (blogId) {
-        const res = await commentApi.getCommentsByBlogId(blogId);
-        if (res.data.result) {
-          return res.data.result;
-        } else return null;
+        const { result } = await commentGetCommentsByBlogId(blogId);
+        return result.map(toComment);
       } return null
     },
     staleTime: 0,
