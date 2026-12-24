@@ -2,6 +2,9 @@ import { CategoryCard } from "@/components/category/CategoryCard";
 import { Badge } from "@/components/ui/badge";
 import { getCategoryBlogs } from "@/services/blog";
 
+// Rendered per request: a static page needs the API during the build and keeps showing the posts of that day.
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata() {
   return {
     title: 'Danh sách danh mục bài viết',
