@@ -19,7 +19,7 @@ The READMEs and `FRONTEND/docs/` describe features and folders that do not exist
 
 ## Commands
 
-Run these inside the app folder.
+Run these inside the app folder, with Node 22.12 or newer. CI and Docker use 24.
 
 | Task | FRONTEND | BACKEND |
 |---|---|---|
@@ -34,7 +34,7 @@ Run these inside the app folder.
 
 ## Rules for every change
 
-- **Seeding can wipe data.** While `BACKEND/src/database/seeds/01-clear.seed.ts` exists, `npm run seed` truncates the tables and flushes Redis, and `docker compose up` runs it for the backend. Ask first.
+- **`npm run db:reset` deletes all data**, including this app's Redis keys. Ask first. `npm run seed`, which `docker compose up` also runs, only fills an empty database.
 - **An API change touches both apps.** The frontend client is generated from the backend's OpenAPI document. Run `npm run api:gen` in `FRONTEND/` and fix the mappers in the same change. CI fails on an outdated client.
 - **Text people see is Vietnamese:** UI labels, toasts, validation and API messages. Code, comments, commits and docs are English.
 - **No new dependency** when the platform or an installed package already does the job. Say why when you add one.

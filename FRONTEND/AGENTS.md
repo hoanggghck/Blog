@@ -14,7 +14,7 @@
 | `mappers/<domain>.ts` | Backend shape to app type (`toBlog`) and form to request (`toBlogBody`). The only place that imports `@/apis/api.schemas` | `apis`, `types`, `const` |
 | `services/` | Server-side reads, wrapped in React `cache()` when a page repeats them | `apis`, `mappers` |
 | `stores/` | Zustand, for client state only | `types`, `const` |
-| `lib/` | Axios clients, query client, cookies | |
+| `lib/` | Axios clients, query client, cookies, error toasts | |
 | `types/`, `const/` | Types only; enums and constants | |
 
 A component that needs data is a feature. A server response belongs in TanStack Query, never in Zustand or `useState`; the signed-in user in `useAuthenStore` is the one exception.
@@ -26,7 +26,8 @@ A component that needs data is a feature. A server response belongs in TanStack 
 - A generated function resolves to `{ code, message, result }`. Pass `result` through a mapper before returning it from a hook or service. Lists are `{ items, page, total, limit }`, mapped with `toPage`.
 - A query key contains every value the query depends on: `["comment", blogId]`, not `["comment"]`.
 - In hooks, take the client from `useQueryClient()`. After a mutation, invalidate every list and detail it changes.
-- Every mutation reports failure with `toast.error(err.response?.data?.message ?? "<Vietnamese fallback>")`. `err.response` is undefined when the network fails. Do not leave `onError` empty.
+- Every mutation reports failure. Do not leave `onError` empty. A private one calls `toastError(err, "<Vietnamese fallback>")` from `lib/toast-error.ts`, which stays silent on a 401 because the private client has already shown a message. Login and register show the 401 themselves, with `toast.error(err.response?.data?.message ?? "<Vietnamese fallback>")`.
+- `err.response` is undefined when the network fails.
 - Forms use `react-hook-form` with a `zod` schema and `zodResolver`. Copy the shape of `features/dashboard/category/DialogCategory.tsx`.
 
 ## Rendering

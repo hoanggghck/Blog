@@ -11,7 +11,6 @@ Start with the failing request in the network panel: URL, status, body. Then fin
 | 400 or 500 for an optional field | `FormData` sent the text `"undefined"` | The request payload |
 | A field is always `undefined` | The type declares it but the API does not return it | The real response, then the mismatch table in `.claude/rules/api-contract.md` |
 | `Cannot read properties of undefined (reading 'data')` in `onError` | The network failed, so `err.response` is missing | Use `err.response?.data?.message` |
-| The same error in `queryFn` or `onSuccess` | The token refresh failed and the client returned `undefined` | The `/refresh` call |
 | `sessionStorage is not defined` | The private client ran on the server | Move the call to a hook, or use a public endpoint |
 | Works in the browser, fails while rendering on the server | The server uses `INTERNAL_API`, the browser `NEXT_PUBLIC_BASE_API` | Both variables; `blog_backend` resolves only inside Docker |
 | "Not allowed by CORS" | The origin is not in the backend's `CORS_ORIGINS` | A request without an `Origin` header is accepted, so `curl` does not reproduce it |

@@ -178,6 +178,9 @@ npm run db:reset
 
 # Clean the HTML of posts saved before the API did this itself. Once per database.
 npm run db:sanitize-posts
+
+# The same in the production image, which has no build tools
+node dist/database/sanitize-posts.js
 ```
 
 ---

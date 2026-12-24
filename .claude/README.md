@@ -31,5 +31,5 @@ How coding agents are guided in this repo, and where a new rule belongs.
 
 ## Remove when fixed
 
-- The seed warning in `/AGENTS.md`, and the `seed` and `up` entries in `settings.json`, once seeding no longer deletes data.
+- The `seed` and `up` entries in `settings.json`. Seeding no longer deletes data.
 - Rows of the mismatch table in `rules/api-contract.md`.

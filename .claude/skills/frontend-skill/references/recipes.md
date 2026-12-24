@@ -31,9 +31,7 @@ export function useUpdateTag(onDone?: () => void) {
       queryClient.invalidateQueries({ queryKey: ["tags"] });
       onDone?.();
     },
-    onError: (err: AxiosError<{ message: string }>) => {
-      toast.error(err.response?.data?.message ?? "Cập nhật thẻ thất bại");
-    },
+    onError: (err: AxiosError<{ message: string }>) => toastError(err, "Cập nhật thẻ thất bại"),
   });
 }
 ```
