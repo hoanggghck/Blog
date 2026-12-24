@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import React from "react";
 
 import type { BlogFormType, BlogType } from "@/types";
 import type { ApiResponseListType } from "@/types/common";
