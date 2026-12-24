@@ -2,14 +2,14 @@
 
 ## Read data in the browser
 
-1. Add the call to `apis/<domain>.ts`: `apiServicePublic` if the backend route is `@Public()`, otherwise `apiServicePrivate`. The generics are `get<Result>`, `post<Body, Result>`, `put<Body, Result>` and `delete<Result>`.
+1. If the route is new, run `npm run api:gen`. `CommentController.getCommentsByBlogId` becomes `commentGetCommentsByBlogId` in `apis/comment.ts`. Add a mapper to `mappers/<domain>.ts` for a new shape.
 2. Add the hook to the domain's file in `hooks/`:
 
 ```ts
 export function useGetComments(blogId: number) {
   return useQuery({
     queryKey: ["comments", blogId],
-    queryFn: async () => (await commentApi.getCommentsByBlogId(blogId)).data.result,
+    queryFn: async () => (await commentGetCommentsByBlogId(blogId)).result.map(toComment),
     enabled: blogId > 0,
   });
 }
@@ -25,9 +25,9 @@ export function useGetComments(blogId: number) {
 export function useUpdateTag(onDone?: () => void) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, p }: { id: number; p: TagFormType }) => tagApi.update(p, id),
+    mutationFn: ({ id, p }: { id: number; p: TagFormType }) => tagUpdate(id, toTagBody(p)),
     onSuccess: (res) => {
-      toast.success(res.data.message);
+      toast.success(res.message);
       queryClient.invalidateQueries({ queryKey: ["tags"] });
       onDone?.();
     },
@@ -51,7 +51,7 @@ Model: `features/dashboard/category/DialogCategory.tsx`.
 3. For editing, load the record and call `reset(record)` in an effect. `z.object` drops the extra fields on submit, which matters because the backend rejects unknown fields.
 4. Close the dialog in the mutation's success callback, not right after `mutate()`.
 
-With a file, build a `FormData` in the hook and send it through `apiServicePrivateUploadFile`. `FormData` turns `undefined` into the text `"undefined"`, so append a field only when it has a value.
+With a file, pass the `File` in the mapped body. The generated function builds the `FormData` and skips `undefined` fields.
 
 ## Add a list with filters and paging
 

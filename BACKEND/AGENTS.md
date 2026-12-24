@@ -20,6 +20,7 @@ src/utils/               Pure helpers
 
 - Extend `BaseResponse` and return `this.success({ message, result })`, with the message in Vietnamese.
 - Every route requires a login unless it has `@Public()`. Use that only for data an anonymous visitor may see.
+- Put `@ApiResult(Model)` above the route decorator, with the response as a class in `dto/<name>.dto.ts`. The build fails when the route returns something else.
 - The current user is `req.userId`. Never take the acting user from the body, the query or a param.
 - Declare fixed routes (`count-category`, `full`) before `:id`, or `:id` catches them.
 - Parse numeric params with `ParseIntPipe`.

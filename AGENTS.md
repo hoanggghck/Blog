@@ -26,6 +26,7 @@ Run these inside the app folder.
 | Dev server | `npm run dev` | `npm run wdev` |
 | Build | `npm run build` | `npm run build` |
 | Lint | `npm run lint` | `npm run lint` (rewrites files: it runs with `--fix`) |
+| API contract | `npm run api:gen` (needs the backend running, or `OPENAPI_SOURCE`) | `npm run openapi` (writes `openapi.json`, needs no database) |
 | Unit tests | none | `npm test` (no specs yet) |
 
 - `/` and `/category` fetch from the API while the frontend builds, so a build error there can mean the backend is not running.
@@ -34,7 +35,7 @@ Run these inside the app folder.
 ## Rules for every change
 
 - **Seeding can wipe data.** While `BACKEND/src/database/seeds/01-clear.seed.ts` exists, `npm run seed` truncates the tables and flushes Redis, and `docker compose up` runs it for the backend. Ask first.
-- **An API change touches both apps.** Nothing generates or checks the shared types, so update both sides in the same change.
+- **An API change touches both apps.** The frontend client is generated from the backend's OpenAPI document. Run `npm run api:gen` in `FRONTEND/` and fix the mappers in the same change. CI fails on an outdated client.
 - **Text people see is Vietnamese:** UI labels, toasts, validation and API messages. Code, comments, commits and docs are English.
 - **No new dependency** when the platform or an installed package already does the job. Say why when you add one.
 - **Stay in scope.** List unrelated problems at the end instead of fixing them.
