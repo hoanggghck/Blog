@@ -1,5 +1,5 @@
 "use client";
-import { Users, Folder, Tag, Newspaper } from "lucide-react";
+import { Users, Folder, Tag, Newspaper, BarChart2 } from "lucide-react";
 
 import type { ListRenderType } from "@/types/sidebar";
 
@@ -12,6 +12,7 @@ const listRender: ListRenderType[] = [
   { label: "Bài viết", icon: <Newspaper className="w-4 h-4" />, code: DASHBOARD_SIDEBAR.BLOG },
   { label: "Danh mục", icon: <Folder className="w-4 h-4" />, code: DASHBOARD_SIDEBAR.CATEGORY },
   { label: "Thẻ", icon: <Tag className="w-4 h-4" />, code: DASHBOARD_SIDEBAR.TAG },
+  { label: "Thống kê", icon: <BarChart2 className="w-4 h-4" />, code: DASHBOARD_SIDEBAR.STATISTICS },
 ]
 
 export default function SidebarFeature() {

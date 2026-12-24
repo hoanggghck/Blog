@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./BACKEND/.env)",
+      "Read(./FRONTEND/.env)",
+      "Read(./FRONTEND/.env.local)",
+      "Edit(./BACKEND/.env)",
+      "Edit(./FRONTEND/.env)",
+      "Edit(./FRONTEND/.env.local)"
+    ],
+    "ask": [
+      "Bash(npm run seed*)",
+      "Bash(npm run db:reset*)",
+      "Bash(docker compose up*)",
+      "Bash(docker-compose up*)",
+      "Bash(docker compose down*)",
+      "Bash(docker-compose down*)",
+      "Bash(git push*)",
+      "PowerShell(npm run seed*)",
+      "PowerShell(npm run db:reset*)",
+      "PowerShell(docker compose up*)",
+      "PowerShell(docker-compose up*)",
+      "PowerShell(docker compose down*)",
+      "PowerShell(docker-compose down*)",
+      "PowerShell(git push*)"
+    ],
+    "allow": [
+      "Bash(npm run build)",
+      "PowerShell(npm run build)"
+    ]
+  }
+}
