@@ -4,7 +4,6 @@ import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
-import { OAuth2Client } from 'google-auth-library';
 
 import { LoginDto } from './dto/login.dto';
 import { User } from 'src/modules/user/entities/user.entity';
