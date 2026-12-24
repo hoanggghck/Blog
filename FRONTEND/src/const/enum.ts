@@ -3,6 +3,7 @@ export enum DASHBOARD_SIDEBAR {
   BLOG = 2,
   TAG = 3,
   CATEGORY = 4,
+  STATISTICS = 5,
 };
 
 export enum ROLES {
