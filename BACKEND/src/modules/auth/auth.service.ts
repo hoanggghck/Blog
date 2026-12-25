@@ -10,6 +10,7 @@ import { User } from 'src/modules/user/entities/user.entity';
 import { generateTokens, verifyToken } from 'src/utils/token.util';
 import { Token } from 'src/modules/token/entities/token.entity';
 import { RefreshTokenMismatchException } from 'src/common/exceptions/refresh-token.exception';
+import { rejectDuplicate } from 'src/common/exceptions/db-conflict';
 import { Role } from 'src/modules/role/entities/role.entity';
 import { HttpService } from '@nestjs/axios';
 import { lastValueFrom } from 'rxjs';
@@ -50,7 +51,7 @@ export class AuthService {
             role: { id: 2 } as Role,
         });
 
-        await this.userRepo.save(user);
+        await rejectDuplicate(this.userRepo.save(user), 'Email đã tồn tại');
 
         const { accessToken, refreshToken, refreshTokenHash, refreshTokenExpiresAt } = await generateTokens(user, this.jwtService);
 

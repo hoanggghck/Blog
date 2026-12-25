@@ -15,8 +15,8 @@ Check the code before relying on this page, because this area is due to be redes
 
 | Response | Action |
 |---|---|
-| 433 | The access token expired: renews both tokens, then repeats the request once |
-| 401 | Forgets the tokens and the user, shows a toast and goes to `/login` |
+| 401 with `code: "ACCESS_TOKEN_EXPIRED"` | Renews both tokens, then repeats the request once |
+| Any other 401 | Forgets the tokens and the user, shows a toast and goes to `/login` |
 | 403 | Goes to `/` |
 | No access token yet, as in a new tab | Renews both tokens first. Without a cookie the request is rejected without a `response` |
 

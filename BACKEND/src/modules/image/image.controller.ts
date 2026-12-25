@@ -8,7 +8,7 @@ import {
     UseInterceptors,
     UploadedFile,
 } from '@nestjs/common';
-import { ApiBody, ApiConsumes, ApiParam } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes } from '@nestjs/swagger';
 import type { Express } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 
@@ -17,6 +17,7 @@ import { BaseResponse } from 'src/base/base.response';
 import { ImageDto } from './dto/image.dto';
 import { SuccessDto } from 'src/common/dto/result.dto';
 import { ApiResult } from 'src/common/decorator/api-result.decorator';
+import { ParseIdPipe } from 'src/common/validation/id';
   
 @Controller('images')
 export class ImageController extends BaseResponse {
@@ -36,23 +37,21 @@ export class ImageController extends BaseResponse {
         });
     }
 
-    @ApiParam({ name: 'id', type: Number })
     @ApiResult(ImageDto)
     @Get(':id')
-    async getImage(@Param('id') id: string) {
+    async getImage(@Param('id', ParseIdPipe) id: number) {
         return this.success({
             message: 'Lấy ảnh thành công',
-            result: await this.imageService.getImage(+id),
+            result: await this.imageService.getImage(id),
         });
     }
 
-    @ApiParam({ name: 'id', type: Number })
     @ApiResult(SuccessDto)
     @Delete(':id')
-    async remove(@Param('id') id: string, @Req() req: any) {
+    async remove(@Param('id', ParseIdPipe) id: number, @Req() req: any) {
         return this.success({
             message: 'Xóa ảnh thành công',
-            result: await this.imageService.remove(+id, req.userId),
+            result: await this.imageService.remove(id, req.userId),
         });
     }
 }

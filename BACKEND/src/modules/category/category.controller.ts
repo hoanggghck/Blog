@@ -1,5 +1,4 @@
 import { Controller, Get, Post, Body, Param, Delete, Put } from '@nestjs/common';
-import { ApiParam } from '@nestjs/swagger';
 import { CategoryService } from './category.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
@@ -9,6 +8,7 @@ import { BaseResponse } from 'src/base/base.response';
 import { Public } from 'src/common/decorator/public.router';
 import { CategoryDto } from './dto/category.dto';
 import { ApiResult } from 'src/common/decorator/api-result.decorator';
+import { ParseIdPipe } from 'src/common/validation/id';
 
 @Controller('category')
 export class CategoryController extends BaseResponse {
@@ -36,35 +36,32 @@ export class CategoryController extends BaseResponse {
         });
     }
 
-    @ApiParam({ name: 'id', type: Number })
     @ApiResult(CategoryDto)
     @Get(':id')
-    async findOne(@Param('id') id: string) {
+    async findOne(@Param('id', ParseIdPipe) id: number) {
         return this.success({
             message: 'Lấy mục thành công',
-            result: await this.categoryService.findOne(+id),
+            result: await this.categoryService.findOne(id),
         });
     }
 
     @Roles(ROLES.ADMIN)
-    @ApiParam({ name: 'id', type: Number })
     @ApiResult(Boolean)
     @Put(':id')
-    async update(@Param('id') id: string, @Body() dto: UpdateCategoryDto) {
+    async update(@Param('id', ParseIdPipe) id: number, @Body() dto: UpdateCategoryDto) {
         return this.success({
             message: 'Cập nhật mục thành công',
-            result: await this.categoryService.update(+id, dto),
+            result: await this.categoryService.update(id, dto),
         });
     }
 
     @Roles(ROLES.ADMIN)
-    @ApiParam({ name: 'id', type: Number })
     @ApiResult(Boolean)
     @Delete(':id')
-    async remove(@Param('id') id: string) {
+    async remove(@Param('id', ParseIdPipe) id: number) {
         return this.success({
             message: 'Xóa mục thành công',
-            result: await this.categoryService.remove(+id),
+            result: await this.categoryService.remove(id),
         });
     }
 }

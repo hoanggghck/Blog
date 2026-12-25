@@ -1,4 +1,3 @@
-import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { Input } from "@/components/ui/input"
@@ -16,9 +15,7 @@ export default function FilterBlogFeature({
   debouncedDispatch,
   queryParams
 }: PropsType) {
-  const searchParams = useSearchParams();
-  const initialKeyword = searchParams.get('keyword') || '';
-  const [inputKeyword, setInputKeyword] = useState(initialKeyword);
+  const [inputKeyword, setInputKeyword] = useState(queryParams.keyword);
   const { data: categories } = useCategories();
   // Handler
   const handleKeywordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -32,6 +29,7 @@ export default function FilterBlogFeature({
         <Input
           value={inputKeyword}
           onChange={handleKeywordChange}
+          maxLength={255}
           type="text"
           placeholder="Tìm kiếm tiêu đề, mô tả..."
           className="w-full focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:border-purple-500"

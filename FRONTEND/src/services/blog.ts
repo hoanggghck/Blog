@@ -20,8 +20,9 @@ export const getBlogDetail = cache(async (postId: number) => {
     // The API cleans posts when they are saved. This also covers posts from before that.
     return { ...toBlog(result), content: sanitizePostHtml(result.content) };
   } catch (error) {
-    // The post does not exist or is not published.
-    if (isAxiosError(error) && error.response?.status === HTTP_STATUS.NotFound) return null;
+    const status = isAxiosError(error) ? error.response?.status : undefined;
+    // No such post, a post that is not published, or an address without a valid id.
+    if (status === HTTP_STATUS.NotFound || status === HTTP_STATUS.BadRequest) return null;
     throw error;
   }
 });

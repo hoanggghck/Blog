@@ -1,7 +1,6 @@
 'use client'
 import { debounce } from "lodash";
 import { Suspense, useEffect, useMemo, useReducer } from "react"
-import { useSearchParams } from "next/navigation";
 
 import type { BlogType } from "@/types"
 import type { ApiResponseListType, FilterAction, FilterState } from "@/types/common"
@@ -35,16 +34,18 @@ const filterReducer = (state: FilterState, action: FilterAction): FilterState =>
   }
 };
 
-export default function BlogFeature({data: initialData}: {data: ApiResponseListType<BlogType>}) {
-  const searchParams = useSearchParams();
-  const initialKeyword = searchParams.get('keyword') || '';
-  const initialCat = Number(searchParams.get('category_id')) || 0;
+type PropsType = {
+  data: ApiResponseListType<BlogType>;
+  /** The filter that `data` was loaded with. */
+  filter: Pick<FilterState, 'keyword' | 'category_id'>;
+}
+
+export default function BlogFeature({ data: initialData, filter }: PropsType) {
   // Hooks
   const initialParams = useMemo(() => ({
     page: initialData.page,
     limit: initialData.limit,
-    keyword: initialKeyword,
-    category_id: initialCat,
+    ...filter,
   }), []); 
   const [queryParams, dispatch] = useReducer(filterReducer, initialParams);
   const debouncedDispatch = useMemo(

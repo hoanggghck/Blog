@@ -71,15 +71,13 @@ All API responses follow a consistent envelope structure. Standardized via share
 ### Error
 ```json
 {
-  "success": false,
-  "error": {
-    "code": "UNAUTHORIZED",
-    "message": "Access token expired"
-  }
+  "code": "ACCESS_TOKEN_EXPIRED",
+  "message": "Phiên đăng nhập đã hết hạn",
+  "requestId": "5b0c1f0e-7d0a-4a53-9f0e-0f8f3a0f6c1d"
 }
 ```
 
-These shapes are enforced through a **GlobalExceptionFilter** and a **TransformInterceptor**, so even unhandled errors return the same structure — the frontend always knows what to expect.
+An **ErrorFilter** gives every failed request this body, also when the failure was not expected. In that case the reason is in the server log, next to the `requestId`.
 
 ---
 

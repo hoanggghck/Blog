@@ -8,7 +8,7 @@ import toast from 'react-hot-toast';
 
 import type { LoginResponseType } from '@/types/auth';
 
-import { HTTP_STATUS } from '@/const/httpStatus';
+import { ACCESS_TOKEN_EXPIRED, HTTP_STATUS } from '@/const/httpStatus';
 import { publicRequest } from '@/lib/base-api.public';
 import { getCookies, removeCookies, setCookies } from '@/lib/cookies';
 import { useAuthenStore } from '@/stores/useAuthenStore';
@@ -100,16 +100,17 @@ export class BaseApiService {
       },
       async (error) => {
         const status = error.response?.status;
+        const isExpired = error.response?.data?.code === ACCESS_TOKEN_EXPIRED;
         const config: RetriableConfig | undefined = error.config;
         // False when the token was replaced or removed while this request was on its way.
         const usedCurrentToken = config?.headers['Authorization'] === currentBearer();
 
-        if (status === HTTP_STATUS.TokenExpred && config && !config.isRetry) {
+        if (isExpired && config && !config.isRetry) {
           config.isRetry = true;
           if (usedCurrentToken) await renewTokens();
           return this.client.request(config);
         }
-        if (status === HTTP_STATUS.Unauthorized && usedCurrentToken) {
+        if (status === HTTP_STATUS.Unauthorized && !isExpired && usedCurrentToken) {
           await endSession(error.response.data?.message);
         }
         if (status === HTTP_STATUS.Forbidden) {

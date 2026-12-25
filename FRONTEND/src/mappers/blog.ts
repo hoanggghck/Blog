@@ -42,12 +42,18 @@ export const toBlogQuery = (filter: Partial<FilterState>): BlogFindAllParams => 
   category_id: filter.category_id,
 });
 
+/** Reads the filter from the address of a page. A value that the API would reject counts as no filter. */
+export const toBlogFilter = (keyword: unknown, categoryId: unknown) => ({
+  keyword: typeof keyword === "string" ? keyword.slice(0, 255) : "",
+  category_id: typeof categoryId === "string" && /^\d{1,9}$/.test(categoryId) ? Number(categoryId) : 0,
+});
+
 export const toBlogBody = (form: BlogFormType): CreateBlogFormDto => ({
   title: form.title,
   slug: form.slug,
   content: form.content,
-  categoryId: String(form.categoryId),
-  tagId: String(form.tagId),
+  categoryId: form.categoryId,
+  tagId: form.tagId,
   status: STATUS[form.status],
   thumbnail: form.thumbnail ?? undefined,
 });

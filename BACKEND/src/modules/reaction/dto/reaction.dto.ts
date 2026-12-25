@@ -1,5 +1,5 @@
 export class ReactionDto {
-    blogId: string;
+    blogId: number;
     userId: number;
     reacted: boolean;
 }

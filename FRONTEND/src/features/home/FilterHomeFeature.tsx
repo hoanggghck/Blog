@@ -24,6 +24,7 @@ export default function FilterHomeFeature() {
       <div className="relative flex-1">
         <Input
           onChange={(e) => setKeyword(e.target.value)}
+          maxLength={255}
           type="text"
           placeholder="Tìm kiếm tiêu đề, mô tả..."
           className="w-full focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:border-purple-500"

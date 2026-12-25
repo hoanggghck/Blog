@@ -50,7 +50,7 @@ export default function CreateBlog() {
   const onSubmit = (values: any) => {
     const payload: BlogFormType = {
       ...values,
-      tagId: values.tagIds?.[0] ?? null,
+      tagId: values.tagIds?.[0] ?? 0,
     };
     createBlog.mutate(payload);
   };

@@ -5,10 +5,11 @@
  * OpenAPI spec version: 1.0
  */
 export interface ErrorDto {
-  /** One message, or one per invalid field when validation fails. */
-  message: string | string[];
-  statusCode: number;
-  error?: string;
+  /** `ACCESS_TOKEN_EXPIRED`, or the name of the HTTP status, such as `NOT_FOUND`. */
+  code: string;
+  message: string;
+  /** Written to the log when the server is at fault. */
+  requestId: string;
 }
 
 export interface EnvelopeDto {
@@ -96,11 +97,13 @@ export interface IdDto {
 export type CreateBlogFormDtoStatus = 'draft' | 'published' | 'archived';
 export interface CreateBlogFormDto {
   thumbnail?: Blob | File;
+  /** @maxLength 255 */
   title: string;
+  /** @maxLength 255 */
   slug: string;
   content: string;
-  categoryId: string;
-  tagId: string;
+  categoryId: number;
+  tagId: number;
   status?: CreateBlogFormDtoStatus;
 }
 
@@ -142,11 +145,13 @@ export interface CategoryCountDto {
 export type UpdateBlogFormDtoStatus = 'draft' | 'published' | 'archived';
 export interface UpdateBlogFormDto {
   thumbnail?: Blob | File;
+  /** @maxLength 255 */
   title?: string;
+  /** @maxLength 255 */
   slug?: string;
   content?: string;
-  categoryId?: string;
-  tagId?: string;
+  categoryId?: number;
+  tagId?: number;
   status?: UpdateBlogFormDtoStatus;
 }
 
@@ -165,7 +170,9 @@ export interface ImageDto {
 }
 
 export interface CreateTagDto {
+  /** @maxLength 100 */
   name: string;
+  /** @maxLength 150 */
   slug: string;
   description?: string;
 }
@@ -181,13 +188,15 @@ export interface TagDto {
 }
 
 export interface UpdateTagDto {
+  /** @maxLength 100 */
   name?: string;
+  /** @maxLength 150 */
   slug?: string;
   description?: string;
 }
 
 export interface ReactionDto {
-  blogId: string;
+  blogId: number;
   userId: number;
   reacted: boolean;
 }
@@ -204,7 +213,9 @@ export interface RecommendedBlogDto {
 }
 
 export interface CreateCategoryDto {
+  /** @maxLength 100 */
   name: string;
+  /** @maxLength 150 */
   slug: string;
   description?: string;
 }
@@ -220,7 +231,9 @@ export interface CategoryDto {
 }
 
 export interface UpdateCategoryDto {
+  /** @maxLength 100 */
   name?: string;
+  /** @maxLength 150 */
   slug?: string;
   description?: string;
 }
@@ -238,7 +251,15 @@ export interface CreateCommentDto {
 }
 
 export type UserFindAllParams = {
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
   page?: number;
+  /**
+   * @minimum 1
+   * @maximum 50
+   */
   limit?: number;
 };
 
@@ -291,9 +312,26 @@ export type BlogCreate201 = EnvelopeDto & {
 };
 
 export type BlogFindAllParams = {
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
   page?: number;
+  /**
+   * @minimum 1
+   * @maximum 50
+   */
   limit?: number;
+  /**
+   * Text in the title.
+   * @maxLength 255
+   */
   keyword?: string;
+  /**
+   * 0 or empty: every category.
+   * @minimum 0
+   * @maximum 2147483647
+   */
   category_id?: number;
 };
 
@@ -306,7 +344,16 @@ export type BlogCountCategory200 = EnvelopeDto & {
 };
 
 export type BlogFindAllFullParams = {
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
   page?: number;
+  /**
+   * @minimum 1
+   * @maximum 50
+   */
+  limit?: number;
 };
 
 export type BlogFindAllFull200 = EnvelopeDto & {

@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException, UnsupportedMediaTypeException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnsupportedMediaTypeException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as fs from 'fs';
@@ -18,7 +18,7 @@ export class ImageService {
     ) {}
 
     async uploadImage(file: Express.Multer.File, ownerId: number) {
-        if (!file) throw new Error('Không có file upload');
+        if (!file) throw new BadRequestException('Không có file upload');
         const MAX_SIZE = 5 * 1024 * 1024; // 5MB
         if (file.size > MAX_SIZE) {
             throw new UnsupportedMediaTypeException('Kích thước file vượt quá 5MB');

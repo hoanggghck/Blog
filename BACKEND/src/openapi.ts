@@ -19,8 +19,7 @@ export const createOpenApiDocument = (app: INestApplication) => {
     });
 };
 
-/** Serves Swagger UI at /docs and the document at /docs-json, except in production. */
+/** Serves Swagger UI at /docs and the document at /docs-json. */
 export const setupSwagger = (app: INestApplication) => {
-    if (process.env.NODE_ENV === 'production') return;
     SwaggerModule.setup('docs', app, () => createOpenApiDocument(app));
 };
