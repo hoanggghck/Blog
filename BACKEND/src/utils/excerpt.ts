@@ -8,7 +8,8 @@ export function excerptOf(html: string): string {
     const text = html
         .replace(/<\/(p|h[1-6]|li|blockquote|pre)>|<(br|hr)\b/g, ' $&')
         .replace(/<[^>]*(>|$)/g, '')
-        // `sanitizePostHtml` writes only these three. `&amp;` comes last, or "&amp;lt;" would become "<".
+        // The editor and `sanitizePostHtml` write no others. `&amp;` comes last, or "&amp;lt;" would become "<".
+        .replace(/&nbsp;/g, ' ')
         .replace(/&lt;/g, '<')
         .replace(/&gt;/g, '>')
         .replace(/&amp;/g, '&')

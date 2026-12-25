@@ -58,13 +58,18 @@ describe('posts', () => {
         const { excerpt, content } = (await t.request('get', `/blog/${long}`)).body.result;
         expect(excerpt).toBe(`${'từng chữ '.repeat(22).trim()}…`);
         expect(content).toHaveLength(9007);
+
+        // As the editor wrote a pasted text before the API cleaned posts.
+        await t.db.query(`UPDATE "blogs" SET "content" = '<p>a&nbsp;b</p>' WHERE "id" = $1`, [long]);
+        expect((await t.request('get', `/blog/${long}`)).body.result.excerpt).toBe('a b');
     });
 
     it('shows each post on one page only, also when several are equally new', async () => {
         const { id: categoryId } = await t.db.getRepository(Category).save({ name: 'Same time', slug: 'same-time' });
         const ids: number[] = [];
         for (let i = 0; i < 5; i++) ids.push(await t.post(author, { categoryId }));
-        await t.db.query(`UPDATE "blogs" SET "createdAt" = now() WHERE "categoryId" = $1`, [categoryId]);
+        // One after the other, so Postgres stores them in another order than their ids.
+        for (const i of [2, 0, 4, 1, 3]) await t.db.query(`UPDATE "blogs" SET "createdAt" = '2026-01-01' WHERE "id" = $1`, [ids[i]]);
 
         const seen: number[] = [];
         for (const page of [1, 2, 3]) {
