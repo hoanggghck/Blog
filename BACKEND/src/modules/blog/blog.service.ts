@@ -5,12 +5,10 @@ import { BlogQueryDto } from './dto/blog-query.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Blog } from './entities/blog.entity';
 import { FindOptionsWhere, ILike, Repository } from 'typeorm';
-import { Tag } from 'src/modules/tag/entities/tag.entity';
-import { User } from 'src/modules/user/entities/user.entity';
 import { BlogStatus } from './enums/blog-status.enum';
-import { Image } from '../image/entities/image.entity';
+import { CategoryService } from '../category/category.service';
 import { ImageService } from '../image/image.service';
-import { Category } from '../category/entities/category.entity';
+import { TagService } from '../tag/tag.service';
 import { BlogDto } from './dto/blog.dto';
 import { COLOR_PALETTE } from 'src/common/constant/color';
 import { ROLES } from 'src/common/constant/role';
@@ -26,18 +24,8 @@ export class BlogService {
         @InjectRepository(Blog)
         private readonly blogRepo: Repository<Blog>,
 
-        @InjectRepository(Tag)
-        private readonly tagRepo: Repository<Tag>,
-
-        @InjectRepository(Category)
-        private readonly categoryRepo: Repository<Category>,
-
-        @InjectRepository(User)
-        private readonly userRepo: Repository<User>,
-
-        @InjectRepository(Image)
-        private readonly imageRepo: Repository<Image>,
-        
+        private readonly categoryService: CategoryService,
+        private readonly tagService: TagService,
         private readonly imageService: ImageService,
         private readonly userService: UserService,
 
@@ -70,22 +58,21 @@ export class BlogService {
         return blog;
     }
 
+    /** For what belongs to a post, such as a comment. Throws unless visitors can see the post. */
+    async requirePublished(id: number) {
+        const isPublished = await this.blogRepo.existsBy({ id, status: BlogStatus.PUBLISHED });
+        if (!isPublished) throw new NotFoundException('Không tìm thấy blog');
+    }
+
     async create(dto: CreateBlogDto, authorId: number, file?: Express.Multer.File) {
-        const tag = await this.tagRepo.findOne({ where: { id: dto.tagId } });
-        if (!tag) throw new NotFoundException('Không tìm thấy tag');
-        
-        const category = await this.categoryRepo.findOne({ where: { id: dto.categoryId } });
-        if (!category) throw new NotFoundException('Không tìm thấy category');
-    
-        const author = await this.userRepo.findOne({ where: { id: authorId } });
-        if (!author) throw new NotFoundException('Không tìm thấy user');
-    
+        await this.tagService.findOne(dto.tagId);
+        await this.categoryService.findOne(dto.categoryId);
+        await this.userService.findOne(authorId);
+
         const blog = this.blogRepo.create({
             ...dto,
             content: sanitizePostHtml(dto.content),
-            author,
-            tag,
-            category,
+            authorId,
             thumbnail: file && (await this.imageService.uploadImage(file, authorId)).url,
             status: dto.status ?? BlogStatus.DRAFT,
         });
@@ -149,24 +136,12 @@ export class BlogService {
 
     async update(id: number, dto: UpdateBlogDto, userId: number, file?: Express.Multer.File) {
         const blog = await this.findEditable(id, userId);
-        const { tagId, categoryId, content, ...fields } = dto;
-    
-        if (tagId) {
-          const tag = await this.tagRepo.findOne({ where: { id: tagId } });
-          if (!tag) throw new NotFoundException('Không tìm thấy tag');
-          blog.tagId = tag.id;
-        }
-    
-        if (categoryId) {
-          const category = await this.categoryRepo.findOne({ where: { id: categoryId } });
-          if (!category) throw new NotFoundException('Không tìm thấy category');
-          blog.categoryId = category.id;
-        }
-    
-        if (file) {
-          blog.thumbnail = (await this.imageService.uploadImage(file, userId)).url;
-        }
-    
+        const { content, ...fields } = dto;
+
+        if (dto.tagId) await this.tagService.findOne(dto.tagId);
+        if (dto.categoryId) await this.categoryService.findOne(dto.categoryId);
+
+        if (file) blog.thumbnail = (await this.imageService.uploadImage(file, userId)).url;
         if (content) blog.content = sanitizePostHtml(content);
         Object.assign(blog, fields);
         await rejectDuplicate(this.blogRepo.save(blog), 'Slug đã tồn tại');

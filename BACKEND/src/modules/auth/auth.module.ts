@@ -7,15 +7,15 @@ import { AuthController } from './auth.controller';
 import { SessionService } from './session.service';
 import { GoogleTokenService } from './google-token.service';
 import { Session } from './entities/session.entity';
-import { User } from 'src/modules/user/entities/user.entity';
+import { UserModule } from 'src/modules/user/user.module';
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([User, Session]),
-        ConfigModule
+        TypeOrmModule.forFeature([Session]),
+        ConfigModule,
+        UserModule,
     ],
     controllers: [AuthController],
     providers: [AuthService, SessionService, GoogleTokenService],
-    exports: [TypeOrmModule]
 })
 export class AuthModule {}

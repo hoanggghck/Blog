@@ -159,14 +159,30 @@ export interface SuccessDto {
   success: boolean;
 }
 
-export interface ImageDto {
+export interface CreateCategoryDto {
+  /** @maxLength 100 */
+  name: string;
+  /** @maxLength 150 */
+  slug: string;
+  description?: string;
+}
+
+export interface CategoryDto {
   id: number;
-  filename: string;
-  mimetype: string;
-  /** Path on this server. */
-  url: string;
+  name: string;
+  slug: string;
+  /** @nullable */
+  description: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface UpdateCategoryDto {
+  /** @maxLength 100 */
+  name?: string;
+  /** @maxLength 150 */
+  slug?: string;
+  description?: string;
 }
 
 export interface CreateTagDto {
@@ -195,43 +211,20 @@ export interface UpdateTagDto {
   description?: string;
 }
 
-export interface ReactionDto {
-  blogId: number;
-  userId: number;
-  reacted: boolean;
-}
-
-export interface RecommendedBlogDto {
+export interface ImageDto {
   id: number;
-  title: string;
-  slug: string;
-  tagId: number;
-}
-
-export interface CreateCategoryDto {
-  /** @maxLength 100 */
-  name: string;
-  /** @maxLength 150 */
-  slug: string;
-  description?: string;
-}
-
-export interface CategoryDto {
-  id: number;
-  name: string;
-  slug: string;
-  /** @nullable */
-  description: string | null;
+  filename: string;
+  mimetype: string;
+  /** Path on this server. */
+  url: string;
   createdAt: string;
   updatedAt: string;
 }
 
-export interface UpdateCategoryDto {
-  /** @maxLength 100 */
-  name?: string;
-  /** @maxLength 150 */
-  slug?: string;
-  description?: string;
+export interface ReactionDto {
+  blogId: number;
+  userId: number;
+  reacted: boolean;
 }
 
 export interface CommentDto {
@@ -364,20 +357,24 @@ export type BlogRemove200 = EnvelopeDto & {
   result: SuccessDto;
 };
 
-export type ImageUploadBody = {
-  file: Blob | File;
+export type CategoryCreate201 = EnvelopeDto & {
+  result: boolean;
 };
 
-export type ImageUpload201 = EnvelopeDto & {
-  result: ImageDto;
+export type CategoryFindAll200 = EnvelopeDto & {
+  result: CategoryDto[];
 };
 
-export type ImageGetImage200 = EnvelopeDto & {
-  result: ImageDto;
+export type CategoryFindOne200 = EnvelopeDto & {
+  result: CategoryDto;
 };
 
-export type ImageRemove200 = EnvelopeDto & {
-  result: SuccessDto;
+export type CategoryUpdate200 = EnvelopeDto & {
+  result: boolean;
+};
+
+export type CategoryRemove200 = EnvelopeDto & {
+  result: boolean;
 };
 
 export type TagCreate201 = EnvelopeDto & {
@@ -398,6 +395,22 @@ export type TagUpdate200 = EnvelopeDto & {
 
 export type TagRemove200 = EnvelopeDto & {
   result: boolean;
+};
+
+export type ImageUploadBody = {
+  file: Blob | File;
+};
+
+export type ImageUpload201 = EnvelopeDto & {
+  result: ImageDto;
+};
+
+export type ImageGetImage200 = EnvelopeDto & {
+  result: ImageDto;
+};
+
+export type ImageRemove200 = EnvelopeDto & {
+  result: SuccessDto;
 };
 
 export type ReactionAddReaction201 = EnvelopeDto & {
@@ -426,30 +439,6 @@ export type ReactionGetPopular200 = EnvelopeDto & {
 
 export type ReactionGetHot200 = EnvelopeDto & {
   result: string[];
-};
-
-export type ReactionGetRecommended200 = EnvelopeDto & {
-  result: RecommendedBlogDto[];
-};
-
-export type CategoryCreate201 = EnvelopeDto & {
-  result: boolean;
-};
-
-export type CategoryFindAll200 = EnvelopeDto & {
-  result: CategoryDto[];
-};
-
-export type CategoryFindOne200 = EnvelopeDto & {
-  result: CategoryDto;
-};
-
-export type CategoryUpdate200 = EnvelopeDto & {
-  result: boolean;
-};
-
-export type CategoryRemove200 = EnvelopeDto & {
-  result: boolean;
 };
 
 export type CommentCreate201 = EnvelopeDto & {

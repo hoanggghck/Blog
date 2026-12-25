@@ -2,7 +2,7 @@ import { Controller, Post, Get, Param, Delete, Req } from '@nestjs/common';
 import { ApiParam } from '@nestjs/swagger';
 import { ReactionService } from './reaction.service';
 import { Public } from 'src/common/decorator/public.router';
-import { ReactionDto, RecommendedBlogDto } from './dto/reaction.dto';
+import { ReactionDto } from './dto/reaction.dto';
 import { ApiResult } from 'src/common/decorator/api-result.decorator';
 import { ParseIdPipe } from 'src/common/validation/id';
 
@@ -56,14 +56,6 @@ export class ReactionController {
     @Get('/hot/:period')
     async getHot(@Param('period') period: 'day' | 'week' | 'month' | 'year') {
         return this.reactionService.getHot(period);
-    }
-
-    @Public()
-    @ApiResult([RecommendedBlogDto])
-    @Get('/recommend')
-    async getRecommended(@Req() req) {
-        const userTagIds = req.user?.tagIds || [];
-        return this.reactionService.getRecommended(userTagIds);
     }
 
 }

@@ -3,22 +3,22 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { BlogService } from './blog.service';
 import { BlogController } from './blog.controller';
-import { User } from 'src/modules/user/entities/user.entity';
-import { Tag } from 'src/modules/tag/entities/tag.entity';
 import { Blog } from './entities/blog.entity';
-import { Image } from '../image/entities/image.entity';
 import { ImageModule } from '../image/image.module';
 import { UserModule } from '../user/user.module';
-import { Category } from '../category/entities/category.entity';
+import { CategoryModule } from '../category/category.module';
+import { TagModule } from '../tag/tag.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Blog, User, Tag, Image, Category]),
+    TypeOrmModule.forFeature([Blog]),
+    CategoryModule,
+    TagModule,
     ImageModule,
-    UserModule
+    UserModule,
   ],
   controllers: [BlogController],
   providers: [BlogService],
-  exports: [TypeOrmModule]
+  exports: [BlogService],
 })
 export class BlogModule {}

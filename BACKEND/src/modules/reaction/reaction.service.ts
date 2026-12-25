@@ -1,16 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import Redis from 'ioredis';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Blog } from '../blog/entities/blog.entity';
-import { In, Repository } from 'typeorm';
 
 @Injectable()
 export class ReactionService {
     constructor(
         @Inject('REDIS_CLIENT') private readonly redisClient: Redis,
-
-        @InjectRepository(Blog)
-        private readonly blogRepo: Repository<Blog>
     ) {}
 
 
@@ -66,17 +60,6 @@ export class ReactionService {
       
     async getHot(period: 'day' | 'week' | 'month' | 'year', limit = 10) {
         return this.redisClient.zrevrange(this.getRankingKey(period), 0, limit - 1, 'WITHSCORES');
-    }
-
-    async getRecommended(userTagIds: number[], limit = 10) {
-        const hot = await this.getHot('week', 50); // lấy top 50 tuần
-        const blogIds = hot.map(([blogId]) => Number(blogId));
-      
-        const blogs = await this.blogRepo.find({
-            where: { id: In(blogIds) },
-            relations: ['tag'],
-        });
-        return blogs.filter(blog => userTagIds.includes(blog.tagId)).slice(0, limit);
     }
 
     private getRankingKey(period: 'alltime' | 'day' | 'week' | 'month' | 'year') {

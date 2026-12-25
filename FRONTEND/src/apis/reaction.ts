@@ -10,7 +10,6 @@ import type {
   ReactionGetHot200,
   ReactionGetPopular200,
   ReactionGetReactions200,
-  ReactionGetRecommended200,
   ReactionHadReaction200,
   ReactionRemoveReaction200
 } from './api.schemas';
@@ -78,14 +77,6 @@ import { publicRequest } from '../lib/base-api.public';
     },
       );
     }
-  export const reactionGetRecommended = (
-    blogId: number,
- ) => {
-      return publicRequest<ReactionGetRecommended200>(
-      {url: `/blogs/${blogId}/reactions/recommend`, method: 'GET'
-    },
-      );
-    }
   export type ReactionAddReactionResult = NonNullable<Awaited<ReturnType<typeof reactionAddReaction>>>
 export type ReactionRemoveReactionResult = NonNullable<Awaited<ReturnType<typeof reactionRemoveReaction>>>
 export type ReactionGetReactionsResult = NonNullable<Awaited<ReturnType<typeof reactionGetReactions>>>
@@ -93,4 +84,3 @@ export type ReactionHadReactionResult = NonNullable<Awaited<ReturnType<typeof re
 export type ReactionCountReactionsResult = NonNullable<Awaited<ReturnType<typeof reactionCountReactions>>>
 export type ReactionGetPopularResult = NonNullable<Awaited<ReturnType<typeof reactionGetPopular>>>
 export type ReactionGetHotResult = NonNullable<Awaited<ReturnType<typeof reactionGetHot>>>
-export type ReactionGetRecommendedResult = NonNullable<Awaited<ReturnType<typeof reactionGetRecommended>>>

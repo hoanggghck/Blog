@@ -3,9 +3,13 @@ import { BadGatewayException, ConflictException, Injectable, NotFoundException }
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
-import { In, Repository } from 'typeorm';
+import { DeepPartial, In, Repository } from 'typeorm';
+import type { Role } from 'src/modules/role/entities/role.entity';
 import { ROLES } from 'src/common/constant/role';
 import { rejectDuplicate, rejectInUse } from 'src/common/exceptions/db-conflict';
+
+/** The role of a new user. */
+const BLOGGER = { id: 2 } as Role;
 
 @Injectable()
 export class UserService {
@@ -26,6 +30,20 @@ export class UserService {
         // TypeORM skips an undefined condition, so without this check any user with the role would match.
         if (!id) return false;
         return this.userRepo.existsBy({ id, isActive: true, status: 1, role: { name: In(roles) } });
+    }
+
+    /** The result holds the password hash, so it must not leave the server. */
+    findByEmail(email: string) {
+        return this.userRepo.findOneBy({ email });
+    }
+
+    findByGoogleId(googleId: string) {
+        return this.userRepo.findOneBy({ googleId });
+    }
+
+    /** Adds a user, or saves the changes to one. Whoever has no role yet becomes a blogger. */
+    save(user: DeepPartial<User>) {
+        return rejectDuplicate(this.userRepo.save({ ...user, role: user.role ?? BLOGGER }), 'Email đã tồn tại');
     }
 
     async findAll(page = 1, limit = 10) {

@@ -3,10 +3,3 @@ export class ReactionDto {
     userId: number;
     reacted: boolean;
 }
-
-export class RecommendedBlogDto {
-    id: number;
-    title: string;
-    slug: string;
-    tagId: number;
-}

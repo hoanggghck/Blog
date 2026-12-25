@@ -5,8 +5,9 @@ import { UpdateCommentDto } from './dto/update-comment.dto';
 import { Comment } from './entities/comment.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Blog } from '../blog/entities/blog.entity';
-import { User } from '../user/entities/user.entity';
+import { BlogService } from '../blog/blog.service';
+import type { User } from '../user/entities/user.entity';
+import { UserService } from '../user/user.service';
 
 @Injectable()
 export class CommentService {
@@ -14,33 +15,14 @@ export class CommentService {
         @InjectRepository(Comment)
         private readonly commentRepo: Repository<Comment>,
 
-        @InjectRepository(Blog)
-        private readonly blogRepo: Repository<Blog>,
-
-        @InjectRepository(User)
-        private readonly userRepo: Repository<User>,
+        private readonly blogService: BlogService,
+        private readonly userService: UserService,
     ) {}
 
     async create(dto: CreateCommentDto, userId: number): Promise<CommentDto> {
-        const user = await this.userRepo.findOneBy({ id: userId });
-        if (!user) {
-        throw new NotFoundException('Không tìm thấy user');
-        }
-
-        const blog = await this.blogRepo.findOneBy({ id: dto.blogId })
-
-        if (!blog) {
-        throw new NotFoundException('Không tìm thấy blog');
-        }
-
-        const comment = this.commentRepo.create({
-            content: dto.content,
-            blogId: dto.blogId,
-            blog,
-            userId: user.id,
-            user,
-        });
-        await this.commentRepo.save(comment);
+        const user = await this.userService.findOne(userId);
+        await this.blogService.requirePublished(dto.blogId);
+        const comment = await this.commentRepo.save({ content: dto.content, blogId: dto.blogId, userId });
 
         return {
             id: comment.id,

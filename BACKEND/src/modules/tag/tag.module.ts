@@ -10,6 +10,6 @@ import { Tag } from './entities/tag.entity';
     ],
     controllers: [TagController],
     providers: [TagService],
-    exports: [TypeOrmModule]
+    exports: [TagService],
 })
 export class TagModule {}

@@ -57,6 +57,7 @@ jobs:
           cache: npm
           cache-dependency-path: BACKEND/package-lock.json
       - run: npm ci
+      - run: npm run lint:modules
       - run: npm run test:e2e
 
   contract:
