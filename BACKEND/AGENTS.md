@@ -12,6 +12,7 @@ src/modules/<name>/
   enums/
 src/common/              Guards, decorators, interceptors, exceptions shared by modules
 src/utils/               Pure helpers
+src/config/              Settings from the environment
 ```
 
 `modules/category/` is the smallest complete module. Copy its layout.
@@ -52,4 +53,4 @@ src/utils/               Pure helpers
 
 - 4 spaces, single quotes, trailing commas (`.prettierrc`).
 - Import with `src/...` across folders and `./` inside a module.
-- Read settings through `ConfigService`, and add each new variable to `.env.example`.
+- Read settings from `Env` with `@Inject(envConfig.KEY) private readonly env: Env`, not from `process.env`. Add a new one with a rule to `src/config/env.ts`, and to `.env.example`.

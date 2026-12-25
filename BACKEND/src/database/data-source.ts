@@ -1,24 +1,17 @@
-// src/database/data-source.ts
 import 'reflect-metadata';
 import 'dotenv/config';
 import { DataSource, DataSourceOptions } from 'typeorm';
 import { SeederOptions } from 'typeorm-extension';
 
+import { databaseOptions } from 'src/config/connections';
+import { readEnv } from 'src/config/env';
+
 const options: DataSourceOptions & SeederOptions = {
-  type: 'postgres',
-  host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT),
-  username: process.env.DB_USER,
-  password: process.env.DB_PASS,
-  database: process.env.DB_NAME,
-
-  synchronize: true,
-
-  entities: ['dist/**/*.entity.js'],
-  seeds: ['dist/database/seeds/**/*.js'],
+    ...databaseOptions(readEnv()),
+    seeds: ['dist/database/seeds/**/*.js'],
 };
 
+/** For the scripts in this folder and the TypeORM command line. The app connects through DatabaseModule. */
 const dataSource = new DataSource(options);
 
 export default dataSource;
-export { dataSource };

@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 // Development imports
 import { UserModule } from './modules/user/user.module';
 import { RateLimiterMiddleware } from './common/middleware/rate-limiter.middleware';
+import { envConfig } from './config/env';
 import { DatabaseModule } from './database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { TokenRepoModule } from './modules/token/token.module';
@@ -22,10 +23,7 @@ import { CommentModule } from './modules/comment/comment.module';
 
 @Module({
     imports: [
-        ConfigModule.forRoot({
-            isGlobal: true,
-            envFilePath: '.env',
-        }),
+        ConfigModule.forRoot({ isGlobal: true, load: [envConfig] }),
         JwtGlobalModule,
         DatabaseModule,
         TokenRepoModule,

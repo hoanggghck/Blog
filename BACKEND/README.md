@@ -195,30 +195,7 @@ node dist/database/sanitize-posts.js
 
 ## 🔧 Environment Variables
 
-```env
-# Database
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=blog
-DB_USER=postgres
-DB_PASSWORD=secret
-
-# Redis
-REDIS_HOST=localhost
-REDIS_PORT=6379
-
-# JWT
-JWT_SECRET=... # at least 32 random characters, the app refuses to start in production otherwise
-
-# OAuth
-GOOGLE_CLIENT_ID=...
-GOOGLE_CLIENT_SECRET=...
-GOOGLE_CALLBACK_URL=http://localhost:3088/auth/google/callback
-
-# App
-PORT=3088
-NODE_ENV=development
-```
+Copy [`.env.example`](.env.example) to `.env` and fill it in. The server checks the values when it starts. It stops with one message that names everything missing or wrong.
 
 ---
 

@@ -4,6 +4,8 @@ import { DataSource } from 'typeorm';
 import Redis from 'ioredis';
 import { Blog } from 'src/modules/blog/entities/blog.entity';
 import { User } from 'src/modules/user/entities/user.entity';
+import { redisOptions } from 'src/config/connections';
+import { readEnv } from 'src/config/env';
 
 export default class ReactionSeeder implements Seeder {
   async run(dataSource: DataSource): Promise<void> {
@@ -20,11 +22,7 @@ export default class ReactionSeeder implements Seeder {
     }
 
     /* ===================== REDIS ===================== */
-    const redis = new Redis({
-      host: process.env.REDIS_HOST || '127.0.0.1',
-      port: Number(process.env.REDIS_PORT) || 6379,
-      password: process.env.REDIS_PASSWORD || undefined,
-    });
+    const redis = new Redis(redisOptions(readEnv()));
 
     const MIN_REACTIONS = 3;
     const MAX_REACTIONS = Math.min(10, users.length);

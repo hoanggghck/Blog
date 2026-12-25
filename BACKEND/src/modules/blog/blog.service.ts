@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateBlogDto } from './dto/create-blog.dto';
 import { UpdateBlogDto } from './dto/update-blog.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -14,12 +14,12 @@ import { BlogDto } from './dto/blog.dto';
 import { COLOR_PALETTE } from 'src/common/constant/color';
 import { ROLES } from 'src/common/constant/role';
 import { rejectDuplicate } from 'src/common/exceptions/db-conflict';
+import { Env, envConfig } from 'src/config/env';
 import { sanitizePostHtml } from 'src/utils/sanitize-post';
 import { UserService } from '../user/user.service';
 
 @Injectable()
 export class BlogService {
-    private readonly backendUrl: string;
     constructor(
         @InjectRepository(Blog)
         private readonly blogRepo: Repository<Blog>,
@@ -38,9 +38,10 @@ export class BlogService {
         
         private readonly imageService: ImageService,
         private readonly userService: UserService,
-    ) {
-        this.backendUrl = process.env.BACKEND_URL || 'http://localhost:3088';
-    }
+
+        @Inject(envConfig.KEY)
+        private readonly env: Env,
+    ) {}
 
     private mapBlogEntityToDto(blog: Blog): BlogDto {
         return {
@@ -53,7 +54,7 @@ export class BlogService {
             category: { id: blog.category.id, name: blog.category.name },
             createdAt: blog.createdAt.toString(),
             // An uploaded cover is stored as a path on this server, so its address follows BACKEND_URL.
-            thumbnailUrl: blog.thumbnail?.startsWith('/') ? `${this.backendUrl}${blog.thumbnail}` : (blog.thumbnail ?? ''),
+            thumbnailUrl: blog.thumbnail?.startsWith('/') ? `${this.env.BACKEND_URL}${blog.thumbnail}` : (blog.thumbnail ?? ''),
         };
     }
 

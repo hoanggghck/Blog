@@ -6,6 +6,7 @@ import { join } from "path"
 import cors from 'cors';
 
 import { AppModule } from './app.module';
+import { Env, envConfig } from './config/env';
 import { MyLogger } from './logger/my.log';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { TimeoutInterceptor } from './common/interceptors/timeout.interceptor';
@@ -21,10 +22,7 @@ async function bootstrap() {
 
     app.useLogger(new MyLogger());
 
-    const allowedOrigins = (process.env.CORS_ORIGINS || '')
-    .split(',')
-    .map(o => o.trim())
-    .filter(Boolean);
+    const env = app.get<Env>(envConfig.KEY);
     // Cho phép public folder images
     app.use('/images', cors(),express.static(join(__dirname, '..', 'public/images')));
      
@@ -33,7 +31,7 @@ async function bootstrap() {
     app.enableCors({
         origin: (origin, callback) => {
             // Same-origin GET requests, such as those from Swagger UI, carry no Origin
-            if (!origin || allowedOrigins.includes(origin)) {
+            if (!origin || env.CORS_ORIGINS.includes(origin)) {
                 return callback(null, true);
             }
             return callback(new Error('Not allowed by CORS'), false);
