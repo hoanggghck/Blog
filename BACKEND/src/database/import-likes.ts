@@ -1,8 +1,10 @@
 import { Logger } from '@nestjs/common';
 import Redis from 'ioredis';
 
+import { isId } from 'src/common/validation/id';
 import { redisOptions } from 'src/config/connections';
 import { readEnv } from 'src/config/env';
+import { Blog } from 'src/modules/blog/entities/blog.entity';
 import dataSource from './data-source';
 
 /** Moves likes from Redis, where they were kept before, to Postgres. Needed once per database, safe to repeat. */
@@ -11,10 +13,17 @@ async function importLikes() {
     const redis = new Redis(redisOptions(readEnv()));
     const keys = await redis.keys('blog:*:reactions');
     let imported = 0;
+    let skipped = 0;
 
     for (const key of keys) {
         const blogId = Number(key.split(':')[1]);
-        const userIds = (await redis.smembers(key)).map(Number);
+        // The post is gone, or never was there: the first version took any text in the address for an id.
+        if (!isId(blogId) || !(await dataSource.getRepository(Blog).existsBy({ id: blogId }))) {
+            skipped++;
+            continue;
+        }
+
+        const userIds = (await redis.smembers(key)).map(Number).filter(isId);
         // Redis did not store when somebody liked a post. The date of the post keeps old likes out of the lists of new ones.
         const rows: unknown[] = await dataSource.query(
             `INSERT INTO "blog_likes" ("blogId", "userId", "createdAt")
@@ -34,7 +43,7 @@ async function importLikes() {
 
     await redis.quit();
     await dataSource.destroy();
-    Logger.log(`${imported} likes of ${keys.length} posts imported.`, 'ImportLikes');
+    Logger.log(`${imported} likes imported. ${skipped} lists of likes belong to no post here and stay in Redis.`, 'ImportLikes');
 }
 
 importLikes().catch((error) => {

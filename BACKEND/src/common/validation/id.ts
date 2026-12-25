@@ -4,6 +4,9 @@ import { IsInt, Max, Min } from 'class-validator';
 /** The largest Postgres integer, which is the type of every id. */
 export const MAX_INT = 2 ** 31 - 1;
 
+/** Whether a row can have this id. Postgres answers a query for any other number with an error. */
+export const isId = (value: number) => Number.isInteger(value) && value >= 1 && value <= MAX_INT;
+
 /** For an id in a body or a form. */
 export const IsId = (message: string) =>
     applyDecorators(IsInt({ message }), Min(1, { message }), Max(MAX_INT, { message }));
@@ -13,7 +16,7 @@ export const IsId = (message: string) =>
 export class ParseIdPipe implements PipeTransform<unknown, number> {
     transform(value: unknown): number {
         const id = Number(value);
-        if (!Number.isInteger(id) || id < 1 || id > MAX_INT) throw new BadRequestException('Id không hợp lệ');
+        if (!isId(id)) throw new BadRequestException('Id không hợp lệ');
         return id;
     }
 }
