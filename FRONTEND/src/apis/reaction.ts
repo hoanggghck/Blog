@@ -5,7 +5,6 @@
  * OpenAPI spec version: 1.0
  */
 import type {
-  ReactionAddLike201,
   ReactionAddReaction201,
   ReactionCountReactions200,
   ReactionGetHot200,
@@ -62,14 +61,6 @@ import { publicRequest } from '../lib/base-api.public';
     },
       );
     }
-  export const reactionAddLike = (
-    blogId: number,
- ) => {
-      return privateRequest<ReactionAddLike201>(
-      {url: `/blogs/${blogId}/reactions/add-likes`, method: 'POST'
-    },
-      );
-    }
   export const reactionGetPopular = (
     blogId: number,
  ) => {
@@ -100,7 +91,6 @@ export type ReactionRemoveReactionResult = NonNullable<Awaited<ReturnType<typeof
 export type ReactionGetReactionsResult = NonNullable<Awaited<ReturnType<typeof reactionGetReactions>>>
 export type ReactionHadReactionResult = NonNullable<Awaited<ReturnType<typeof reactionHadReaction>>>
 export type ReactionCountReactionsResult = NonNullable<Awaited<ReturnType<typeof reactionCountReactions>>>
-export type ReactionAddLikeResult = NonNullable<Awaited<ReturnType<typeof reactionAddLike>>>
 export type ReactionGetPopularResult = NonNullable<Awaited<ReturnType<typeof reactionGetPopular>>>
 export type ReactionGetHotResult = NonNullable<Awaited<ReturnType<typeof reactionGetHot>>>
 export type ReactionGetRecommendedResult = NonNullable<Awaited<ReturnType<typeof reactionGetRecommended>>>

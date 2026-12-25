@@ -74,7 +74,6 @@ describe('who may do what', () => {
     it.each([
         ['post', '/blogs/1/reactions'],
         ['delete', '/blogs/1/reactions'],
-        ['post', '/blogs/1/reactions/add-likes'],
     ] as const)('%s %s needs a login', async (method, path) => {
         for (const token of [undefined, 'garbage', t.expiredToken(owner.id)]) {
             expect((await t.request(method, path, token)).status).toBe(401);

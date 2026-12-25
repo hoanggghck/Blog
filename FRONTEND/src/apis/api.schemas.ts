@@ -201,10 +201,6 @@ export interface ReactionDto {
   reacted: boolean;
 }
 
-export interface ReactionMessageDto {
-  message: string;
-}
-
 export interface RecommendedBlogDto {
   id: number;
   title: string;
@@ -422,10 +418,6 @@ export type ReactionHadReaction200 = EnvelopeDto & {
 
 export type ReactionCountReactions200 = EnvelopeDto & {
   result: number;
-};
-
-export type ReactionAddLike201 = EnvelopeDto & {
-  result: ReactionMessageDto;
 };
 
 export type ReactionGetPopular200 = EnvelopeDto & {

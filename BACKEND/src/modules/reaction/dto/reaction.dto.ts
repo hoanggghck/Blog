@@ -4,10 +4,6 @@ export class ReactionDto {
     reacted: boolean;
 }
 
-export class ReactionMessageDto {
-    message: string;
-}
-
 export class RecommendedBlogDto {
     id: number;
     title: string;

@@ -1,6 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
 import Redis from 'ioredis';
-import { NotificationGateway } from '../notification/notification.gateway';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Blog } from '../blog/entities/blog.entity';
 import { In, Repository } from 'typeorm';
@@ -9,7 +8,6 @@ import { In, Repository } from 'typeorm';
 export class ReactionService {
     constructor(
         @Inject('REDIS_CLIENT') private readonly redisClient: Redis,
-        private readonly notificationGateway: NotificationGateway,
 
         @InjectRepository(Blog)
         private readonly blogRepo: Repository<Blog>
@@ -60,21 +58,6 @@ export class ReactionService {
         const key = this.getReactionKey(blogId);
         const result = await this.redisClient.sismember(key, userId);
         return result === 1;
-    }
-
-    //test socket 
-    async addLike(blogId: number, userId: number) {
-        // giả định chủ post = user123
-        const postOwnerId = 'user123';
-    
-        // bắn notify
-        this.notificationGateway.notifyUser(postOwnerId, {
-          type: 'LIKE',
-          blogId,
-          fromUserId: userId,
-        });
-    
-        return { message: 'Reaction added!' };
     }
 
     async getPopular(limit = 10) {

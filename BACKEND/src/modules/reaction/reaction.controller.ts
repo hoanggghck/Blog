@@ -2,7 +2,7 @@ import { Controller, Post, Get, Param, Delete, Req } from '@nestjs/common';
 import { ApiParam } from '@nestjs/swagger';
 import { ReactionService } from './reaction.service';
 import { Public } from 'src/common/decorator/public.router';
-import { ReactionDto, ReactionMessageDto, RecommendedBlogDto } from './dto/reaction.dto';
+import { ReactionDto, RecommendedBlogDto } from './dto/reaction.dto';
 import { ApiResult } from 'src/common/decorator/api-result.decorator';
 import { ParseIdPipe } from 'src/common/validation/id';
 
@@ -41,12 +41,6 @@ export class ReactionController {
     @Get('count')
     async countReactions(@Param('blogId', ParseIdPipe) blogId: number) {
         return this.reactionService.countReactions(blogId);
-    }
-    
-    @ApiResult(ReactionMessageDto)
-    @Post("add-likes")
-    async addLike(@Param('blogId', ParseIdPipe) blogId: number, @Req() req) {
-        return this.reactionService.addLike(blogId, req.userId);
     }
 
     @Public()
