@@ -70,7 +70,7 @@ describe('who may do what', () => {
         expect(statuses).toEqual(expected);
     });
 
-    // Only the callers that are refused. The others would write to Redis, which may be the one you develop with.
+    // Only the callers that are refused. What a like changes has no test yet.
     it.each([
         ['post', '/blogs/1/reactions'],
         ['delete', '/blogs/1/reactions'],

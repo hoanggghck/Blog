@@ -6,7 +6,7 @@ export const toTokens = (dto: TokenDto): LoginResponseType => ({
 });
 
 export const toLoginBody = (form: LoginType): LoginDto => ({
-  username: form.username,
+  email: form.email,
   password: form.password,
 });
 

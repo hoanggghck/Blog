@@ -1,6 +1,7 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto';
 import * as bcrypt from 'bcrypt';
+import { randomUUID } from 'crypto';
 import { Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -9,10 +10,14 @@ import { LoginDto } from './dto/login.dto';
 import { SessionService } from './session.service';
 import { User } from 'src/modules/user/entities/user.entity';
 import { signAccessToken } from 'src/utils/token.util';
+import { ThrottleService } from 'src/common/throttle/throttle.service';
 import { rejectDuplicate } from 'src/common/exceptions/db-conflict';
 import { Role } from 'src/modules/role/entities/role.entity';
 import { HttpService } from '@nestjs/axios';
 import { lastValueFrom } from 'rxjs';
+
+/** Of a password that nobody knows. */
+const unknownHash = bcrypt.hash(randomUUID(), 10);
 
 @Injectable()
 export class AuthService {
@@ -27,6 +32,8 @@ export class AuthService {
         private readonly sessions: SessionService,
 
         private readonly jwtService: JwtService,
+
+        private readonly throttle: ThrottleService,
     ) {}
 
     private isLocked(user: User) {
@@ -56,17 +63,16 @@ export class AuthService {
         return this.startSession(user.id);
     }
 
-    async login(dto: LoginDto) {
-        
-        const user = await this.userRepo.findOne({ where: { name: dto.username } });
-        if (!user) throw new ForbiddenException('Tên đăng nhập hoặc mật khẩu không hợp lệ');
+    async login({ email, password }: LoginDto) {
+        // From any address, because a guesser can use many. It also stops the owner, but only at this form.
+        await this.throttle.count(`password:${email}`, 10, 15);
 
-        if (!user.passwordHash) {
-            throw new UnauthorizedException('Yêu cầu có mật khẩu');
-        }
+        const user = await this.userRepo.findOne({ where: { email } });
+        // Always compared, so that neither the answer nor its time tells which emails have an account.
+        const isValid = await bcrypt.compare(password, user?.passwordHash ?? (await unknownHash));
+        if (!user || !isValid) throw new UnauthorizedException('Email hoặc mật khẩu không đúng');
+        await this.throttle.forget(`password:${email}`);
 
-        const isValid = await bcrypt.compare(dto.password, user.passwordHash);
-        if (!isValid) throw new UnauthorizedException('Tên đăng nhập hoặc mật khẩu không hợp lệ');
         // Checked after the password, so a stranger cannot find out which accounts are locked.
         if (this.isLocked(user)) throw new ForbiddenException('Tài khoản đã bị khóa');
 

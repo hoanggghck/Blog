@@ -20,7 +20,7 @@ import { Separator } from "@/components/ui/separator";
 type Mode = "select" | "login";
 
 const loginSchema = z.object({
-  username: z.string().min(1, "Tài khoản không được để trống"),
+  email: z.string().email("Email không hợp lệ"),
   password: z.string().min(6, "Mật khẩu phải ít nhất 6 ký tự"),
 });
 type LoginFormData = z.infer<typeof loginSchema>;
@@ -161,15 +161,15 @@ export default function Login() {
           </div>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid gap-2">
-              <Label htmlFor="username">Tài khoản</Label>
+              <Label htmlFor="email">Email</Label>
               <Input
-                id="username"
-                placeholder="Nhập tài khoản của bạn"
-                type="text"
-                {...register("username")}
+                id="email"
+                placeholder="Nhập email của bạn"
+                type="email"
+                {...register("email")}
               />
-              {errors.username && (
-                <p className="text-red-500 text-xs">{errors.username.message}</p>
+              {errors.email && (
+                <p className="text-red-500 text-xs">{errors.email.message}</p>
               )}
             </div>
             <div className="grid gap-2">

@@ -18,6 +18,7 @@ import { ImageDto } from './dto/image.dto';
 import { SuccessDto } from 'src/common/dto/result.dto';
 import { ApiResult } from 'src/common/decorator/api-result.decorator';
 import { ParseIdPipe } from 'src/common/validation/id';
+import { Throttle } from 'src/common/throttle/throttle.guard';
   
 @Controller('images')
 export class ImageController extends BaseResponse {
@@ -25,6 +26,7 @@ export class ImageController extends BaseResponse {
         super();
     }
 
+    @Throttle('upload', 30, 15)
     @ApiConsumes('multipart/form-data')
     @ApiBody({ schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } }, required: ['file'] } })
     @ApiResult(ImageDto)

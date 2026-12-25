@@ -10,7 +10,7 @@ const TABLES = ['comments', 'blogs', 'sessions', 'users', 'images', 'roles', 'ca
 export async function clearDatabase(dataSource: DataSource): Promise<void> {
     const redis = new Redis(redisOptions(readEnv()));
     // Only the app's own keys, because the Redis server may be shared.
-    const keys = [...(await redis.keys('blog:*')), ...(await redis.keys('ranking:*'))];
+    const keys = (await Promise.all(['blog:*', 'ranking:*', 'throttle:*'].map((name) => redis.keys(name)))).flat();
     if (keys.length) await redis.del(...keys);
     await redis.quit();
 

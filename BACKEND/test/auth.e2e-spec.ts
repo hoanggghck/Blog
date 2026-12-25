@@ -71,6 +71,21 @@ describe('login and tokens', () => {
         expect((await refresh(alice.refreshToken)).status).toBe(200);
     });
 
+    it('signs in by email, whatever its capital letters', async () => {
+        const body = { email: ' Alice@BLOG.test ', password: '123456' };
+        expect((await t.request('post', '/login').send(body)).status).toBe(201);
+        expect((await t.request('post', '/register').send({ ...body, username: 'alice2' })).status).toBe(409);
+    });
+
+    it('does not tell whether an email has an account', async () => {
+        await t.db.getRepository(User).save({ name: 'google', email: 'without-password@blog.test' });
+        for (const email of ['alice@blog.test', 'nobody@blog.test', 'without-password@blog.test']) {
+            const answer = await t.request('post', '/login').send({ email, password: 'wrong-password' });
+            expect([answer.status, answer.body.code]).toEqual([401, 'UNAUTHORIZED']);
+            expect(answer.body.message).toBe('Email hoặc mật khẩu không đúng');
+        }
+    });
+
     it('keeps every browser of a user signed in', async () => {
         const phone = await signIn('alice');
         const laptop = await signIn('alice');

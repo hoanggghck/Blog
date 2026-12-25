@@ -11,6 +11,7 @@ import { TokenDto } from './dto/token.dto';
 import { GoogleLoginDto } from './dto/google-login.dto';
 import { UserInfoDto } from 'src/modules/user/dto/user.dto';
 import { ApiResult } from 'src/common/decorator/api-result.decorator';
+import { Throttle } from 'src/common/throttle/throttle.guard';
 import { clearSessionCookies, readRefreshToken, setSessionCookies } from './session-cookies';
 
 @Controller()
@@ -26,6 +27,7 @@ export class AuthController extends BaseResponse {
     }
 
     @Public()
+    @Throttle('sign-in', 100, 15)
     @ApiResult(TokenDto)
     @Post('register')
     async register(@Body() registerDto: RegisterDto, @Res({ passthrough: true }) res: Response) {
@@ -36,6 +38,7 @@ export class AuthController extends BaseResponse {
     }
 
     @Public()
+    @Throttle('sign-in', 100, 15)
     @ApiResult(TokenDto)
     @Post('login')
     async login(@Body() loginDto: LoginDto, @Res({ passthrough: true }) res: Response) {
@@ -47,6 +50,7 @@ export class AuthController extends BaseResponse {
 
     /** Reads the refresh token from its cookie, and sets the one to send next time. */
     @Public()
+    @Throttle('refresh', 600, 15)
     @ApiResult(TokenDto)
     @HttpCode(HttpStatus.OK)
     @Post('refresh')
@@ -81,6 +85,7 @@ export class AuthController extends BaseResponse {
     }
 
     @Public()
+    @Throttle('sign-in', 100, 15)
     @ApiBody({ type: GoogleLoginDto })
     @ApiResult(TokenDto)
     @Post('google-login')

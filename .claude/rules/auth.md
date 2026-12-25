@@ -17,6 +17,7 @@ paths:
 - A route that changes data needs an owner check or an admin check, on top of the login. Do the owner check in the service, against the stored row.
 - `@Roles(ROLES.ADMIN)` on a route or controller is enforced by `RolesGuard`, which is global and reads the role from the database on every request. Any other decorator is only metadata until a guard reads it.
 - Public reads return published posts only.
+- Login gives the same answer, after the same time, for a wrong password and for an email without an account.
 - Never log tokens, passwords or hashes, and never put a secret in a tracked file.
 - The access token stays in memory, never in `localStorage` or `sessionStorage`. Only the backend sets and clears the refresh token, in its `httpOnly` cookie, and no answer contains it.
 - A route that reads this cookie is a `POST`. The browser sends the cookie with a link on another site, but not with a `POST` from there.

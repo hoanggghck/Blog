@@ -2,18 +2,18 @@ import type { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
-import type Redis from 'ioredis';
 import request, { type Response } from 'supertest';
 import { DataSource } from 'typeorm';
 
 import { AppModule } from 'src/app.module';
 import { configureApp } from 'src/app.setup';
-import { databaseOptions } from 'src/config/connections';
+import { databaseOptions, redisOptions } from 'src/config/connections';
 import { readEnv } from 'src/config/env';
 import RoleSeeder from 'src/database/seeds/02-role.seed';
 import { Category } from 'src/modules/category/entities/category.entity';
 import { Tag } from 'src/modules/tag/entities/tag.entity';
 import { User } from 'src/modules/user/entities/user.entity';
+import { createRedisClient } from 'src/redis.module';
 
 type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 export type Account = { id: number; name: string; accessToken: string; refreshToken: string };
@@ -32,16 +32,29 @@ export async function createEmptyDatabase() {
     await server.destroy();
 }
 
+/** Puts the name of the test database before every key, so the keys never mix with yours. Deletes those of the last run. */
+async function createEmptyRedis() {
+    const keyPrefix = `${process.env.DB_NAME}:`;
+    const redis = createRedisClient({ ...redisOptions(readEnv()), keyPrefix });
+    for (const key of await redis.keys(`${keyPrefix}*`)) await redis.del(key.slice(keyPrefix.length));
+    return redis;
+}
+
 /** The real app on an empty database. Its migrations build the tables. */
 export class TestApp {
     private constructor(
         readonly app: INestApplication,
         readonly db: DataSource,
+        readonly redis: Awaited<ReturnType<typeof createEmptyRedis>>,
     ) {}
 
     static async start() {
         await createEmptyDatabase();
-        const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
+        const redis = await createEmptyRedis();
+        const module = await Test.createTestingModule({ imports: [AppModule] })
+            .overrideProvider('REDIS_CLIENT')
+            .useValue(redis)
+            .compile();
         const app = module.createNestApplication<NestExpressApplication>({ logger: ['error'] });
         configureApp(app);
         await app.init();
@@ -50,12 +63,12 @@ export class TestApp {
         await new RoleSeeder().run(db);
         await db.getRepository(Category).save({ name: 'Backend', slug: 'backend' });
         await db.getRepository(Tag).save({ name: 'nestjs', slug: 'nestjs' });
-        return new TestApp(app, db);
+        return new TestApp(app, db, redis);
     }
 
     async stop() {
         await this.app.close();
-        this.app.get<Redis>('REDIS_CLIENT').disconnect();
+        this.redis.disconnect();
     }
 
     /** A request with an optional access token, from an address that CORS allows. */
@@ -81,7 +94,7 @@ export class TestApp {
     }
 
     login(name: string) {
-        return this.request('post', '/login').send({ username: name, password: '123456' });
+        return this.request('post', '/login').send({ email: `${name}@blog.test`, password: '123456' });
     }
 
     /** A token like the server's own, unless `secret` differs. */

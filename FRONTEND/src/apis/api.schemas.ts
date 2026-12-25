@@ -80,7 +80,7 @@ export interface RegisterDto {
 }
 
 export interface LoginDto {
-  username: string;
+  email: string;
   /** @minLength 6 */
   password: string;
 }

@@ -142,15 +142,19 @@ Log format is structured (JSON in production) for easy ingestion into log aggreg
 
 ## 🛡️ Rate Limiting
 
-Powered by `@nestjs/throttler`. Guards against brute force attacks and API abuse:
+`@Throttle(name, limit, minutes)` on a route counts its requests in Redis, so all servers share the numbers. Over the limit, the answer is a 429 that says how long to wait.
 
-| Endpoint group | Limit |
-|---------------|-------|
-| Auth endpoints (`/auth/login`, `/auth/register`) | 5 requests / minute / IP |
-| General API | 100 requests / minute / IP |
-| Upload endpoints | 10 requests / minute / user |
+| What | Limit | Counted for |
+|------|-------|-------------|
+| Wrong passwords. The right one starts the count again | 10 in 15 minutes | the account |
+| Login, register and Google login together | 100 in 15 minutes | the address |
+| `POST /refresh` | 600 in 15 minutes | the address |
+| Comments | 10 in a minute | the user |
+| Images and posts together, because a post can bring a cover | 30 in 15 minutes | the user |
 
-Responses include standard headers: `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `Retry-After`.
+- The first limit also stops the owner of the account, but only from logging in again. Browsers that are signed in stay so.
+- While Redis is down, nobody is kept out.
+- The address of a visitor comes from the `X-Forwarded-For` header, which is believed only when it is sent by a server in the same private network. In production, put a reverse proxy in front of the frontend that sets this header. Without one, visitors can write their own.
 
 ---
 
