@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import sharp from 'sharp';
 import request, { type Response } from 'supertest';
 import { DataSource } from 'typeorm';
 
@@ -21,6 +22,10 @@ export type Account = { id: number; name: string; accessToken: string; refreshTo
 /** The cookies that the browser keeps after this answer. The value of a cleared one is ''. */
 export const cookiesOf = (answer: Response): Record<string, string | undefined> =>
     Object.fromEntries((answer.get('Set-Cookie') ?? []).map((cookie) => cookie.split(';')[0].split('=')));
+
+/** A PNG of one color. */
+export const picture = (width = 8, height = 8) =>
+    sharp({ create: { width, height, channels: 3, background: 'teal' } }).png().toBuffer();
 
 /** Drops and creates the test database, so every test file starts with no table at all. */
 export async function createEmptyDatabase() {

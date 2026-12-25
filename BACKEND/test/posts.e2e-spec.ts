@@ -2,7 +2,7 @@ import { Blog } from 'src/modules/blog/entities/blog.entity';
 import { Category } from 'src/modules/category/entities/category.entity';
 import { Tag } from 'src/modules/tag/entities/tag.entity';
 
-import { Account, TestApp } from './setup/app';
+import { Account, picture, TestApp } from './setup/app';
 
 const ATTACK =
     '<p onclick="x()">Hi <strong>there</strong></p><script>alert(1)</script><img src=x onerror="alert(2)">' +
@@ -89,12 +89,12 @@ describe('posts', () => {
         const { body } = await t
             .request('post', '/blog', author.accessToken)
             .field({ title: 'Cover', slug: 'cover', content: '<p>x</p>', categoryId: 1, tagId: 1, status: 'published' })
-            .attach('thumbnail', Buffer.from('picture'), 'cover.png');
+            .attach('thumbnail', await picture(), 'cover.png');
         const { thumbnailUrl } = (await t.request('get', `/blog/${body.result.id}`)).body.result;
-        expect(thumbnailUrl).toMatch(/^http:\/\/localhost:3088\/images\/\d+-cover\.png$/);
+        expect(thumbnailUrl).toMatch(/^http:\/\/localhost:3088\/images\/[\w-]+\.webp$/);
 
         const path = new URL(thumbnailUrl).pathname;
-        expect((await t.request('get', path)).body.toString()).toBe('picture');
+        expect((await t.request('get', path)).headers['content-type']).toBe('image/webp');
 
         // Removes the file from public/images again.
         const [{ id }] = await t.db.query('SELECT "id" FROM "images" WHERE "url" = $1', [path]);

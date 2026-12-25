@@ -114,6 +114,15 @@ An **ErrorFilter** gives every failed request this body, also when the failure w
 
 ---
 
+## 🖼️ Images
+
+- PNG, JPEG and WebP, up to 5 MB and 50 megapixels. The server looks at the content of a file, not at its name
+- Every image is stored as WebP with at most 1920 pixels on each side, without what a camera adds, such as the place
+- The files are in `public/images` and nowhere else. **In production, attach a volume at `/app/public/images`.** Without one, every new container starts without images
+- Earlier versions also had a copy in PostgreSQL. The first start of this version writes the files that are missing in the folder and then deletes that copy, so attach the volume before
+
+---
+
 ## 🪵 Logger
 
 Uses NestJS's built-in logger, extended with a custom **LoggingInterceptor** that logs:

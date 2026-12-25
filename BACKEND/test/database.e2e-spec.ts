@@ -1,6 +1,9 @@
+import { readFileSync, rmSync } from 'fs';
+import { join } from 'path';
 import { DataSource } from 'typeorm';
 import { runSeeders } from 'typeorm-extension';
 
+import { IMAGE_FOLDER } from 'src/common/constant/image-folder';
 import { databaseOptions } from 'src/config/connections';
 import { readEnv } from 'src/config/env';
 import { Baseline1798096850135 } from 'src/database/migrations/1798096850135-Baseline';
@@ -35,17 +38,20 @@ describe('database', () => {
         const runner = db.createQueryRunner();
         await new Baseline1798096850135().up(runner);
         await runner.query(`ALTER TABLE "images" DROP COLUMN "ownerId"`);
-        await runner.query(`INSERT INTO "images" ("filename", "mimetype", "data", "url") VALUES ('a', 'a', 'a', 'a')`);
+        const filename = 'only-in-the-database.png';
+        await runner.query(`INSERT INTO "images" ("filename", "mimetype", "data", "url") VALUES ($1, 'a', 'a picture', 'a')`, [filename]);
         await db.destroy();
 
         db = await connect();
         expect(await differences()).toEqual([]);
         expect(await db.getRepository(Image).count()).toBe(1);
+        expect(readFileSync(join(IMAGE_FOLDER, filename), 'utf8')).toBe('a picture');
+        rmSync(join(IMAGE_FOLDER, filename));
     });
 
     it('can be repaired after a version from before migrations has opened it', async () => {
         db = await connect();
-        await db.query(`ALTER TABLE "images" DROP COLUMN "ownerId"`);
+        await db.query(`ALTER TABLE "images" DROP COLUMN "ownerId", DROP COLUMN "width", DROP COLUMN "height", ADD "data" bytea NOT NULL`);
         await db.query(`ALTER TABLE "users" DROP COLUMN "googleId"`);
         await db.query(`DROP INDEX "IDX_6606e50d3a1b4a5fe6b301c9c8"`);
         // As README.md says

@@ -242,6 +242,13 @@ export interface ImageDto {
   mimetype: string;
   /** Path on this server. */
   url: string;
+  /**
+     * In pixels. Null for old images.
+     * @nullable
+     */
+  width: number | null;
+  /** @nullable */
+  height: number | null;
   createdAt: string;
   updatedAt: string;
 }

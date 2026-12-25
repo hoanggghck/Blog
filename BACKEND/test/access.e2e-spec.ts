@@ -5,7 +5,7 @@ import { Image } from 'src/modules/image/entities/image.entity';
 import { Tag } from 'src/modules/tag/entities/tag.entity';
 import { User } from 'src/modules/user/entities/user.entity';
 
-import { Account, TestApp } from './setup/app';
+import { Account, picture, TestApp } from './setup/app';
 
 describe('who may do what', () => {
     let t: TestApp;
@@ -20,13 +20,13 @@ describe('who may do what', () => {
     const tag = async () => (await t.db.getRepository(Tag).save(unique())).id;
     const user = async () => (await t.db.getRepository(User).save({ name: 'x', email: `x${++count}@blog.test` })).id;
     const image = async () => {
-        const file = { filename: 'a.png', mimetype: 'image/png', data: Buffer.from('x'), url: '/images/a.png' };
+        const file = { filename: 'a.png', mimetype: 'image/png', url: '/images/a.png' };
         return (await t.db.getRepository(Image).save({ ...file, ownerId: owner.id })).id;
     };
 
     /** Removes the image again, because an upload also writes a file to public/images. */
     const upload = async (token?: string) => {
-        const answer = await t.request('post', '/images/upload', token).attach('file', Buffer.from('x'), 'a.png');
+        const answer = await t.request('post', '/images/upload', token).attach('file', await picture(), 'a.png');
         if (answer.status === 201) await t.request('delete', `/images/${answer.body.result.id}`, admin.accessToken);
         return answer;
     };
