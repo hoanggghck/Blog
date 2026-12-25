@@ -3,7 +3,6 @@ paths:
   - "BACKEND/src/modules/auth/**"
   - "BACKEND/src/common/guard/**"
   - "BACKEND/src/**/*.controller.ts"
-  - "BACKEND/src/**/*.gateway.ts"
   - "FRONTEND/src/lib/**"
   - "FRONTEND/src/hooks/auth/**"
   - "FRONTEND/src/middleware.ts"

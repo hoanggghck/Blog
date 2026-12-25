@@ -26,8 +26,8 @@ describe('comments', () => {
         const blogId = await t.post(author);
         const comments = Array.from({ length: 5 }, (_, i) => ({ blogId, userId: reader.id, content: `comment ${i}` }));
         const ids = (await t.db.getRepository(Comment).save(comments)).map(({ id }) => id).reverse();
-        // As if two people pressed the button at the same moment
-        await t.db.query(`UPDATE "comments" SET "createdAt" = now() WHERE "blogId" = $1`, [blogId]);
+        // Written at the same moment, and stored in another order than their ids.
+        for (const i of [2, 0, 4, 1, 3]) await t.db.query(`UPDATE "comments" SET "createdAt" = '2026-01-01' WHERE "id" = $1`, [ids[i]]);
 
         const pages = [await list(blogId, '?limit=2'), await list(blogId, '?limit=2&page=2'), await list(blogId, '?limit=2&page=3')];
         expect(pages.map(({ items }) => items.map(({ id }) => id))).toEqual([ids.slice(0, 2), ids.slice(2, 4), ids.slice(4)]);

@@ -1,3 +1,4 @@
+import { Category } from 'src/modules/category/entities/category.entity';
 import { BlogLike } from 'src/modules/reaction/entities/blog-like.entity';
 
 import { Account, TestApp } from './setup/app';
@@ -35,7 +36,8 @@ describe('likes', () => {
 
     it('counts one like for each user, and forgets one that is taken back', async () => {
         const id = await t.post(author);
-        await Promise.all([like(id, ann), like(id, ann), like(id, bob)]);
+        const answers = await Promise.all([like(id, ann), like(id, ann), like(id, bob)]);
+        expect(answers.map(({ status }) => status)).toEqual([201, 201, 201]);
         expect([await count(id), await likes(id, ann), await likes(id, bob), await likes(id, author)]).toEqual([2, true, true, false]);
 
         await unlike(id, ann);
@@ -77,11 +79,27 @@ describe('likes', () => {
 
         await like(second, ann);
         expect(await ranking('popular')).toEqual([first]);
+        expect(await t.redis.ttl('ranking:popular')).toBeGreaterThan(0);
         await t.request('put', `/blog/${first}`, author.accessToken).send({ status: 'archived' });
         expect(await ranking('popular')).toEqual([]);
 
         await forgetRankings();
         expect(await ranking('popular')).toEqual([second]);
+    });
+
+    it('has room for ten posts that visitors can see', async () => {
+        const { id: categoryId } = await t.db.getRepository(Category).save({ name: 'Ranked', slug: 'ranked' });
+        await t.db.query(
+            `INSERT INTO "blogs" ("title", "slug", "content", "authorId", "categoryId", "tagId", "status")
+             SELECT 'x', 'ranked-' || n, 'x', $1, $2, 1, CASE WHEN n > 11 THEN 'archived' ELSE 'published' END::"blogs_status_enum"
+             FROM generate_series(1, 22) n`,
+            [author.id, categoryId],
+        );
+        await t.db.query(
+            `INSERT INTO "blog_likes" ("blogId", "userId") SELECT "id", $1 FROM "blogs" WHERE "categoryId" = $2`,
+            [ann.id, categoryId],
+        );
+        expect(await ranking('popular')).toHaveLength(10);
     });
 
     it('ranks without Redis as well', async () => {

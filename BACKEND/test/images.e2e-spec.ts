@@ -59,14 +59,17 @@ describe('images', () => {
 
     it('accepts PNG, JPEG and WebP by what is in the file, not by its name', async () => {
         const image = sharp(await picture());
-        const files = [await image.clone().png().toBuffer(), await image.clone().jpeg().toBuffer(), await image.clone().webp().toBuffer()];
-        for (const file of files) {
+        const [png, jpeg, webp] = [await image.clone().png().toBuffer(), await image.clone().jpeg().toBuffer(), await image.clone().webp().toBuffer()];
+        // Some phones write such photos, and browsers show them.
+        const scan = jpeg.indexOf(Buffer.from([0xff, 0xda]));
+        const withStrayBytes = Buffer.concat([jpeg.subarray(0, scan), Buffer.from([1, 2, 3]), jpeg.subarray(scan)]);
+
+        for (const file of [png, jpeg, webp, withStrayBytes]) {
             const { status, body } = await upload(file, 'no-extension');
             expect(status).toBe(201);
             await remove(body.result.id);
         }
 
-        const png = files[0];
         const refused = {
             'a page': Buffer.from('<html><script>alert(1)</script></html>'),
             'an SVG': Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><script>alert(1)</script></svg>'),

@@ -67,6 +67,7 @@ describe('input and errors', () => {
         expect((await page('')).items).toHaveLength(12);
         expect((await page('?limit=50')).items).toHaveLength(13);
         expect((await page('?page=2')).items).toHaveLength(1);
+        expect((await page('?page=3')).items).toEqual([]);
     });
 
     it.each([
