@@ -7,7 +7,6 @@ import { RateLimiterMiddleware } from './common/middleware/rate-limiter.middlewa
 import { envConfig } from './config/env';
 import { DatabaseModule } from './database.module';
 import { AuthModule } from './modules/auth/auth.module';
-import { TokenRepoModule } from './modules/token/token.module';
 import { JwtGlobalModule } from './jwt.module';
 import { RoleModule } from './modules/role/role.module';
 import { BlogModule } from './modules/blog/blog.module';
@@ -26,7 +25,6 @@ import { CommentModule } from './modules/comment/comment.module';
         ConfigModule.forRoot({ isGlobal: true, load: [envConfig] }),
         JwtGlobalModule,
         DatabaseModule,
-        TokenRepoModule,
         UserModule,
         AuthModule,
         RoleModule,

@@ -1,7 +1,6 @@
 ---
 paths:
   - "BACKEND/src/modules/auth/**"
-  - "BACKEND/src/modules/token/**"
   - "BACKEND/src/common/guard/**"
   - "BACKEND/src/**/*.controller.ts"
   - "BACKEND/src/**/*.gateway.ts"

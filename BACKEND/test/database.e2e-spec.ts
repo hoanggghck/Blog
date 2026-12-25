@@ -47,7 +47,7 @@ describe('database', () => {
         db = await connect();
         await db.query(`ALTER TABLE "images" DROP COLUMN "ownerId"`);
         await db.query(`DROP INDEX "IDX_6606e50d3a1b4a5fe6b301c9c8"`);
-        await db.query(`DELETE FROM "migrations"`);
+        await db.query(`DELETE FROM "migrations" WHERE "id" <= 2`);
         await db.destroy();
 
         db = await connect();

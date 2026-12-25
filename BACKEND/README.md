@@ -90,11 +90,11 @@ An **ErrorFilter** gives every failed request this body, also when the failure w
 - Never stored in the database, so it keeps working until it expires, also after logout
 
 ### Refresh Token (RT)
-- Long-lived (30 days)
-- Stored **hashed** in the database (user record)
+- One for each signed-in browser, valid for 30 days from the login
+- Stored **hashed** in the `sessions` table, one row per browser. To sign everybody out, empty that table
 - Sent via **HttpOnly cookie** — inaccessible to JavaScript
-- `POST /auth/refresh` validates the RT, issues a new AT + RT pair (rotation)
-- On logout, the RT is **revoked** (deleted from DB) — prevents reuse
+- `/refresh` issues a new AT, and replaces the RT at most every 30 seconds. The one before it still works, in case the answer was lost. An older one may be stolen, so it ends the session
+- On logout, the session is deleted
 
 ### Google OAuth2
 - Passport.js `GoogleStrategy` handles the OAuth handshake

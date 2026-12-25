@@ -6,17 +6,13 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { LoginDto } from './dto/login.dto';
+import { SessionService } from './session.service';
 import { User } from 'src/modules/user/entities/user.entity';
-import { generateTokens, verifyToken } from 'src/utils/token.util';
-import { Token } from 'src/modules/token/entities/token.entity';
-import { RefreshTokenMismatchException } from 'src/common/exceptions/refresh-token.exception';
+import { signAccessToken } from 'src/utils/token.util';
 import { rejectDuplicate } from 'src/common/exceptions/db-conflict';
 import { Role } from 'src/modules/role/entities/role.entity';
 import { HttpService } from '@nestjs/axios';
 import { lastValueFrom } from 'rxjs';
-
-/** How many used refresh tokens are remembered to detect a stolen one. */
-const MAX_USED_TOKENS = 5;
 
 @Injectable()
 export class AuthService {
@@ -24,18 +20,23 @@ export class AuthService {
         @InjectRepository(User)
         private readonly userRepo: Repository<User>,
 
-        @InjectRepository(Token)
-        private readonly tokenRepo: Repository<Token>,
-
         @InjectRepository(Role)
 
         private readonly httpService: HttpService,
+
+        private readonly sessions: SessionService,
 
         private readonly jwtService: JwtService,
     ) {}
 
     private isLocked(user: User) {
         return !user.isActive || user.status !== 1;
+    }
+
+    /** For the browser that sent the request. The user's other browsers stay signed in. */
+    private async startSession(userId: number) {
+        const { refreshToken } = await this.sessions.start(userId);
+        return { accessToken: signAccessToken(this.jwtService, userId), refreshToken };
     }
 
     async register(dto: RegisterDto) {
@@ -53,18 +54,7 @@ export class AuthService {
 
         await rejectDuplicate(this.userRepo.save(user), 'Email đã tồn tại');
 
-        const { accessToken, refreshToken, refreshTokenHash, refreshTokenExpiresAt } = await generateTokens(user, this.jwtService);
-
-        await this.tokenRepo.save({
-          userId: user.id,
-          refreshTokenHash,
-          refreshTokenExpiresAt,
-        });
-
-        return {
-          accessToken,
-          refreshToken
-        }
+        return this.startSession(user.id);
     }
 
     async login(dto: LoginDto) {
@@ -81,55 +71,19 @@ export class AuthService {
         // Checked after the password, so a stranger cannot find out which accounts are locked.
         if (this.isLocked(user)) throw new ForbiddenException('Tài khoản đã bị khóa');
 
-        await this.tokenRepo.delete({ userId: user.id });
-
-        const { accessToken, refreshToken, refreshTokenHash, refreshTokenExpiresAt } = await generateTokens(user, this.jwtService);
-
-        await this.tokenRepo.save({
-          userId: user.id,
-          refreshTokenHash,
-          refreshTokenExpiresAt,
-        });
-
-        return {
-          accessToken,
-          refreshToken,
-        };
+        return this.startSession(user.id);
     }
 
     async refreshTokens(refreshToken: string) {
-        // The user comes only from the verified refresh token, never from another header.
-        const { sub: userId, tokenSecret } = verifyToken(this.jwtService, refreshToken, 'refresh');
-
-        const session = await this.tokenRepo.findOne({ where: { userId } });
-        const user = await this.userRepo.findOne({ where: { id: userId } });
-        if (!session || !user || this.isLocked(user)) throw new UnauthorizedException('Token không hợp lệ');
-
-        const isCurrent = await bcrypt.compare(tokenSecret, session.refreshTokenHash);
-        if (!isCurrent) {
-            // A used token that comes back may have been stolen, so the session ends.
-            for (const usedTokenHash of session.usedTokens ?? []) {
-                if (await bcrypt.compare(tokenSecret, usedTokenHash)) {
-                    await this.tokenRepo.delete({ userId });
-                    throw new RefreshTokenMismatchException();
-                }
-            }
-            throw new UnauthorizedException('Token không hợp lệ');
+        const session = await this.sessions.renew(refreshToken);
+        if (!session || this.isLocked(session.user)) {
+            throw new UnauthorizedException('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
         }
-
-        const { accessToken: newAT, refreshToken: newRT, refreshTokenHash } = await generateTokens(user, this.jwtService, session.refreshTokenExpiresAt);
-        await this.tokenRepo.update(
-            { userId },
-            {
-                refreshTokenHash,
-                usedTokens: [...(session.usedTokens ?? []), session.refreshTokenHash].slice(-MAX_USED_TOKENS),
-            }
-        );
-        return { accessToken: newAT, refreshToken: newRT };
+        return { accessToken: signAccessToken(this.jwtService, session.user.id), refreshToken: session.refreshToken };
     }
 
     async logout(userId: number) {
-        await this.tokenRepo.delete({ userId });
+        await this.sessions.endAll(userId);
         return true;
     }
 
@@ -152,16 +106,7 @@ export class AuthService {
                 await this.userRepo.save(user);
             }
 
-            await this.tokenRepo.delete({ userId: user.id });
-            const { accessToken: at, refreshToken, refreshTokenHash, refreshTokenExpiresAt } = await generateTokens(user, this.jwtService);
-
-            await this.tokenRepo.save({
-                userId: user.id,
-                refreshTokenHash,
-                refreshTokenExpiresAt,
-            });
-
-            return { accessToken: at, refreshToken };
+            return await this.startSession(user.id);
         } catch (err) {
             throw new UnauthorizedException('Google access token không hợp lệ hoặc đã hết hạn');
         }

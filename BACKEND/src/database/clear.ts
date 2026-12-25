@@ -4,7 +4,7 @@ import Redis from 'ioredis';
 import { redisOptions } from 'src/config/connections';
 import { readEnv } from 'src/config/env';
 
-const TABLES = ['comments', 'blogs', 'tokens', 'users', 'images', 'roles', 'categories', 'tags'];
+const TABLES = ['comments', 'blogs', 'sessions', 'users', 'images', 'roles', 'categories', 'tags'];
 
 /** Deletes everything the app stores, in Postgres and in Redis. */
 export async function clearDatabase(dataSource: DataSource): Promise<void> {

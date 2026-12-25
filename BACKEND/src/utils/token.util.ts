@@ -1,54 +1,28 @@
 import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import * as bcrypt from 'bcrypt';
-import { randomUUID } from 'crypto';
 
-import { RefreshTokenExpriredException } from 'src/common/exceptions/refresh-token.exception';
 import { TokenExpiredException } from 'src/common/exceptions/token-expired.exception';
 
 const ACCESS_TOKEN_TTL = 15 * 60; // seconds
-const REFRESH_TOKEN_TTL = 30 * 24 * 60 * 60; // seconds
 
-type TokenPayloads = {
-    access: { sub: number; typ: 'access'; username: string };
-    /** The database keeps a hash of `tokenSecret`. */
-    refresh: { sub: number; typ: 'refresh'; tokenSecret: string };
+type AccessToken = { sub: number; typ: 'access' };
+
+export const signAccessToken = (jwtService: JwtService, userId: number) => {
+    const payload: AccessToken = { sub: userId, typ: 'access' };
+    return jwtService.sign(payload, { expiresIn: ACCESS_TOKEN_TTL });
 };
 
-export const generateTokens = async (
-    user: { id: number; name: string },
-    jwtService: JwtService,
-    refreshTokenExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL * 1000),
-) => {
-    const tokenSecret = randomUUID();
-    const access: TokenPayloads['access'] = { sub: user.id, typ: 'access', username: user.name };
-    const refresh: TokenPayloads['refresh'] = { sub: user.id, typ: 'refresh', tokenSecret };
-    // Seconds as a number: newer @types/jsonwebtoken rejects a plain string here.
-    const refreshTokenTtl = Math.max(1, Math.floor((refreshTokenExpiresAt.getTime() - Date.now()) / 1000));
-
-    const accessToken = jwtService.sign(access, { expiresIn: ACCESS_TOKEN_TTL });
-    const refreshToken = jwtService.sign(refresh, { expiresIn: refreshTokenTtl });
-    const refreshTokenHash = await bcrypt.hash(tokenSecret, 10);
-    return { accessToken, refreshToken, refreshTokenExpiresAt, refreshTokenHash };
-};
-
-/** Returns the payload only when the signature, the expiry and the token type are all valid. */
-export const verifyToken = <T extends keyof TokenPayloads>(
-    jwtService: JwtService,
-    token: string | undefined,
-    typ: T,
-): TokenPayloads[T] => {
-    let payload: TokenPayloads[T];
+/** Returns the payload only when the signature, the expiry and the type are all valid. */
+export const verifyAccessToken = (jwtService: JwtService, token: string | undefined): AccessToken => {
+    let payload: AccessToken;
     try {
-        payload = jwtService.verify<TokenPayloads[T]>(token ?? '');
+        payload = jwtService.verify<AccessToken>(token ?? '');
     } catch (error) {
-        if (error?.name === 'TokenExpiredError') {
-            throw typ === 'access' ? new TokenExpiredException() : new RefreshTokenExpriredException();
-        }
+        if (error?.name === 'TokenExpiredError') throw new TokenExpiredException();
         throw new UnauthorizedException('Token không hợp lệ');
     }
-    // Both tokens share one secret, so without this check one would work in place of the other.
-    if (payload.typ !== typ) throw new UnauthorizedException('Token không hợp lệ');
+    // Refresh tokens used to be signed with the same secret, valid for 30 days. They must not work here.
+    if (payload.typ !== 'access') throw new UnauthorizedException('Token không hợp lệ');
     return payload;
 };
 

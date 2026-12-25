@@ -1,3 +1,7 @@
+import { randomUUID } from 'crypto';
+import { MoreThan } from 'typeorm';
+
+import { Session } from 'src/modules/auth/entities/session.entity';
 import { User } from 'src/modules/user/entities/user.entity';
 
 import { Account, TestApp } from './setup/app';
@@ -9,6 +13,14 @@ describe('login and tokens', () => {
 
     const info = (token?: string) => t.request('get', '/info', token);
     const refresh = (token: string) => t.request('get', '/refresh').set('refreshToken', token);
+    const signIn = async (name: string): Promise<string> => (await t.login(name)).body.result.refreshToken;
+    /** Refreshes and returns the token to send next time. */
+    const renew = async (token: string): Promise<string> => (await refresh(token)).body.result.refreshToken;
+    /** As if the last refresh of every session was a minute ago. */
+    const wait = () =>
+        t.db
+            .getRepository(Session)
+            .update({ replacedAt: MoreThan(new Date(0)) }, { replacedAt: new Date(Date.now() - 60_000) });
     const unsigned = (payload: object) =>
         [{ alg: 'none' }, payload].map((part) => Buffer.from(JSON.stringify(part)).toString('base64url')).join('.') + '.';
 
@@ -25,6 +37,7 @@ describe('login and tokens', () => {
         ['an unsigned token', () => unsigned({ sub: alice.id, typ: 'access' })],
         ['a token signed with another secret', () => t.sign({ sub: alice.id, typ: 'access' }, { secret: 'other' })],
         ['a refresh token', () => alice.refreshToken],
+        ['a refresh token of an older version', () => t.sign({ sub: alice.id, typ: 'refresh', tokenSecret: 'x' })],
     ])('refuses %s as an access token', async (_name, token) => {
         const answer = await info(token());
         expect([answer.status, answer.body.code]).toEqual([401, 'UNAUTHORIZED']);
@@ -36,13 +49,12 @@ describe('login and tokens', () => {
     });
 
     it.each<[string, () => string]>([
-        ['an unsigned token', () => unsigned({ sub: alice.id, typ: 'refresh', tokenSecret: 'x' })],
-        [
-            'a token signed with another secret',
-            () => t.sign({ sub: alice.id, typ: 'refresh', tokenSecret: 'x' }, { secret: 'other' }),
-        ],
-        ['an unknown token', () => t.sign({ sub: alice.id, typ: 'refresh', tokenSecret: 'x' })],
+        ['an empty token', () => ''],
+        ['a malformed token', () => 'garbage.garbage'],
+        ['a session without its secret', () => alice.refreshToken.split('.')[0]],
+        ['an unknown session', () => `${randomUUID()}.${alice.refreshToken.split('.')[1]}`],
         ['an access token', () => alice.accessToken],
+        ['a refresh token of an older version', () => t.sign({ sub: alice.id, typ: 'refresh', tokenSecret: 'x' })],
     ])('refuses %s as a refresh token', async (_name, token) => {
         expect((await refresh(token())).status).toBe(401);
     });
@@ -56,11 +68,54 @@ describe('login and tokens', () => {
         expect((await refresh(alice.refreshToken)).status).toBe(200);
     });
 
-    it('ends the session when a used refresh token comes back', async () => {
-        const first = (await t.login('alice')).body.result;
-        const second = (await refresh(first.refreshToken)).body.result;
-        expect((await refresh(first.refreshToken)).status).toBe(401);
-        expect((await refresh(second.refreshToken)).status).toBe(401);
+    it('keeps every browser of a user signed in', async () => {
+        const phone = await signIn('alice');
+        const laptop = await signIn('alice');
+        expect((await refresh(phone)).status).toBe(200);
+        expect((await refresh(laptop)).status).toBe(200);
+    });
+
+    it('gives the same new token to all tabs that refresh together', async () => {
+        const token = await signIn('alice');
+        const next = await Promise.all([renew(token), renew(token), renew(token)]);
+        expect(new Set(next).size).toBe(1);
+        // A tab that starts a moment later sends the new token already, and does not make it old.
+        expect(await renew(next[0])).toBe(next[0]);
+        expect(await renew(token)).toBe(next[0]);
+    });
+
+    it('stays signed in when an answer was lost, however long ago', async () => {
+        const token = await signIn('alice');
+        const lost = await renew(token);
+        await wait();
+        expect(await renew(token)).toBe(lost);
+        expect((await refresh(lost)).status).toBe(200);
+    });
+
+    it('ends the session, and no other one, when an older token comes back', async () => {
+        const other = await signIn('alice');
+        const stolen = await signIn('alice');
+        const second = await renew(stolen);
+        await wait();
+        const third = await renew(second);
+        expect(new Set([stolen, second, third]).size).toBe(3);
+
+        expect((await refresh(stolen)).status).toBe(401);
+        expect((await refresh(third)).status).toBe(401);
+        expect((await refresh(other)).status).toBe(200);
+    });
+
+    it('ends the session after 30 days, and forgets it at the next login', async () => {
+        const token = await signIn('bob');
+        const [id] = token.split('.');
+        const sessions = t.db.getRepository(Session);
+        const days = ((await sessions.findOneByOrFail({ id })).expiresAt.getTime() - Date.now()) / 86_400_000;
+        expect(days).toBeCloseTo(30, 2);
+
+        await sessions.update(id, { expiresAt: new Date() });
+        expect((await refresh(token)).status).toBe(401);
+        await signIn('bob');
+        expect(await sessions.existsBy({ id })).toBe(false);
     });
 
     it('ends the session on logout', async () => {
@@ -75,6 +130,13 @@ describe('login and tokens', () => {
         expect((await t.login('banned')).status).toBe(403);
         expect((await refresh(banned.refreshToken)).status).toBe(401);
         expect((await t.request('get', '/user', banned.accessToken)).status).toBe(403);
+    });
+
+    it('signs out a user who is deleted', async () => {
+        const admin = await t.registerAdmin('admin');
+        const gone = await t.register('gone');
+        expect((await t.request('delete', `/user/${gone.id}`, admin.accessToken)).status).toBe(200);
+        expect((await refresh(gone.refreshToken)).status).toBe(401);
     });
 
     it('registers an email once, also when two requests arrive together', async () => {
