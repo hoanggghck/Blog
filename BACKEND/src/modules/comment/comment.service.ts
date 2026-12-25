@@ -1,13 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { CommentDto } from './dto/comment.dto';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+
+import { ROLES } from 'src/common/constant/role';
+import { PageQueryDto } from 'src/common/dto/page-query.dto';
+import { BlogService } from '../blog/blog.service';
+import { UserService } from '../user/user.service';
+import { CommentDto, CommentListDto } from './dto/comment.dto';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
 import { Comment } from './entities/comment.entity';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { BlogService } from '../blog/blog.service';
-import type { User } from '../user/entities/user.entity';
-import { UserService } from '../user/user.service';
 
 @Injectable()
 export class CommentService {
@@ -19,72 +21,55 @@ export class CommentService {
         private readonly userService: UserService,
     ) {}
 
-    async create(dto: CreateCommentDto, userId: number): Promise<CommentDto> {
+    private toDto({ id, content, createdAt, user }: Comment): CommentDto {
+        return { id, content, createdAt, user: { id: user.id, name: user.name, avatarUrl: user.avatarUrl } };
+    }
+
+    private async findOne(id: number): Promise<Comment> {
+        const comment = await this.commentRepo.findOne({ where: { id }, relations: { user: true } });
+        if (!comment) throw new NotFoundException('Không tìm thấy bình luận');
+        return comment;
+    }
+
+    async create({ content, blogId }: CreateCommentDto, userId: number): Promise<CommentDto> {
         const user = await this.userService.findOne(userId);
-        await this.blogService.requirePublished(dto.blogId);
-        const comment = await this.commentRepo.save({ content: dto.content, blogId: dto.blogId, userId });
-
-        return {
-            id: comment.id,
-            content: comment.content,
-            createdAt: comment.createdAt,
-            user: { id: user.id, name: user.name },
-        };
+        await this.blogService.requirePublished(blogId);
+        const comment = await this.commentRepo.save({ content, blogId, userId });
+        return this.toDto({ ...comment, user });
     }
 
-    /* ================= READ ================= */
-    async getCommentsByBlogId(blogId: number) {
-        return this.commentRepo
+    /** Newest first. */
+    async findByBlog(blogId: number, { page, limit }: PageQueryDto): Promise<CommentListDto> {
+        await this.blogService.requirePublished(blogId);
+        const [comments, total] = await this.commentRepo
             .createQueryBuilder('comment')
-            .leftJoin('comment.user', 'user')
-            .where('comment.blogId = :blogId', { blogId })
-            .select([
-                'comment.id',
-                'comment.content',
-                'comment.createdAt',
-                'user.id',
-                'user.name',
-                'user.avatar',
-            ])
-            .orderBy('comment.createdAt', 'DESC')
-            .getMany();
+            .innerJoin('comment.user', 'user')
+            .select(['comment.id', 'comment.content', 'comment.createdAt', 'user.id', 'user.name', 'user.avatarUrl'])
+            .where({ blogId })
+            .orderBy({ 'comment.createdAt': 'DESC', 'comment.id': 'DESC' })
+            .offset((page - 1) * limit)
+            .limit(limit)
+            .getManyAndCount();
+        return { items: comments.map((comment) => this.toDto(comment)), page, total, limit };
     }
 
-    /* ================= UPDATE ================= */
-    async update(id: number, dto: UpdateCommentDto, user: User) {
-        const comment = await this.commentRepo.findOne({
-        where: { id },
-        });
+    /** Only for the author. An admin can delete a comment, but not change what somebody said. */
+    async update(id: number, { content }: UpdateCommentDto, userId: number): Promise<CommentDto> {
+        const comment = await this.findOne(id);
+        if (comment.userId !== userId) throw new ForbiddenException('Bạn không có quyền sửa bình luận này');
 
-        if (!comment) {
-        throw new NotFoundException('Không tìm thấy comment');
-        }
-
-        if (comment.userId !== user.id) {
-        throw new NotFoundException('Không thể cập nhật comment của người khác');
-        }
-
-        if (dto.content !== undefined) {
-        comment.content = dto.content;
-        }
-
-        return this.commentRepo.save(comment);
+        await this.commentRepo.update({ id }, { content });
+        return this.toDto({ ...comment, content });
     }
 
-    /* ================= DELETE ================= */
-    async remove(id: number, user: User) {
-        const comment = await this.commentRepo.findOne({
-        where: { id },
-        });
-
-        if (!comment) {
-        throw new NotFoundException('không tìm thấy comment');
+    /** The author can delete a comment, and so can an admin. */
+    async remove(id: number, userId: number) {
+        const comment = await this.findOne(id);
+        if (comment.userId !== userId && !(await this.userService.hasRole(userId, ROLES.ADMIN))) {
+            throw new ForbiddenException('Bạn không có quyền xóa bình luận này');
         }
 
-        if (comment.userId !== user.id) {
-        throw new NotFoundException('Không thể xóa comment của người khác');
-        }
-
-        return this.commentRepo.remove(comment);
+        await this.commentRepo.delete({ id });
+        return { success: true };
     }
 }

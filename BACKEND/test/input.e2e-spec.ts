@@ -46,6 +46,7 @@ describe('input and errors', () => {
         '/blog/1.5',
         '/blog/99999999999',
         '/comment/blog/abc',
+        '/comment/blog/1?limit=51',
         '/blogs/abc/reactions/count',
         '/blogs/hot/decade',
     ])('GET %s is a 400', async (path) => {
@@ -86,6 +87,8 @@ describe('input and errors', () => {
         { blogId: 'abc', content: 'a' },
         { blogId: 1.5, content: 'a' },
         { blogId: 1, content: { a: 1 } },
+        { blogId: 1, content: ' \n ' },
+        { blogId: 1, content: 'a'.repeat(2001) },
         { blogId: 1 },
     ])('refuses the comment %j', async (comment) => {
         await expectError(t.request('post', '/comment', user.accessToken).send(comment), 400, 'BAD_REQUEST');

@@ -263,12 +263,25 @@ export interface CommentDto {
   id: number;
   content: string;
   createdAt: string;
-  user: RefDto;
+  user: AuthorDto;
 }
 
 export interface CreateCommentDto {
-  content: string;
   blogId: number;
+  /** @maxLength 2000 */
+  content: string;
+}
+
+export interface CommentListDto {
+  items: CommentDto[];
+  page: number;
+  total: number;
+  limit: number;
+}
+
+export interface UpdateCommentDto {
+  /** @maxLength 2000 */
+  content: string;
 }
 
 export type UserFindAllParams = {
@@ -473,7 +486,28 @@ export type CommentCreate201 = EnvelopeDto & {
   result: CommentDto;
 };
 
+export type CommentGetCommentsByBlogIdParams = {
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 50
+   */
+  limit?: number;
+};
+
 export type CommentGetCommentsByBlogId200 = EnvelopeDto & {
-  result: CommentDto[];
+  result: CommentListDto;
+};
+
+export type CommentUpdate200 = EnvelopeDto & {
+  result: CommentDto;
+};
+
+export type CommentRemove200 = EnvelopeDto & {
+  result: SuccessDto;
 };
 

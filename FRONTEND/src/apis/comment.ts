@@ -7,7 +7,11 @@
 import type {
   CommentCreate201,
   CommentGetCommentsByBlogId200,
-  CreateCommentDto
+  CommentGetCommentsByBlogIdParams,
+  CommentRemove200,
+  CommentUpdate200,
+  CreateCommentDto,
+  UpdateCommentDto
 } from './api.schemas';
 
 import { privateRequest } from '../lib/base-api.private';
@@ -28,11 +32,34 @@ import { publicRequest } from '../lib/base-api.public';
     }
   export const commentGetCommentsByBlogId = (
     blogId: number,
+    params?: CommentGetCommentsByBlogIdParams,
  ) => {
       return publicRequest<CommentGetCommentsByBlogId200>(
-      {url: `/comment/blog/${blogId}`, method: 'GET'
+      {url: `/comment/blog/${blogId}`, method: 'GET',
+        params
+    },
+      );
+    }
+  export const commentUpdate = (
+    id: number,
+    updateCommentDto: UpdateCommentDto,
+ ) => {
+      return privateRequest<CommentUpdate200>(
+      {url: `/comment/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateCommentDto
+    },
+      );
+    }
+  export const commentRemove = (
+    id: number,
+ ) => {
+      return privateRequest<CommentRemove200>(
+      {url: `/comment/${id}`, method: 'DELETE'
     },
       );
     }
   export type CommentCreateResult = NonNullable<Awaited<ReturnType<typeof commentCreate>>>
 export type CommentGetCommentsByBlogIdResult = NonNullable<Awaited<ReturnType<typeof commentGetCommentsByBlogId>>>
+export type CommentUpdateResult = NonNullable<Awaited<ReturnType<typeof commentUpdate>>>
+export type CommentRemoveResult = NonNullable<Awaited<ReturnType<typeof commentRemove>>>

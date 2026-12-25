@@ -1,6 +1,7 @@
 import type { Response } from 'supertest';
 
 import { Category } from 'src/modules/category/entities/category.entity';
+import { Comment } from 'src/modules/comment/entities/comment.entity';
 import { Image } from 'src/modules/image/entities/image.entity';
 import { Tag } from 'src/modules/tag/entities/tag.entity';
 import { User } from 'src/modules/user/entities/user.entity';
@@ -19,6 +20,8 @@ describe('who may do what', () => {
     const category = async () => (await t.db.getRepository(Category).save(unique())).id;
     const tag = async () => (await t.db.getRepository(Tag).save(unique())).id;
     const user = async () => (await t.db.getRepository(User).save({ name: 'x', email: `x${++count}@blog.test` })).id;
+    const comment = async () =>
+        (await t.db.getRepository(Comment).save({ content: 'x', blogId: post, userId: owner.id })).id;
     const image = async () => {
         const file = { filename: 'a.png', mimetype: 'image/png', url: '/images/a.png' };
         return (await t.db.getRepository(Image).save({ ...file, ownerId: owner.id })).id;
@@ -51,6 +54,8 @@ describe('who may do what', () => {
         ['PUT /blog/:id', ownerOrAdmin, async (token) => t.request('put', `/blog/${await t.post(owner)}`, token).send({ title: 'x' })],
         ['DELETE /blog/:id', ownerOrAdmin, async (token) => t.request('delete', `/blog/${await t.post(owner)}`, token)],
         ['POST /comment', signedInToCreate, async (token) => t.request('post', '/comment', token).send({ blogId: post, content: 'x' })],
+        ['PATCH /comment/:id', [401, 401, 401, 403, 200, 403], async (token) => t.request('patch', `/comment/${await comment()}`, token).send({ content: 'y' })],
+        ['DELETE /comment/:id', ownerOrAdmin, async (token) => t.request('delete', `/comment/${await comment()}`, token)],
         ['POST /blogs/:blogId/reactions', signedInToCreate, async (token) => t.request('post', `/blogs/${post}/reactions`, token)],
         ['DELETE /blogs/:blogId/reactions', signedIn, async (token) => t.request('delete', `/blogs/${post}/reactions`, token)],
         ['POST /images/upload', signedInToCreate, upload],

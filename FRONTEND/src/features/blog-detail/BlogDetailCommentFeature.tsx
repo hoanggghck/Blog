@@ -11,6 +11,9 @@ import { useDialog } from "@/provider/dialog-login-provider";
 import { useAuthenStore } from "@/stores/useAuthenStore";
 import { timeAgo } from "@/utils";
 
+/** The limit of the backend. */
+const MAX_COMMENT_LENGTH = 2000;
+
 type PropsType = {
   blogId: number;
 }
@@ -21,7 +24,7 @@ export default function BlogDetailCommentFeature({ blogId }: PropsType) {
   const { openDialog } = useDialog();
 
   const createComment = useCreateComment();
-  const { data: comments } = useGetComment(blogId);
+  const { data: comments, hasNextPage, isFetchingNextPage, fetchNextPage } = useGetComment(blogId);
   const handleCreateComment = () => {
     createComment.mutate({
       content,
@@ -36,12 +39,13 @@ export default function BlogDetailCommentFeature({ blogId }: PropsType) {
   if (!blogId) return <p>Ko có dữ liệu hiển thị</p>
   return (
     <div className="bg-card md:border rounded-xl md:p-6">
-      <h3 className="text-xl font-bold text-foreground mb-6">Bình luận {comments?.length ? `(${comments.length})` : ''}</h3>
+      <h3 className="text-xl font-bold text-foreground mb-6">Bình luận {comments?.total ? `(${comments.total})` : ''}</h3>
       <div className="mb-8">
         <Textarea
           placeholder="Share your thoughts..."
           className="w-full p-4 border border-border rounded-lg bg-background resize-none"
           rows={4}
+          maxLength={MAX_COMMENT_LENGTH}
           value={content}
           onChange={(e) => setContent(e.target.value)}
           disabled={!isAuthorize}
@@ -52,7 +56,7 @@ export default function BlogDetailCommentFeature({ blogId }: PropsType) {
       </div>
       <Separator className="mb-6" />
       <div className="space-y-6">
-        {comments && comments.map((comment) => (
+        {comments && comments.items.map((comment) => (
           <div key={comment.id} className="flex gap-4">
             <Avatar className="w-10 h-10">
               <AvatarImage src={comment.user.avatar ?? ''} alt={comment.user.name} />
@@ -80,6 +84,11 @@ export default function BlogDetailCommentFeature({ blogId }: PropsType) {
           </div>
         ))}
       </div>
+      {hasNextPage && (
+        <Button variant="outline" className="w-full mt-6" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>
+          Xem thêm bình luận
+        </Button>
+      )}
     </div>
   )
 }

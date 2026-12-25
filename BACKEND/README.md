@@ -149,7 +149,7 @@ Log format is structured (JSON in production) for easy ingestion into log aggreg
 | Wrong passwords. The right one starts the count again | 10 in 15 minutes | the account |
 | Login, register and Google login together | 100 in 15 minutes | the address |
 | `POST /refresh` | 600 in 15 minutes | the address |
-| Comments | 10 in a minute | the user |
+| New and changed comments together | 10 in a minute | the user |
 | Images and posts together, because a post can bring a cover | 30 in 15 minutes | the user |
 
 - The first limit also stops the owner of the account, but only from logging in again. Browsers that are signed in stay so.
