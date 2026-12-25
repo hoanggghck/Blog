@@ -107,17 +107,25 @@ export interface CreateBlogFormDto {
   status?: CreateBlogFormDtoStatus;
 }
 
+export interface AuthorDto {
+  /** @nullable */
+  avatarUrl: string | null;
+  id: number;
+  name: string;
+}
+
 export interface RefDto {
   id: number;
   name: string;
 }
 
-export interface BlogDto {
+export interface BlogSummaryDto {
   id: number;
   title: string;
   slug: string;
-  content: string;
-  author: RefDto;
+  /** The first words of the post, without HTML. */
+  excerpt: string;
+  author: AuthorDto;
   tag: RefDto;
   category: RefDto;
   /** Empty when the post has no cover. */
@@ -127,7 +135,7 @@ export interface BlogDto {
 }
 
 export interface BlogListDto {
-  items: BlogDto[];
+  items: BlogSummaryDto[];
   page: number;
   total: number;
   limit: number;
@@ -140,6 +148,23 @@ export interface CategoryCountDto {
   description: string | null;
   count: number;
   color: string;
+}
+
+export interface BlogDto {
+  id: number;
+  title: string;
+  slug: string;
+  /** The first words of the post, without HTML. */
+  excerpt: string;
+  author: AuthorDto;
+  tag: RefDto;
+  category: RefDto;
+  /** Empty when the post has no cover. */
+  thumbnailUrl: string;
+  /** `Date.toString()` output, not ISO 8601. */
+  createdAt: string;
+  /** HTML. */
+  content: string;
 }
 
 export type UpdateBlogFormDtoStatus = 'draft' | 'published' | 'archived';

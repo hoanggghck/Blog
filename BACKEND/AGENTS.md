@@ -49,7 +49,7 @@ test/                    e2e tests of the real app
 ## Responses
 
 - `TransformInterceptor` builds `{ code, message, result }`. With `result: null` it returns the whole wrapper as `result`, so throw a 404 or return an empty list instead of null.
-- Never return an entity that carries secrets or file bytes. Map it to the fields the client needs, as `mapBlogEntityToDto` does.
+- Never return an entity that carries secrets or file bytes. Map it to the fields the client needs, as `toSummary` in `blog.service.ts` does.
 
 ## Modules
 

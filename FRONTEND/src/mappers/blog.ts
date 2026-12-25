@@ -1,6 +1,6 @@
 import type {
-  BlogDto,
   BlogFindAllParams,
+  BlogSummaryDto,
   CategoryCountDto,
   CreateBlogFormDto,
 } from "@/apis/api.schemas";
@@ -14,13 +14,12 @@ const STATUS: Record<BLOG_STATUS, CreateBlogFormDto["status"]> = {
   [BLOG_STATUS.DARFT]: "draft",
 };
 
-export const toBlog = (dto: BlogDto): BlogType => ({
+export const toBlog = (dto: BlogSummaryDto): BlogType => ({
   id: dto.id,
   title: dto.title,
   slug: dto.slug,
-  content: dto.content,
-  // The backend does not return the author's avatar yet.
-  author: { id: dto.author.id, name: dto.author.name, avatar: "" },
+  excerpt: dto.excerpt,
+  author: { id: dto.author.id, name: dto.author.name, avatar: dto.author.avatarUrl ?? "" },
   category: { id: dto.category.id, name: dto.category.name },
   tag: { id: dto.tag.id, name: dto.tag.name },
   thumbnailUrl: dto.thumbnailUrl,

@@ -1,7 +1,7 @@
 'use client'
 import { Calendar, HeartIcon, Share2 } from "lucide-react"
 
-import type { BlogType } from "@/types";
+import type { BlogDetailType } from "@/types";
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -10,7 +10,7 @@ import { useCreateReaction, useGetReactionsByBlog, useGetUserHasReactionBlog, us
 import { useDialog } from "@/provider/dialog-login-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-export default function BlogDetailContentFeature({ blog } : { blog: BlogType }) {
+export default function BlogDetailContentFeature({ blog } : { blog: BlogDetailType }) {
   const createReaction = useCreateReaction();
   const removeReaction = useRemoveReaction();
   const { openDialog } = useDialog();

@@ -1,4 +1,5 @@
 import { Blog } from 'src/modules/blog/entities/blog.entity';
+import { Category } from 'src/modules/category/entities/category.entity';
 import { Tag } from 'src/modules/tag/entities/tag.entity';
 
 import { Account, TestApp } from './setup/app';
@@ -37,6 +38,41 @@ describe('posts', () => {
 
     it('stores what the editor produces unchanged', async () => {
         expect((await stored(await t.post(author, { content: WRITTEN }))).content).toBe(WRITTEN);
+    });
+
+    it('lists the first words of a post as text, and not the post itself', async () => {
+        const title = 'In a list';
+        const id = await t.post(author, { title, content: '<h1>Tiêu đề</h1><p>a &amp; <strong>b</strong>c &lt;p&gt;</p>' });
+        const [{ slug, createdAt, ...item }] = (await t.request('get', '/blog?limit=1')).body.result.items;
+        expect(item).toEqual({
+            id,
+            title,
+            excerpt: 'Tiêu đề a & bc <p>',
+            author: { id: author.id, name: 'author', avatarUrl: null },
+            tag: { id: 1, name: 'nestjs' },
+            category: { id: 1, name: 'Backend' },
+            thumbnailUrl: '',
+        });
+
+        const long = await t.post(author, { content: `<p>${'từng chữ '.repeat(1000)}</p>` });
+        const { excerpt, content } = (await t.request('get', `/blog/${long}`)).body.result;
+        expect(excerpt).toBe(`${'từng chữ '.repeat(22).trim()}…`);
+        expect(content).toHaveLength(9007);
+    });
+
+    it('shows each post on one page only, also when several are equally new', async () => {
+        const { id: categoryId } = await t.db.getRepository(Category).save({ name: 'Same time', slug: 'same-time' });
+        const ids: number[] = [];
+        for (let i = 0; i < 5; i++) ids.push(await t.post(author, { categoryId }));
+        await t.db.query(`UPDATE "blogs" SET "createdAt" = now() WHERE "categoryId" = $1`, [categoryId]);
+
+        const seen: number[] = [];
+        for (const page of [1, 2, 3]) {
+            const { items, total } = (await t.request('get', `/blog?category_id=${categoryId}&limit=2&page=${page}`)).body.result;
+            expect(total).toBe(5);
+            seen.push(...items.map((post) => post.id));
+        }
+        expect(seen).toEqual(ids.reverse());
     });
 
     it('lets the author change a draft and publish it', async () => {
