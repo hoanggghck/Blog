@@ -15,6 +15,7 @@ Start with the failing request in the network panel: URL, status, body. Then fin
 | `Not signed in` | The private client ran on the server, or for a guest | Move the call to a hook, or wrap the action in `openDialog()` |
 | Every call to `/api` answers 500 "Internal Server Error" | The frontend cannot reach the backend | `INTERNAL_API`; `blog_backend` resolves only inside Docker |
 | 403 "Địa chỉ gọi API không được phép" on every `POST` | The address in the browser is not in the backend's `CORS_ORIGINS` | A request without an `Origin` header is accepted. Browsers send none for a `GET` on the same address, and `curl` never does |
+| Login succeeds, but the page stays that of a guest | The address is `http://` and not `localhost`, so the browser drops the cookies | Use HTTPS, or `http://localhost` |
 | The user is empty after a reload | The page is under `(blank)`, which does not mount `UserHydrator`, or the session is over | The route group, then the answer of `/api/refresh` |
 | Hydration warning | Dates, `window` or storage read during render | Move the read into an effect |
 

@@ -7,7 +7,7 @@ import { useAuthenStore } from "@/stores/useAuthenStore";
 
 // Everything cached may belong to the user who leaves.
 useAuthenStore.subscribe((state, before) => {
-  if (before.isAuthorize && !state.isAuthorize) queryClient.clear();
+  if (before.accessToken && !state.accessToken) queryClient.clear();
 });
 
 export default function ReactQueryProvider(

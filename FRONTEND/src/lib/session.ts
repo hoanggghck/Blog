@@ -17,3 +17,6 @@ export function renewAccessToken() {
     });
   return renewal;
 }
+
+/** For a logout: the answer of a renewal that arrives after it would set the cookies again. */
+export const waitForRenewal = () => renewal?.catch(() => {});

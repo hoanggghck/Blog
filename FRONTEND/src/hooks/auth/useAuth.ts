@@ -7,7 +7,7 @@ import type { UserInfoType } from "@/types";
 import type { GoogleLoginType, LoginResponseType, LoginType, RegisterType } from "@/types/auth";
 
 import { authGetInfo, authGoogleLogin, authLogin, authLogout, authRegister } from "@/apis/auth";
-import { hasSession, renewAccessToken } from "@/lib/session";
+import { hasSession, renewAccessToken, waitForRenewal } from "@/lib/session";
 import { toastError } from "@/lib/toast-error";
 import { toGoogleLoginBody, toLoginBody, toRegisterBody, toTokens } from "@/mappers/auth";
 import { toUserInfo } from "@/mappers/user";
@@ -78,7 +78,10 @@ export function useLogout() {
   const router = useRouter();
   const { clearUser } = useAuthenStore();
     return useMutation({
-        mutationFn: async () => await authLogout(),
+        mutationFn: async () => {
+            await waitForRenewal();
+            return await authLogout();
+        },
         onSuccess: (res) => {
             toast.success(res.message);
             clearUser();

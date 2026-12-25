@@ -60,11 +60,12 @@ export class SessionService {
             const isNew = replacedAt !== null && Date.now() - replacedAt.getTime() < REPLACE_AFTER;
             if (isNew) return { user, expiresAt, refreshToken };
 
-            // Changes nothing when another request with this token was faster. That one has stored the same secret.
-            await this.sessions.update(
+            const { affected } = await this.sessions.update(
                 { id, secretHash: given },
                 { secretHash: hash(this.secretAfter(secret)), previousHash: given, replacedAt: new Date() },
             );
+            // Either another request with this token was faster and has stored the same secret, or a logout was.
+            if (!affected && !(await this.sessions.existsBy({ id }))) return null;
         }
         return { user, expiresAt, refreshToken: `${id}.${this.secretAfter(secret)}` };
     }

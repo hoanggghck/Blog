@@ -13,6 +13,8 @@ import { ApiResult } from 'src/common/decorator/api-result.decorator';
 import { Throttle } from 'src/common/throttle/throttle.guard';
 import { clearSessionCookies, readRefreshToken, setSessionCookies } from './session-cookies';
 
+type Tokens = { accessToken: string; refreshToken: string; expiresAt: Date };
+
 @Controller()
 export class AuthController extends BaseResponse {
     constructor(private readonly authService: AuthService) {
@@ -20,19 +22,25 @@ export class AuthController extends BaseResponse {
     }
 
     /** The refresh token goes into a cookie, so only the access token is in the answer. */
-    private signIn(res: Response, tokens: { accessToken: string; refreshToken: string; expiresAt: Date }): TokenDto {
+    private answerWith(res: Response, tokens: Tokens): TokenDto {
         setSessionCookies(res, tokens.refreshToken, tokens.expiresAt);
         return { accessToken: tokens.accessToken };
+    }
+
+    /** The new session takes the place of the one that this browser had, which nobody could end any more. */
+    private async signIn(req: Request, res: Response, tokens: Tokens) {
+        await this.authService.logout(readRefreshToken(req));
+        return this.answerWith(res, tokens);
     }
 
     @Public()
     @Throttle('sign-in', 100, 15)
     @ApiResult(TokenDto)
     @Post('register')
-    async register(@Body() registerDto: RegisterDto, @Res({ passthrough: true }) res: Response) {
+    async register(@Body() registerDto: RegisterDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
         return this.success({
             message: 'Đăng ký người dùng thành công',
-            result: this.signIn(res, await this.authService.register(registerDto)),
+            result: await this.signIn(req, res, await this.authService.register(registerDto)),
         });
     }
 
@@ -40,10 +48,10 @@ export class AuthController extends BaseResponse {
     @Throttle('sign-in', 100, 15)
     @ApiResult(TokenDto)
     @Post('login')
-    async login(@Body() loginDto: LoginDto, @Res({ passthrough: true }) res: Response) {
+    async login(@Body() loginDto: LoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
         return this.success<TokenDto>({
             message: 'Đăng nhập thành công',
-            result: this.signIn(res, await this.authService.login(loginDto)),
+            result: await this.signIn(req, res, await this.authService.login(loginDto)),
         });
     }
 
@@ -60,7 +68,7 @@ export class AuthController extends BaseResponse {
             clearSessionCookies(res);
             throw new UnauthorizedException('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
         }
-        return this.success<TokenDto>({ message: 'Làm mới token thành công', result: this.signIn(res, tokens) });
+        return this.success<TokenDto>({ message: 'Làm mới token thành công', result: this.answerWith(res, tokens) });
     }
 
     @ApiResult(UserInfoDto)
@@ -87,10 +95,10 @@ export class AuthController extends BaseResponse {
     @Throttle('sign-in', 100, 15)
     @ApiResult(TokenDto)
     @Post('google-login')
-    async googleLogin(@Body() { idToken }: GoogleLoginDto, @Res({ passthrough: true }) res: Response) {
+    async googleLogin(@Body() { idToken }: GoogleLoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
         return this.success({
             message: 'Đăng nhập Google thành công',
-            result: this.signIn(res, await this.authService.googleLogin(idToken)),
+            result: await this.signIn(req, res, await this.authService.googleLogin(idToken)),
         });
     }
 }

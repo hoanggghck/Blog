@@ -1,5 +1,6 @@
+import { getRepositoryToken } from '@nestjs/typeorm';
 import { randomUUID } from 'crypto';
-import { MoreThan } from 'typeorm';
+import { MoreThan, type Repository } from 'typeorm';
 
 import { Session } from 'src/modules/auth/entities/session.entity';
 import { User } from 'src/modules/user/entities/user.entity';
@@ -79,11 +80,15 @@ describe('login and tokens', () => {
 
     it('does not tell whether an email has an account', async () => {
         await t.db.getRepository(User).save({ name: 'google', email: 'without-password@blog.test' });
+        const compare = jest.spyOn(jest.requireActual<typeof import('bcrypt')>('bcrypt'), 'compare');
         for (const email of ['alice@blog.test', 'nobody@blog.test', 'without-password@blog.test']) {
             const answer = await t.request('post', '/login').send({ email, password: 'wrong-password' });
             expect([answer.status, answer.body.code]).toEqual([401, 'UNAUTHORIZED']);
             expect(answer.body.message).toBe('Email hoặc mật khẩu không đúng');
         }
+        // The slow part of a login, so the time does not tell it either.
+        expect(compare).toHaveBeenCalledTimes(3);
+        compare.mockRestore();
     });
 
     it('keeps every browser of a user signed in', async () => {
@@ -149,6 +154,8 @@ describe('login and tokens', () => {
             expect(flags.exec(marker)?.[2]).toBeUndefined();
             expect(Number(flags.exec(token)?.[1]) / 86_400).toBeCloseTo(30, 2);
         }
+        const [id, secret] = cookiesOf(login).refreshToken!.split('.');
+        expect(JSON.stringify(await t.db.getRepository(Session).findOneBy({ id }))).not.toContain(secret);
     });
 
     it('removes the cookies when the session is over', async () => {
@@ -163,6 +170,30 @@ describe('login and tokens', () => {
         expect((await refresh(here)).status).toBe(401);
         expect((await refresh(elsewhere)).status).toBe(200);
         expect((await t.request('post', '/logout')).status).toBe(200);
+    });
+
+    it('gives no new token when a logout ends the session during the refresh', async () => {
+        const token = await signIn('alice');
+        const sessions = t.app.get<Repository<Session>>(getRepositoryToken(Session));
+        const update = jest.spyOn(sessions, 'update').mockImplementationOnce(async () => {
+            await sessions.delete({ id: token.split('.')[0] });
+            return { affected: 0, raw: [], generatedMaps: [] };
+        });
+        const answer = await refresh(token);
+        update.mockRestore();
+        expect([answer.status, cookiesOf(answer)]).toEqual([401, { refreshToken: '', signedIn: '' }]);
+    });
+
+    it('ends the former session of a browser that signs in again', async () => {
+        const [former, elsewhere] = [await signIn('alice'), await signIn('bob')];
+        const answer = await withCookie('/login', former).send({ email: 'bob@blog.test', password: '123456' });
+        expect((await refresh(former)).status).toBe(401);
+        expect((await refresh(elsewhere)).status).toBe(200);
+        expect((await refresh(cookiesOf(answer).refreshToken!)).status).toBe(200);
+
+        const failed = await signIn('alice');
+        expect((await withCookie('/login', failed).send({ email: 'bob@blog.test', password: 'wrong-password' })).status).toBe(401);
+        expect((await refresh(failed)).status).toBe(200);
     });
 
     it('does not use the cookie for a page of another site', async () => {

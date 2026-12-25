@@ -6,7 +6,7 @@ import axios, {
 } from 'axios';
 import toast from 'react-hot-toast';
 
-import { ACCESS_TOKEN_EXPIRED, HTTP_STATUS } from '@/const/httpStatus';
+import { HTTP_STATUS } from '@/const/httpStatus';
 import { hasSession, renewAccessToken } from '@/lib/session';
 import { useAuthenStore } from '@/stores/useAuthenStore';
 import { navigateTo } from '@/utils/navigation';
@@ -87,18 +87,13 @@ export class BaseApiService {
       },
       async (error) => {
         const status = error.response?.status;
-        const isExpired = error.response?.data?.code === ACCESS_TOKEN_EXPIRED;
         const config: RetriableConfig | undefined = error.config;
-        // False when the token was replaced or removed while this request was on its way.
-        const usedCurrentToken = config?.headers['Authorization'] === currentBearer();
 
-        if (isExpired && config && !config.isRetry) {
+        if (status === HTTP_STATUS.Unauthorized && config && !config.isRetry) {
           config.isRetry = true;
-          if (usedCurrentToken) await ensureAccessToken();
+          // Not when the token was replaced or removed while this request was on its way.
+          if (config.headers['Authorization'] === currentBearer()) await ensureAccessToken();
           return this.client.request(config);
-        }
-        if (status === HTTP_STATUS.Unauthorized && !isExpired && usedCurrentToken) {
-          endSession(error.response.data?.message);
         }
         if (status === HTTP_STATUS.Forbidden) {
           navigateTo("/");

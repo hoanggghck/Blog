@@ -15,12 +15,11 @@
 
 | Response | Action |
 |---|---|
-| 401 with `code: "ACCESS_TOKEN_EXPIRED"` | Gets a new access token, then repeats the request once |
-| Any other 401 | Forgets the token and the user, shows a toast and goes to `/login` |
+| 401 | Gets a new access token, then repeats the request once |
 | 403 | Goes to `/` |
 | No access token yet, as after a reload | Gets one first. Without a session the request is rejected without a `response` |
 
-- All requests in a tab share one `/refresh` call. When it answers 401, the backend has cleared the cookies and the user goes to `/login` as above. After any other failure the session stays. The waiting requests are rejected in both cases.
+- All requests in a tab share one `/refresh` call. When it answers 401, the backend has cleared the cookies: the client forgets the token and the user, shows a toast and goes to `/login`. After any other failure the session stays. The waiting requests are rejected in both cases.
 - When a page loads, `useGetUser()` gets the access token itself. If the session is over, it says nothing and the page stays that of a guest.
 - `UserHydrator` is mounted in the `(full)` and `(onlyHeader)` layouts. Under `(blank)`, after a reload, the store holds its empty initial user.
 - `GoogleOAuthProvider` is mounted only in `(blank)`, and only when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set. Use `features/auth/GoogleLoginFeature.tsx`, which shows nothing without it.
@@ -40,5 +39,5 @@ With a session it runs the callback at once. Without one it shows the login prom
 ## When you change this flow
 
 1. Login, register and Google login all end in `startSession()`.
-2. When the store loses its user, `provider/react-provider.tsx` empties the whole query cache. JavaScript cannot remove the cookies, so after a failed logout the user is still signed in.
+2. When the store loses its token, `provider/react-provider.tsx` empties the whole query cache. JavaScript cannot remove the cookies, so after a failed logout the user is still signed in.
 3. Test in a browser: login, reload, a new tab, an expired access token, several requests at once while it is expired, a second browser, and logout.

@@ -93,6 +93,7 @@ An **ErrorFilter** gives every failed request this body, also when the failure w
 - One for each signed-in browser, valid for 30 days from the login
 - Stored **hashed** in the `sessions` table, one row per browser. To sign everybody out, empty that table
 - Sent via **HttpOnly cookie** — inaccessible to JavaScript. A second, readable cookie `signedIn` tells the frontend that there is a session
+- Both cookies need HTTPS. Without it browsers drop them, except on `http://localhost`
 - `POST /refresh` issues a new AT, and replaces the RT at most every 30 seconds. The one before it still works, in case the answer was lost. An older one may be stolen, so it ends the session
 - `POST /logout` deletes the session of this browser and clears both cookies
 

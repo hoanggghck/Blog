@@ -6,7 +6,8 @@ import { redisOptions } from './config/connections';
 import { Env, envConfig } from './config/env';
 
 export function createRedisClient(options: RedisOptions) {
-  const client = new Redis(options);
+  // A frozen server keeps its connection. Without a limit, a command would wait for it without end.
+  const client = new Redis({ commandTimeout: 1000, ...options });
 
   client.on('connect', () => console.log('✅ Redis connected'));
   // Only the stack: ioredis adds the refused command to the error, and for a login that includes the password.

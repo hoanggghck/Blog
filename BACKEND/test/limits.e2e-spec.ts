@@ -56,6 +56,8 @@ describe('limits', () => {
         expect(await send('/register', '198.51.100.1')).toBe(429);
         expect(await send('/google-login', '198.51.100.1')).toBe(429);
         expect(await send('/register', '198.51.100.2')).toBe(400);
+        // Whatever a visitor sends in this header, the proxy puts the real address behind it.
+        expect(await send('/register', '198.51.100.2, 198.51.100.1')).toBe(429);
     });
 
     it('takes all IPv6 addresses of a customer for one', async () => {
@@ -97,6 +99,8 @@ describe('limits', () => {
                     throw new Error('OOM');
                 }),
         ],
+        // Last, because later answers would be taken for those of the commands that got none.
+        ['is silent', () => jest.spyOn(t.redis.stream, 'write').mockReturnValue(true)],
     ])('keeps nobody out while Redis %s', async (_name, breakRedis) => {
         jest.spyOn(Logger.prototype, 'error').mockImplementation();
         breakRedis();
