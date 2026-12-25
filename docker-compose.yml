@@ -21,6 +21,7 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       BACKEND_URL: http://localhost:3088
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       NODE_ENV: development
     depends_on:
       db:
@@ -45,7 +46,7 @@ services:
     environment:
       NODE_OPTIONS: "--no-deprecation"
       INTERNAL_API: http://blog_backend:3088
-      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ""
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       PUBLIC_API_KEY: ""
     volumes:
       - ./FRONTEND:/app

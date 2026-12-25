@@ -56,6 +56,10 @@ export class Env {
     @Transform(({ value }) => withoutSlash(value))
     @IsUrl({ require_tld: false, require_protocol: true })
     BACKEND_URL: string = 'http://localhost:3088';
+
+    /** From the Google Cloud console, the same as in the frontend. Without it, Google login is off. */
+    @IsOptional()
+    GOOGLE_CLIENT_ID?: string;
 }
 
 /** Reads and checks the environment. Throws one error that names every problem, but never a value. */

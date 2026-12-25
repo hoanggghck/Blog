@@ -1,5 +1,4 @@
 import { Controller, Post, Body, Req, Res, Get, HttpCode, HttpStatus, UnauthorizedException } from '@nestjs/common';
-import { ApiBody } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 
 import { AuthService } from './auth.service';
@@ -86,13 +85,12 @@ export class AuthController extends BaseResponse {
 
     @Public()
     @Throttle('sign-in', 100, 15)
-    @ApiBody({ type: GoogleLoginDto })
     @ApiResult(TokenDto)
     @Post('google-login')
-    async googleLogin(@Body('accessToken') accessToken: string, @Res({ passthrough: true }) res: Response) {
+    async googleLogin(@Body() { idToken }: GoogleLoginDto, @Res({ passthrough: true }) res: Response) {
         return this.success({
             message: 'Đăng nhập Google thành công',
-            result: this.signIn(res, await this.authService.googleLoginWithAccessToken(accessToken)),
+            result: this.signIn(res, await this.authService.googleLogin(idToken)),
         });
     }
 }

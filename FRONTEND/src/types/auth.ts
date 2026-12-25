@@ -4,7 +4,7 @@ export interface LoginType {
 }
 
 export interface GoogleLoginType {
-  accessToken: string;
+  idToken: string;
 }
 
 export interface RegisterType {

@@ -86,7 +86,8 @@ export interface LoginDto {
 }
 
 export interface GoogleLoginDto {
-  accessToken: string;
+  /** The `credential` that Google's button gives to the browser. */
+  idToken: string;
 }
 
 export interface IdDto {

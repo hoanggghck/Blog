@@ -50,10 +50,11 @@ describe('limits', () => {
         }
     });
 
-    it('allows an address 100 logins and registrations together', async () => {
+    it('allows an address 100 logins and registrations together, with Google or without', async () => {
         await setUses('sign-in:198.51.100.1', 99);
         expect(await send('/login', '198.51.100.1')).toBe(400);
         expect(await send('/register', '198.51.100.1')).toBe(429);
+        expect(await send('/google-login', '198.51.100.1')).toBe(429);
         expect(await send('/register', '198.51.100.2')).toBe(400);
     });
 

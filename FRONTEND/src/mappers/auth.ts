@@ -17,5 +17,5 @@ export const toRegisterBody = (form: RegisterType): RegisterDto => ({
 });
 
 export const toGoogleLoginBody = (form: GoogleLoginType): GoogleLoginDto => ({
-  accessToken: form.accessToken,
+  idToken: form.idToken,
 });

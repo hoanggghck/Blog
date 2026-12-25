@@ -1,11 +1,10 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { useRouter } from 'next/navigation';
-import { useGoogleLogin } from "@react-oauth/google";
 
 import type { AxiosError } from "axios";
 import type { UserInfoType } from "@/types";
-import type { LoginResponseType, LoginType, RegisterType } from "@/types/auth";
+import type { GoogleLoginType, LoginResponseType, LoginType, RegisterType } from "@/types/auth";
 
 import { authGetInfo, authGoogleLogin, authLogin, authLogout, authRegister } from "@/apis/auth";
 import { hasSession, renewAccessToken } from "@/lib/session";
@@ -62,22 +61,16 @@ export function useRegister() {
 
 export function useAuthGoogle() {
   const router = useRouter();
-
-  return useGoogleLogin({
-    flow: "implicit",
-    onSuccess: async (tokenResponse) => {
-        try {
-            const { result } = await authGoogleLogin(toGoogleLoginBody({accessToken: tokenResponse.access_token}));
-            if (result) {
-                startSession(toTokens(result));
-                router.push('/');
-            }
-            
-        } catch (err: any) {
-            toast.error(err.message || "Đăng nhập Google thất bại");
-        }
+  return useMutation({
+    mutationFn: async (p: GoogleLoginType) => await authGoogleLogin(toGoogleLoginBody(p)),
+    onSuccess: ({ result, message }) => {
+      toast.success(message);
+      startSession(toTokens(result));
+      router.push('/');
     },
-    onError: () => toast.error("Login Google Failed"),
+    onError: (err: AxiosError<{ message: string }>) => {
+      toast.error(err.response?.data?.message ?? "Đăng nhập Google thất bại");
+    },
   });
 }
 

@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { FcGoogle } from "react-icons/fc";
 import { LogIn, UserX, ArrowRight } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -10,12 +9,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import logo from "@/assets/logo.png";
-import { useAuthGoogle, useLogin } from "@/hooks/auth/useAuth";
+import { useLogin } from "@/hooks/auth/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import GoogleLoginFeature from "@/features/auth/GoogleLoginFeature";
 
 type Mode = "select" | "login";
 
@@ -29,9 +29,7 @@ export default function Login() {
   const [mode, setMode] = useState<Mode>("select");
   const router = useRouter();
 
-  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   const loginMutation = useLogin();
-  const googleLogin = googleClientId ? useAuthGoogle() : () => null;
 
   const {
     register,
@@ -143,15 +141,7 @@ export default function Login() {
         </div>
 
         <div>
-          {!!googleClientId && (
-            <Button
-              variant="outline"
-              className="w-full cursor-pointer mb-3"
-              onClick={() => googleLogin()}
-            >
-              <FcGoogle className="w-4 h-4 mr-2" /> Tiếp tục với Google
-            </Button>
-          )}
+          <GoogleLoginFeature />
           <div className="flex items-center my-6">
             <Separator className="flex-1" />
             <span className="mx-3 text-xs text-gray-500">

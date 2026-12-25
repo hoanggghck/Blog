@@ -96,10 +96,12 @@ An **ErrorFilter** gives every failed request this body, also when the failure w
 - `POST /refresh` issues a new AT, and replaces the RT at most every 30 seconds. The one before it still works, in case the answer was lost. An older one may be stolen, so it ends the session
 - `POST /logout` deletes the session of this browser and clears both cookies
 
-### Google OAuth2
-- Passport.js `GoogleStrategy` handles the OAuth handshake
-- On success, user is upserted (created if new, fetched if existing)
-- AT + RT are issued the same way as password login — consistent token contract
+### Google login
+- Off until `GOOGLE_CLIENT_ID` is set. The [frontend README](../FRONTEND/README.md) says where to get it
+- Google's button gives the browser an **ID token**. `POST /google-login` checks its signature with Google's public keys, that it was made for this site, that it has not expired, and that Google has verified the email
+- The user is found by the id of the Google account (`users.googleId`), because its email can change. The first login creates the user as a `blogger`
+- An email that is registered with a password gets a 409. Nobody has checked that this email belongs to whoever chose the password
+- From there on it is the same session as after a login with a password
 
 ---
 
@@ -191,6 +193,7 @@ node dist/database/sanitize-posts.js
 
 - Only migrations change the tables. The server and the scripts run the pending ones when they connect
 - After changing an entity, stop the server and run `npm run migration:generate -- src/database/migrations/<Name>`. Read the new migration before you start the server again, because that runs it
+- A version from before the migrations removes columns and indexes that it does not know when it opens the database. To repair that, run `DELETE FROM migrations WHERE name NOT LIKE 'ReplaceTokensWithSessions%'` and start the server. The other migrations can run twice
 - Repository pattern: services inject TypeORM repositories, never query the DB directly from controllers
 
 ---

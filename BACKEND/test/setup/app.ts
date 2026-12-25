@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import request, { type Response } from 'supertest';
@@ -98,7 +98,7 @@ export class TestApp {
     }
 
     /** A token like the server's own, unless `secret` differs. */
-    sign(payload: object, options: { expiresIn?: number; secret?: string } = {}) {
+    sign(payload: object, options: JwtSignOptions = {}) {
         return this.app.get(JwtService).sign(payload, { expiresIn: 60, ...options });
     }
 

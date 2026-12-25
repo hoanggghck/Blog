@@ -1,5 +1,5 @@
 "use client";
-import { Github, Twitter, Mail, UserPlus } from "lucide-react";
+import { Github, Twitter, UserPlus } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,7 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { useAuthGoogle, useRegister } from "@/hooks/auth/useAuth";
+import GoogleLoginFeature from "@/features/auth/GoogleLoginFeature";
+import { useRegister } from "@/hooks/auth/useAuth";
 
 // schema validate
 const registerSchema = z.object({
@@ -23,9 +24,7 @@ type RegisterType = z.infer<typeof registerSchema>;
 
 export default function Register() {
   // Define
-  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   const registerMutation = useRegister();
-  const googleLogin = googleClientId ? useAuthGoogle() : () => null
   const {
     register,
     handleSubmit,
@@ -106,16 +105,8 @@ export default function Register() {
           <span className="mx-3 text-xs text-gray-500">HOẶC ĐĂNG KÝ BẰNG</span>
           <Separator className="flex-1" />
         </div>
+        <GoogleLoginFeature />
         <div className="flex flex-col sm:flex-row gap-4">
-          {!!googleClientId && 
-            <Button
-              variant="outline"
-              className="w-full sm:flex-1 cursor-pointer"
-              onClick={() => googleLogin()}
-            >
-              <Mail className="w-4 h-4 mr-2" /> Google
-            </Button>
-          }
           <Button variant="outline" className="w-full sm:flex-1 cursor-pointer">
             <Github className="w-4 h-4 mr-2" /> GitHub
           </Button>

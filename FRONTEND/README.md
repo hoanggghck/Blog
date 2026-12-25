@@ -160,10 +160,12 @@ Set `OPENAPI_SOURCE` to read another URL or a file, such as `../BACKEND/openapi.
 
 ## 🔐 Authentication Flow
 
-### Google OAuth2
-- Initiates redirect to Google from the frontend
-- Callback is handled by the backend, which issues AT + RT
-- Frontend receives tokens via redirect query params or secure cookie, then stores accordingly
+### Google login
+Google's own button on the login and register pages gives an ID token, which the backend verifies. To turn it on:
+
+1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), create an OAuth client ID of the type "Web application". Under "Authorized JavaScript origins" add the address of the frontend. For your own machine, add both `http://localhost` and `http://localhost:3000`.
+2. Set it as `NEXT_PUBLIC_GOOGLE_CLIENT_ID` here and as `GOOGLE_CLIENT_ID` in the backend. With Docker, set only `GOOGLE_CLIENT_ID`, in the `.env` file next to `docker-compose.yml`.
+3. Restart both apps. In production, build the frontend again, because the value becomes part of its pages.
 
 ### Token Storage Strategy
 | Token | Storage | Reason |
@@ -227,7 +229,8 @@ Custom rules enforce architectural conventions:
 ```env
 # Where the Next.js server finds the backend. The browser calls /api instead
 INTERNAL_API=http://localhost:3088
-NEXT_PUBLIC_GOOGLE_CLIENT_ID=...
+# Shows the Google button, see "Google login" above
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=
 ```
 
 ---

@@ -23,7 +23,7 @@
 - All requests in a tab share one `/refresh` call. When it answers 401, the backend has cleared the cookies and the user goes to `/login` as above. After any other failure the session stays. The waiting requests are rejected in both cases.
 - When a page loads, `useGetUser()` gets the access token itself. If the session is over, it says nothing and the page stays that of a guest.
 - `UserHydrator` is mounted in the `(full)` and `(onlyHeader)` layouts. Under `(blank)`, after a reload, the store holds its empty initial user.
-- `GoogleOAuthProvider` is mounted only in `(blank)`, and only when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set. `useAuthGoogle()` fails without it. `next.config.ts` keeps it empty for now, which hides Google login.
+- `GoogleOAuthProvider` is mounted only in `(blank)`, and only when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set. Use `features/auth/GoogleLoginFeature.tsx`, which shows nothing without it.
 - `navigateTo()` works outside React because `RouterProvider` registers the router. In a component, use `useRouter()`.
 
 ## An action that needs login

@@ -8,16 +8,18 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { LoginDto } from './dto/login.dto';
 import { SessionService } from './session.service';
+import { GoogleTokenService } from './google-token.service';
 import { User } from 'src/modules/user/entities/user.entity';
 import { signAccessToken } from 'src/utils/token.util';
 import { ThrottleService } from 'src/common/throttle/throttle.service';
 import { rejectDuplicate } from 'src/common/exceptions/db-conflict';
 import { Role } from 'src/modules/role/entities/role.entity';
-import { HttpService } from '@nestjs/axios';
-import { lastValueFrom } from 'rxjs';
 
 /** Of a password that nobody knows. */
 const unknownHash = bcrypt.hash(randomUUID(), 10);
+
+/** The role of a new user. */
+const BLOGGER = { id: 2 } as Role;
 
 @Injectable()
 export class AuthService {
@@ -25,11 +27,9 @@ export class AuthService {
         @InjectRepository(User)
         private readonly userRepo: Repository<User>,
 
-        @InjectRepository(Role)
-
-        private readonly httpService: HttpService,
-
         private readonly sessions: SessionService,
+
+        private readonly google: GoogleTokenService,
 
         private readonly jwtService: JwtService,
 
@@ -55,7 +55,7 @@ export class AuthService {
             name: dto.username,
             email: dto.email,
             passwordHash,
-            role: { id: 2 } as Role,
+            role: BLOGGER,
         });
 
         await rejectDuplicate(this.userRepo.save(user), 'Email đã tồn tại');
@@ -91,29 +91,30 @@ export class AuthService {
         await this.sessions.end(refreshToken);
     }
 
-    async googleLoginWithAccessToken(accessToken: string) {
-        try {
-            const { data } = await lastValueFrom(
-                this.httpService.get('https://www.googleapis.com/oauth2/v3/userinfo', {
-                    headers: { Authorization: `Bearer ${accessToken}` },
-                })
-            );
+    async googleLogin(idToken: string) {
+        const account = await this.google.verify(idToken);
+        // By the id, because the email of a Google account can change.
+        const user = (await this.userRepo.findOneBy({ googleId: account.googleId })) ?? (await this.addGoogle(account));
+        if (this.isLocked(user)) throw new ForbiddenException('Tài khoản đã bị khóa');
 
-            let user = await this.userRepo.findOne({ where: { email: data.email } });
-            if (!user) {
-                user = this.userRepo.create({
-                    email: data.email,
-                    name: data.name,
-                    avatarUrl: data.picture,
-                    passwordHash: null,
-                });
-                await this.userRepo.save(user);
-            }
+        return this.startSession(user.id);
+    }
 
-            return await this.startSession(user.id);
-        } catch (err) {
-            throw new UnauthorizedException('Google access token không hợp lệ hoặc đã hết hạn');
+    /** The first login with this Google account. */
+    private async addGoogle({ googleId, ...profile }: Awaited<ReturnType<GoogleTokenService['verify']>>) {
+        const existing = await this.userRepo.findOneBy({ email: profile.email });
+        // Nobody has checked that the email belongs to whoever chose the password. If it is a stranger, the owner of the
+        // email would share an account with them.
+        if (existing?.passwordHash) {
+            throw new ConflictException('Email này đã đăng ký bằng mật khẩu, vui lòng đăng nhập bằng mật khẩu');
         }
+        if (existing?.googleId) throw new ConflictException('Email đã tồn tại');
+
+        // Users of the old Google login have neither an id of Google nor a role.
+        const user = existing ?? this.userRepo.create(profile);
+        user.googleId = googleId;
+        user.role ??= BLOGGER;
+        return rejectDuplicate(this.userRepo.save(user), 'Email đã tồn tại');
     }
 
     async getInfo(id: number) {
