@@ -23,13 +23,6 @@ export class ReactionController {
         return this.reactionService.removeReaction(blogId, req.userId);
     }
 
-    @Public()
-    @ApiResult([String])
-    @Get()
-    async getReactions(@Param('blogId', ParseIdPipe) blogId: number) {
-        return this.reactionService.getReactions(blogId);
-    }
-
     @ApiResult(Boolean)
     @Get('has-reaction')
     async hadReaction(@Param('blogId', ParseIdPipe) blogId: number, @Req() req) {
@@ -42,20 +35,4 @@ export class ReactionController {
     async countReactions(@Param('blogId', ParseIdPipe) blogId: number) {
         return this.reactionService.countReactions(blogId);
     }
-
-    @Public()
-    @ApiResult([String])
-    @Get('/popular')
-    async getPopular() {
-        return this.reactionService.getPopular();
-    }
-
-    @Public()
-    @ApiParam({ name: 'period', enum: ['day', 'week', 'month', 'year'] })
-    @ApiResult([String])
-    @Get('/hot/:period')
-    async getHot(@Param('period') period: 'day' | 'week' | 'month' | 'year') {
-        return this.reactionService.getHot(period);
-    }
-
 }

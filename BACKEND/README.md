@@ -16,7 +16,7 @@ BACKEND/
 │   │   ├── users/                # UsersModule: profile CRUD, role management
 │   │   ├── posts/                # PostsModule: blog post CRUD, pagination, filtering
 │   │   ├── comments/             # CommentsModule: single-level comment system
-│   │   ├── likes/                # LikesModule: Redis-backed like/unlike
+│   │   ├── likes/                # LikesModule: like/unlike, most liked posts
 │   │   ├── tags/                 # TagsModule
 │   │   ├── categories/           # CategoriesModule
 │   │   └── upload/               # UploadModule: image handling, static serving
@@ -106,23 +106,11 @@ An **ErrorFilter** gives every failed request this body, also when the failure w
 
 ---
 
-## ⚡ Redis — Likes & High-Frequency Writes
+## ❤️ Likes
 
-Likes are a write-heavy, latency-sensitive operation. Hitting PostgreSQL on every like/unlike would not scale. Redis solves this:
-
-```
-User clicks ❤️
-    → SADD post:{postId}:likes {userId}   (or SREM for unlike)
-    → Return live count from SCARD
-
-Background job (cron / queue)
-    → Flush Redis counts → persist to PostgreSQL
-```
-
-**Benefits:**
-- Like/unlike responds in sub-millisecond
-- PostgreSQL write load reduced dramatically
-- Redis acts as the source of truth for real-time counts; PostgreSQL for durable storage
+- One row in `blog_likes` for each user and post. To like a post twice is the same as once
+- `GET /blogs/popular` lists the ten most liked posts. `GET /blogs/hot/day` lists the ones with the most likes within the last day, and `week`, `month` and `year` work the same way
+- Redis remembers the ids of such a list for five minutes. While Redis is down, every request asks PostgreSQL
 
 ---
 
@@ -184,8 +172,12 @@ npm run db:reset
 # Clean the HTML of posts saved before the API did this itself. Once per database.
 npm run db:sanitize-posts
 
-# The same in the production image, which has no build tools
+# Move likes to PostgreSQL that an earlier version kept in Redis. Once per database.
+npm run db:import-likes
+
+# The last two in the production image, which has no build tools
 node dist/database/sanitize-posts.js
+node dist/database/import-likes.js
 ```
 
 ---

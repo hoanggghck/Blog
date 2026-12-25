@@ -54,7 +54,7 @@ test/                    e2e tests of the real app
 ## Modules
 
 - A module uses another module's data through its exported service. Outside `entities/`, `npm run lint:modules` rejects the import of another module's entity, except as `import type`.
-- Inject Redis with `@Inject('REDIS_CLIENT')`.
+- Inject Redis with `@Inject('REDIS_CLIENT')` and send commands through `askRedis`. It returns null while Redis is down.
 
 ## Tests
 

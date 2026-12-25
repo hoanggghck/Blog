@@ -91,7 +91,8 @@ docker-compose down -v
 - Single-level comment system on blog posts
 
 ### ❤️ Likes
-- Like / unlike blog posts handled via **Redis** for high-performance write operations without hitting the database on every interaction
+- Like / unlike blog posts
+- Lists of the most liked posts, of all time or of the last day, week, month or year
 
 ---
 

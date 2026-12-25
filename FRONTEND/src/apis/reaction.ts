@@ -7,9 +7,6 @@
 import type {
   ReactionAddReaction201,
   ReactionCountReactions200,
-  ReactionGetHot200,
-  ReactionGetPopular200,
-  ReactionGetReactions200,
   ReactionHadReaction200,
   ReactionRemoveReaction200
 } from './api.schemas';
@@ -36,14 +33,6 @@ import { publicRequest } from '../lib/base-api.public';
     },
       );
     }
-  export const reactionGetReactions = (
-    blogId: number,
- ) => {
-      return publicRequest<ReactionGetReactions200>(
-      {url: `/blogs/${blogId}/reactions`, method: 'GET'
-    },
-      );
-    }
   export const reactionHadReaction = (
     blogId: number,
  ) => {
@@ -60,27 +49,7 @@ import { publicRequest } from '../lib/base-api.public';
     },
       );
     }
-  export const reactionGetPopular = (
-    blogId: number,
- ) => {
-      return publicRequest<ReactionGetPopular200>(
-      {url: `/blogs/${blogId}/reactions/popular`, method: 'GET'
-    },
-      );
-    }
-  export const reactionGetHot = (
-    blogId: number,
-    period: 'day' | 'week' | 'month' | 'year',
- ) => {
-      return publicRequest<ReactionGetHot200>(
-      {url: `/blogs/${blogId}/reactions/hot/${period}`, method: 'GET'
-    },
-      );
-    }
   export type ReactionAddReactionResult = NonNullable<Awaited<ReturnType<typeof reactionAddReaction>>>
 export type ReactionRemoveReactionResult = NonNullable<Awaited<ReturnType<typeof reactionRemoveReaction>>>
-export type ReactionGetReactionsResult = NonNullable<Awaited<ReturnType<typeof reactionGetReactions>>>
 export type ReactionHadReactionResult = NonNullable<Awaited<ReturnType<typeof reactionHadReaction>>>
 export type ReactionCountReactionsResult = NonNullable<Awaited<ReturnType<typeof reactionCountReactions>>>
-export type ReactionGetPopularResult = NonNullable<Awaited<ReturnType<typeof reactionGetPopular>>>
-export type ReactionGetHotResult = NonNullable<Awaited<ReturnType<typeof reactionGetHot>>>

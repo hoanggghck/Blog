@@ -1,87 +1,74 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
 import Redis from 'ioredis';
+import { Repository } from 'typeorm';
+
+import { rejectMissing } from 'src/common/exceptions/db-conflict';
+import { askRedis } from 'src/common/redis/ask-redis';
+import { BlogService } from '../blog/blog.service';
+import { BlogStatus } from '../blog/enums/blog-status.enum';
+import { BlogLike } from './entities/blog-like.entity';
+import { Period } from './enums/period.enum';
+
+const RANKING_LENGTH = 10;
+const RANKING_SECONDS = 5 * 60;
 
 @Injectable()
 export class ReactionService {
     constructor(
-        @Inject('REDIS_CLIENT') private readonly redisClient: Redis,
+        @InjectRepository(BlogLike)
+        private readonly likes: Repository<BlogLike>,
+
+        @Inject('REDIS_CLIENT')
+        private readonly redis: Redis,
+
+        private readonly blogService: BlogService,
     ) {}
 
-
-    private getReactionKey(blogId: number) {
-        return `blog:${blogId}:reactions`;
-    }
-
+    /** To like a post twice is the same as once. */
     async addReaction(blogId: number, userId: number) {
-        const key = this.getReactionKey(blogId);
-        const added = await this.redisClient.sadd(key, userId);
-      
-        if (added) {
-          // Nếu user mới like → tăng điểm ranking
-            await this.redisClient.zincrby(this.getRankingKey('alltime'), 1, blogId);
-            await this.redisClient.zincrby(this.getRankingKey('day'), 1, blogId);
-            await this.redisClient.zincrby(this.getRankingKey('week'), 1, blogId);
-            await this.redisClient.zincrby(this.getRankingKey('month'), 1, blogId);
-            await this.redisClient.zincrby(this.getRankingKey('year'), 1, blogId);
-        }
-      
+        await this.blogService.requirePublished(blogId);
+        await rejectMissing(
+            this.likes.createQueryBuilder().insert().values({ blogId, userId }).orIgnore().execute(),
+            'Không tìm thấy bài viết hoặc người dùng',
+        );
         return { blogId, userId, reacted: true };
     }
 
-    // User bỏ "like"
     async removeReaction(blogId: number, userId: number) {
-        const key = this.getReactionKey(blogId);
-        await this.redisClient.srem(key, userId); // xoá userId khỏi set
+        await this.likes.delete({ blogId, userId });
         return { blogId, userId, reacted: false };
     }
 
-    // Lấy tất cả user đã like post
-    async getReactions(blogId: number): Promise<string[]> {
-        const key = this.getReactionKey(blogId);
-        return await this.redisClient.smembers(key); // trả về danh sách userId
+    countReactions(blogId: number) {
+        return this.likes.countBy({ blogId });
     }
 
-    // Lấy số lượng reaction
-    async countReactions(blogId: number): Promise<number> {
-        const key = this.getReactionKey(blogId);
-        return await this.redisClient.scard(key);
+    hasReacted(blogId: number, userId: number) {
+        return this.likes.existsBy({ blogId, userId });
     }
 
-    // Kiểm tra user đã reaction chưa
-    async hasReacted(blogId: number, userId: number): Promise<boolean> {
-        const key = this.getReactionKey(blogId);
-        const result = await this.redisClient.sismember(key, userId);
-        return result === 1;
+    /** The posts with the most likes, or with the most likes given within the last day, week, month or year. */
+    async getRanking(period?: Period) {
+        const key = `ranking:${period ?? 'popular'}`;
+        const cached = await askRedis(this.redis, (redis) => redis.get(key));
+        const ids: number[] = cached ? JSON.parse(cached) : await this.findMostLiked(period);
+        if (!cached) await askRedis(this.redis, (redis) => redis.set(key, JSON.stringify(ids), 'EX', RANKING_SECONDS));
+
+        // Redis keeps only the ids, so a post that visitors may no longer see is gone at once.
+        return this.blogService.findPublished(ids);
     }
 
-    async getPopular(limit = 10) {
-        return this.redisClient.zrevrange(this.getRankingKey('alltime'), 0, limit - 1, 'WITHSCORES');
-    }
-      
-    async getHot(period: 'day' | 'week' | 'month' | 'year', limit = 10) {
-        return this.redisClient.zrevrange(this.getRankingKey(period), 0, limit - 1, 'WITHSCORES');
-    }
-
-    private getRankingKey(period: 'alltime' | 'day' | 'week' | 'month' | 'year') {
-        const now = new Date();
-        switch (period) {
-            case 'day':
-                return `ranking:day:${now.toISOString().slice(0, 10)}`;
-            case 'week':
-                const week = this.getWeekNumber(now);
-                return `ranking:week:${now.getFullYear()}-${week}`;
-            case 'month':
-                return `ranking:month:${now.getFullYear()}-${now.getMonth() + 1}`;
-            case 'year':
-                return `ranking:year:${now.getFullYear()}`;
-            default:
-                return `ranking:alltime`;
-        }
-    }
-      
-    private getWeekNumber(date: Date): number {
-        const onejan = new Date(date.getFullYear(), 0, 1);
-        const millisecsInDay = 86400000;
-        return Math.ceil(((date.getTime() - onejan.getTime()) / millisecsInDay + onejan.getDay() + 1) / 7);
+    private async findMostLiked(period?: Period) {
+        const query = this.likes
+            .createQueryBuilder('blogLike')
+            .innerJoin('blogLike.blog', 'blog', 'blog.status = :status', { status: BlogStatus.PUBLISHED })
+            .select('blogLike.blogId', 'id')
+            .groupBy('blogLike.blogId')
+            .orderBy('COUNT(*)', 'DESC')
+            .addOrderBy('blogLike.blogId', 'DESC')
+            .limit(RANKING_LENGTH);
+        if (period) query.where('blogLike.createdAt > now() - CAST(:length AS interval)', { length: `1 ${period}` });
+        return (await query.getRawMany<{ id: number }>()).map(({ id }) => id);
     }
 }

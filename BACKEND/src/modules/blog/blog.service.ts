@@ -124,6 +124,12 @@ export class BlogService {
         return this.findPage(where, paging);
     }
 
+    /** The published ones among these posts, in the given order. */
+    async findPublished(ids: number[]) {
+        const posts = await this.findSummaries({ id: In(ids), status: BlogStatus.PUBLISHED });
+        return ids.flatMap((id) => posts.find((post) => post.id === id) ?? []);
+    }
+
     /** Posts in every status: all of them for an admin, only their own for anyone else. */
     async findAllFull(userId: number, paging: PageQueryDto) {
         const isAdmin = await this.userService.hasRole(userId, ROLES.ADMIN);

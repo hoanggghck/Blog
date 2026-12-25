@@ -1,46 +1,26 @@
-// 07-reaction.seed.ts
-import { Seeder } from 'typeorm-extension';
 import { DataSource } from 'typeorm';
-import Redis from 'ioredis';
+import { Seeder } from 'typeorm-extension';
+
 import { Blog } from 'src/modules/blog/entities/blog.entity';
+import { BlogLike } from 'src/modules/reaction/entities/blog-like.entity';
 import { User } from 'src/modules/user/entities/user.entity';
-import { redisOptions } from 'src/config/connections';
-import { readEnv } from 'src/config/env';
 
+const MONTH = 30 * 24 * 60 * 60 * 1000;
+
+/** Three to ten likes for each post, spread over the last month. */
 export default class ReactionSeeder implements Seeder {
-  async run(dataSource: DataSource): Promise<void> {
+    async run(dataSource: DataSource): Promise<void> {
+        const blogs = await dataSource.getRepository(Blog).find({ select: { id: true } });
+        const users = await dataSource.getRepository(User).find({ select: { id: true } });
 
-    const blogRepo = dataSource.getRepository(Blog);
-    const userRepo = dataSource.getRepository(User);
-
-    const blogs = await blogRepo.find({ select: ['id'] });
-    const users = await userRepo.find({ select: ['id'] });
-
-    if (!blogs.length || !users.length) {
-      console.warn('⚠️ Blogs or Users not found');
-      return;
+        const likes = blogs.flatMap((blog) => {
+            const readers = [...users].sort(() => Math.random() - 0.5).slice(0, 3 + Math.floor(Math.random() * 8));
+            return readers.map((user) => ({
+                blogId: blog.id,
+                userId: user.id,
+                createdAt: new Date(Date.now() - Math.random() * MONTH),
+            }));
+        });
+        await dataSource.getRepository(BlogLike).insert(likes);
     }
-
-    /* ===================== REDIS ===================== */
-    const redis = new Redis(redisOptions(readEnv()));
-
-    const MIN_REACTIONS = 3;
-    const MAX_REACTIONS = Math.min(10, users.length);
-
-    for (const blog of blogs) {
-      const reactionCount =
-        Math.floor(
-          Math.random() * (MAX_REACTIONS - MIN_REACTIONS + 1),
-        ) + MIN_REACTIONS;
-
-      const redisKey = `blog:${blog.id}:reactions`;
-
-      for (let i = 0; i < reactionCount; i++) {
-        const randomUser = users[Math.floor(Math.random() * users.length)];
-        await redis.sadd(redisKey, randomUser.id.toString());
-      }
-    }
-
-    await redis.quit();
-  }
 }

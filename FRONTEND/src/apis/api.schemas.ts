@@ -446,10 +446,6 @@ export type ReactionRemoveReaction200 = EnvelopeDto & {
   result: ReactionDto;
 };
 
-export type ReactionGetReactions200 = EnvelopeDto & {
-  result: string[];
-};
-
 export type ReactionHadReaction200 = EnvelopeDto & {
   result: boolean;
 };
@@ -458,12 +454,12 @@ export type ReactionCountReactions200 = EnvelopeDto & {
   result: number;
 };
 
-export type ReactionGetPopular200 = EnvelopeDto & {
-  result: string[];
+export type RankingGetPopular200 = EnvelopeDto & {
+  result: BlogSummaryDto[];
 };
 
-export type ReactionGetHot200 = EnvelopeDto & {
-  result: string[];
+export type RankingGetHot200 = EnvelopeDto & {
+  result: BlogSummaryDto[];
 };
 
 export type CommentCreate201 = EnvelopeDto & {

@@ -47,6 +47,7 @@ describe('input and errors', () => {
         '/blog/99999999999',
         '/comment/blog/abc',
         '/blogs/abc/reactions/count',
+        '/blogs/hot/decade',
     ])('GET %s is a 400', async (path) => {
         await expectError(t.request('get', path), 400, 'BAD_REQUEST');
     });

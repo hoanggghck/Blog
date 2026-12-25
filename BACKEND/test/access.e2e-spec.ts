@@ -12,6 +12,7 @@ describe('who may do what', () => {
     let owner: Account;
     let other: Account;
     let admin: Account;
+    let post: number;
     let count = 0;
 
     const unique = () => ({ name: `n${++count}`, slug: `s${count}` });
@@ -35,6 +36,7 @@ describe('who may do what', () => {
         owner = await t.register('owner');
         other = await t.register('other');
         admin = await t.registerAdmin('admin');
+        post = await t.post(owner);
     });
     afterAll(() => t.stop());
 
@@ -48,7 +50,9 @@ describe('who may do what', () => {
         ['POST /blog', signedInToCreate, async (token) => t.request('post', '/blog', token).send({ title: 'x', slug: unique().slug, content: 'x', categoryId: 1, tagId: 1 })],
         ['PUT /blog/:id', ownerOrAdmin, async (token) => t.request('put', `/blog/${await t.post(owner)}`, token).send({ title: 'x' })],
         ['DELETE /blog/:id', ownerOrAdmin, async (token) => t.request('delete', `/blog/${await t.post(owner)}`, token)],
-        ['POST /comment', signedInToCreate, async (token) => t.request('post', '/comment', token).send({ blogId: await t.post(owner), content: 'x' })],
+        ['POST /comment', signedInToCreate, async (token) => t.request('post', '/comment', token).send({ blogId: post, content: 'x' })],
+        ['POST /blogs/:blogId/reactions', signedInToCreate, async (token) => t.request('post', `/blogs/${post}/reactions`, token)],
+        ['DELETE /blogs/:blogId/reactions', signedIn, async (token) => t.request('delete', `/blogs/${post}/reactions`, token)],
         ['POST /images/upload', signedInToCreate, upload],
         ['DELETE /images/:id', ownerOrAdmin, async (token) => t.request('delete', `/images/${await image()}`, token)],
         ['POST /category', [...adminOnly.slice(0, 5), 201], async (token) => t.request('post', '/category', token).send(unique())],
@@ -68,16 +72,6 @@ describe('who may do what', () => {
             statuses.push((await send(token)).status);
         }
         expect(statuses).toEqual(expected);
-    });
-
-    // Only the callers that are refused. What a like changes has no test yet.
-    it.each([
-        ['post', '/blogs/1/reactions'],
-        ['delete', '/blogs/1/reactions'],
-    ] as const)('%s %s needs a login', async (method, path) => {
-        for (const token of [undefined, 'garbage', t.expiredToken(owner.id)]) {
-            expect((await t.request(method, path, token)).status).toBe(401);
-        }
     });
 
     it('shows visitors only published posts', async () => {
