@@ -14,7 +14,7 @@ src/common/              Guards, decorators, interceptors, exceptions shared by 
 src/utils/               Pure helpers
 ```
 
-`modules/category/` is the smallest complete module. Copy its layout, but not its `try/catch` blocks (see Errors).
+`modules/category/` is the smallest complete module. Copy its layout.
 
 ## Controllers
 
@@ -34,6 +34,7 @@ src/utils/               Pure helpers
 ## Errors
 
 - Throw Nest exceptions with a Vietnamese message: `NotFoundException` for a missing row, `ConflictException` for a duplicate, `ForbiddenException` for someone else's data.
+- `rejectDuplicate()` and `rejectInUse()` in `src/common/exceptions/db-conflict.ts` turn a violated database constraint into a 409.
 - Do not wrap a service method in a `try/catch` that rethrows `InternalServerErrorException`. It turns the 404 thrown inside it into a 500. Older services do this; drop the wrapper when you change such a method.
 - Use the Nest `Logger`, not `console.log`.
 

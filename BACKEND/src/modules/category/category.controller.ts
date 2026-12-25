@@ -4,6 +4,7 @@ import { CategoryService } from './category.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { Roles } from 'src/common/decorator/roles.decorator';
+import { ROLES } from 'src/common/constant/role';
 import { BaseResponse } from 'src/base/base.response';
 import { Public } from 'src/common/decorator/public.router';
 import { CategoryDto } from './dto/category.dto';
@@ -15,7 +16,7 @@ export class CategoryController extends BaseResponse {
         super()
     }
 
-    @Roles('admin')
+    @Roles(ROLES.ADMIN)
     @ApiResult(Boolean)
     @Post()
     async create(@Body() createCategoryDto: CreateCategoryDto) {
@@ -45,6 +46,7 @@ export class CategoryController extends BaseResponse {
         });
     }
 
+    @Roles(ROLES.ADMIN)
     @ApiParam({ name: 'id', type: Number })
     @ApiResult(Boolean)
     @Put(':id')
@@ -55,6 +57,7 @@ export class CategoryController extends BaseResponse {
         });
     }
 
+    @Roles(ROLES.ADMIN)
     @ApiParam({ name: 'id', type: Number })
     @ApiResult(Boolean)
     @Delete(':id')

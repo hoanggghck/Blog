@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
+import type { AxiosError } from "axios";
 import type { BlogFormType, BlogType } from "@/types";
 import type { ApiResponseListType } from "@/types/common";
 
 import { blogCreate, blogFindAll, blogFindAllFull, blogFindOne } from "@/apis/blog";
+import { toastError } from "@/lib/toast-error";
 import { toBlog, toBlogBody, toBlogQuery } from "@/mappers/blog";
 import { toPage } from "@/mappers/common";
 
@@ -15,10 +17,7 @@ export function useCreateBlog() {
       const { message } = res;
       toast.success(message ?? "Tạo blog thành công");
     },
-    onError: (err: any) => {
-      const res = err.response
-      toast.error(res.data.message || "Tạo blog thất bại");
-    },
+    onError: (err: AxiosError<{ message: string }>) => toastError(err, "Tạo blog thất bại"),
   });
 }
 

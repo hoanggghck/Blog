@@ -1,7 +1,8 @@
-import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { rejectDuplicate, rejectInUse } from 'src/common/exceptions/db-conflict';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { Category } from './entities/category.entity';
@@ -14,70 +15,30 @@ export class CategoryService {
     ) {}
 
     async create(dto: CreateCategoryDto) {
-        try {
-            const exists = await this.categoryRepo.findOne({ where: { slug: dto.slug } });
-            if (exists) throw new BadRequestException('Slug đã tồn tại');
-        
-            const category = this.categoryRepo.create(dto);
-            await this.categoryRepo.save(category);
-            return true;
-        } catch (error) {
-            throw new InternalServerErrorException(
-                error.message || 'Lỗi không tạo được category',
-            );
-        }
+        await rejectDuplicate(this.categoryRepo.save(this.categoryRepo.create(dto)), 'Tên hoặc slug đã tồn tại');
+        return true;
     }
 
     async findAll() {
-        try {
-            return await this.categoryRepo.find({
-                order: { createdAt: 'DESC' },
-            });
-        } catch (error) {
-            throw new InternalServerErrorException(
-                error.message || 'Lỗi không lấy được danh sách category',
-            );
-        }
+        return this.categoryRepo.find({ order: { createdAt: 'DESC' } });
     }
 
     async findOne(id: number) {
-        try {
-            const category = await this.categoryRepo.findOne({ where: { id } });
-            if (!category) throw new NotFoundException('Không tìm thấy category này');
-            return category;
-        } catch (error) {
-            throw new InternalServerErrorException(
-                error.message || 'Lỗi không lấy được category',
-            );
-        }
+        const category = await this.categoryRepo.findOne({ where: { id } });
+        if (!category) throw new NotFoundException('Không tìm thấy category này');
+        return category;
     }
 
     async update(id: number, dto: UpdateCategoryDto) {
-        try {
-            const category = await this.categoryRepo.findOne({ where: { id } });
-            if (!category) throw new NotFoundException('Không tìm thấy category này');
-        
-            Object.assign(category, dto);
-            await this.categoryRepo.save(category);
-            return true;
-        } catch (error) {
-            throw new InternalServerErrorException(
-                error.message || 'Lỗi không cập nhật được category',
-            );
-        }
+        const category = await this.findOne(id);
+        Object.assign(category, dto);
+        await rejectDuplicate(this.categoryRepo.save(category), 'Tên hoặc slug đã tồn tại');
+        return true;
     }
 
     async remove(id: number) {
-        try {
-            const category = await this.categoryRepo.findOne({ where: { id } });
-            if (!category) throw new NotFoundException('Không tìm thấy category này');
-        
-            await this.categoryRepo.remove(category);
-            return true;
-        } catch (error) {
-            throw new InternalServerErrorException(
-                error.message || 'Lỗi không xóa được category',
-            );
-        }
+        const category = await this.findOne(id);
+        await rejectInUse(this.categoryRepo.remove(category), 'Danh mục đang có bài viết nên không thể xóa');
+        return true;
     }
 }

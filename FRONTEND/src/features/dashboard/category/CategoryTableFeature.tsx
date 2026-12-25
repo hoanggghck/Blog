@@ -29,7 +29,7 @@ export default function CategoryTableFeature() {
   // Methods
 
   const handleConfirm = () => {
-    if (!selectedId) {
+    if (selectedId) {
       removeCategory.mutate(selectedId);
       setSelectedId(0);
     }

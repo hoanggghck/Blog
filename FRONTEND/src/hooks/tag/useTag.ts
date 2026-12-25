@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
+import type { AxiosError } from "axios";
 import type { TagFormType } from "@/types";
 
 import { tagCreate, tagFindAll, tagFindOne, tagRemove, tagUpdate } from "@/apis/tag";
+import { toastError } from "@/lib/toast-error";
 import { toTag, toTagBody } from "@/mappers/tag";
 
 export function useGetTags() {
@@ -28,8 +30,7 @@ export function useCreateTag(onSuccessCallback?: () => void) {
       queryClient.invalidateQueries({ queryKey: ['tags'] });
       if (onSuccessCallback) onSuccessCallback();
     },
-    onError: (err: any) => {
-    },
+    onError: (err: AxiosError<{ message: string }>) => toastError(err, "Tạo thẻ thất bại"),
   });
 }
 
@@ -44,8 +45,7 @@ export function useUpdateTag(onSuccessCallback?: () => void) {
       queryClient.invalidateQueries({ queryKey: ['tag', id] });
       if (onSuccessCallback) onSuccessCallback();
     },
-    onError: (err: any) => {
-    },
+    onError: (err: AxiosError<{ message: string }>) => toastError(err, "Cập nhật thẻ thất bại"),
   });
 }
 
@@ -58,8 +58,7 @@ export function useRemoveTag() {
       toast.success(message ?? '');
       queryClient.invalidateQueries({ queryKey: ['tags'] });
     },
-    onError: (err: any) => {
-    },
+    onError: (err: AxiosError<{ message: string }>) => toastError(err, "Xóa thẻ thất bại"),
   });
 }
 

@@ -1,8 +1,10 @@
-import { Controller, Get, Post, Body, Param, Delete, Put, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Put } from '@nestjs/common';
 import { ApiParam } from '@nestjs/swagger';
 import { TagService } from './tag.service';
 import { CreateTagDto } from './dto/create-tag.dto';
 import { UpdateTagDto } from './dto/update-tag.dto';
+import { Roles } from 'src/common/decorator/roles.decorator';
+import { ROLES } from 'src/common/constant/role';
 import { BaseResponse } from 'src/base/base.response';
 import { Public } from 'src/common/decorator/public.router';
 import { TagDto } from './dto/tag.dto';
@@ -14,7 +16,7 @@ export class TagController extends BaseResponse {
         super()
     }
 
-    // @Roles('admin')
+    @Roles(ROLES.ADMIN)
     @ApiResult(Boolean)
     @Post()
     async create(@Body() createTagDto: CreateTagDto) {
@@ -45,6 +47,7 @@ export class TagController extends BaseResponse {
         });
     }
 
+    @Roles(ROLES.ADMIN)
     @ApiParam({ name: 'id', type: Number })
     @ApiResult(Boolean)
     @Put(':id')
@@ -55,6 +58,7 @@ export class TagController extends BaseResponse {
         });
     }
 
+    @Roles(ROLES.ADMIN)
     @ApiParam({ name: 'id', type: Number })
     @ApiResult(Boolean)
     @Delete(':id')

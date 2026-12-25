@@ -1,14 +1,15 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Req, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Req, Query } from '@nestjs/common';
 import { ApiParam, ApiQuery } from '@nestjs/swagger';
 
 import { UserService } from './user.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { BaseResponse } from 'src/base/base.response';
-import { RolesGuard } from 'src/common/guard/roles.guard';
+import { Roles } from 'src/common/decorator/roles.decorator';
+import { ROLES } from 'src/common/constant/role';
 import { UserInfoDto, UserListDto } from './dto/user.dto';
 import { ApiResult } from 'src/common/decorator/api-result.decorator';
 
-@UseGuards(RolesGuard)
+@Roles(ROLES.ADMIN)
 @Controller('user')
 export class UserController extends BaseResponse {
     constructor(

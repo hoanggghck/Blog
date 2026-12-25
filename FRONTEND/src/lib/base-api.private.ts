@@ -2,12 +2,60 @@ import axios, {
   AxiosInstance,
   AxiosRequestConfig,
   AxiosResponse,
+  InternalAxiosRequestConfig,
 } from 'axios';
 import toast from 'react-hot-toast';
 
+import type { LoginResponseType } from '@/types/auth';
+
 import { HTTP_STATUS } from '@/const/httpStatus';
-import { getCookies, setCookies } from '@/lib/cookies';
+import { publicRequest } from '@/lib/base-api.public';
+import { getCookies, removeCookies, setCookies } from '@/lib/cookies';
+import { useAuthenStore } from '@/stores/useAuthenStore';
 import { navigateTo } from '@/utils/navigation';
+
+type RetriableConfig = InternalAxiosRequestConfig & { isRetry?: boolean };
+
+const currentBearer = () => `Bearer ${sessionStorage.getItem('accessToken')}`;
+
+/** Forgets the tokens and the user, so that public pages work again as a guest, and asks for a new login. */
+async function endSession(message?: string) {
+  sessionStorage.removeItem('accessToken');
+  useAuthenStore.getState().clearUser();
+  await removeCookies();
+  toast.error(message || 'Vui lòng đăng nhập lại');
+  navigateTo('/login');
+}
+
+async function requestNewTokens() {
+  const { refreshToken } = await getCookies();
+  if (!refreshToken && !sessionStorage.getItem('accessToken')) throw new Error('Not signed in');
+
+  try {
+    const { result } = await publicRequest<{ result: LoginResponseType }>({
+      url: '/refresh',
+      headers: { refreshToken },
+    });
+    sessionStorage.setItem('accessToken', result.accessToken);
+    await setCookies(result.refreshToken);
+  } catch (error) {
+    // Only a 401 ends the session. A network error or a 500 can pass, so the tokens stay.
+    if (axios.isAxiosError(error) && error.response?.status === HTTP_STATUS.Unauthorized) {
+      await endSession('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
+    }
+    throw error;
+  }
+}
+
+let renewal: Promise<void> | null = null;
+
+/** Shared by all requests: the backend ends a session whose refresh token arrives twice. */
+function renewTokens() {
+  renewal ??= requestNewTokens().finally(() => {
+    renewal = null;
+  });
+  return renewal;
+}
 
 export class BaseApiService {
   private static instance: BaseApiService;
@@ -33,40 +81,12 @@ export class BaseApiService {
     return BaseApiService.instance;
   }
 
-  private async handleRefreshToken(
-    error: any
-  ): Promise<AxiosResponse<any> | void> {
-    try {
-      const { status, data } = await this.client.get("/refresh");
-      if (status === HTTP_STATUS.Success) {
-        const newAccess = data.result.accessToken;
-        const newRefresh = data.result.refreshToken;
-        sessionStorage.setItem('accessToken', newAccess);
-        await setCookies(newRefresh)
-        const originalRequest = error.config;
-        if (originalRequest) {
-          return this.client.request(originalRequest);
-        }
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }
-
   private setupInterceptors() {
     this.client.interceptors.request.use(
       async (config) => {
-        const accessToken = sessionStorage.getItem('accessToken');
-        const { refreshToken } = await getCookies();
-        if (!accessToken && !refreshToken) {
-          return Promise.reject({
-            code: 'NO_AUTH_TOKEN',
-            message: 'Missing access token',
-            config,
-          });
-        }
-        config.headers['Authorization'] = `Bearer ${accessToken}`;
-        config.headers['refreshToken'] = refreshToken;
+        // A new tab shares the cookie but has no access token yet.
+        if (!sessionStorage.getItem('accessToken')) await renewTokens();
+        config.headers['Authorization'] = currentBearer();
         return config;
       },
       (error) => {
@@ -79,14 +99,20 @@ export class BaseApiService {
         return response;
       },
       async (error) => {
-        if (error.response?.status === HTTP_STATUS.Unauthorized) {
-          toast.error(error.response?.data?.message || "Vui lòng đăng nhập lại");
-          navigateTo("/login");
+        const status = error.response?.status;
+        const config: RetriableConfig | undefined = error.config;
+        // False when the token was replaced or removed while this request was on its way.
+        const usedCurrentToken = config?.headers['Authorization'] === currentBearer();
+
+        if (status === HTTP_STATUS.TokenExpred && config && !config.isRetry) {
+          config.isRetry = true;
+          if (usedCurrentToken) await renewTokens();
+          return this.client.request(config);
         }
-        if (error.response?.status === HTTP_STATUS.TokenExpred) {
-          return await this.handleRefreshToken(error);
+        if (status === HTTP_STATUS.Unauthorized && usedCurrentToken) {
+          await endSession(error.response.data?.message);
         }
-        if (error.response?.status === HTTP_STATUS.Forbidden) {
+        if (status === HTTP_STATUS.Forbidden) {
           navigateTo("/");
         }
         return Promise.reject(error);

@@ -1,7 +1,8 @@
-import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { rejectDuplicate, rejectInUse } from 'src/common/exceptions/db-conflict';
 import { CreateTagDto } from './dto/create-tag.dto';
 import { UpdateTagDto } from './dto/update-tag.dto';
 import { Tag } from './entities/tag.entity';
@@ -14,70 +15,30 @@ export class TagService {
     ) {}
 
     async create(dto: CreateTagDto) {
-        try {
-          const exists = await this.tagRepo.findOne({ where: { slug: dto.slug } });
-          if (exists) throw new BadRequestException('Slug đã tồn tại');
-    
-          const tag = this.tagRepo.create(dto);
-          await this.tagRepo.save(tag);
-          return true;
-        } catch (error) {
-            throw new InternalServerErrorException(
-                error.message || 'Lỗi không tạo được tag',
-            );
-        }
+        await rejectDuplicate(this.tagRepo.save(this.tagRepo.create(dto)), 'Tên hoặc slug đã tồn tại');
+        return true;
     }
 
     async findAll() {
-        try {
-          return await this.tagRepo.find({
-            order: { createdAt: 'DESC' },
-          });
-        } catch (error) {
-          throw new InternalServerErrorException(
-            error.message || 'Lỗi không lấy được danh sách tag',
-          );
-        }
+        return this.tagRepo.find({ order: { createdAt: 'DESC' } });
     }
 
     async findOne(id: number) {
-        try {
-            const tag = await this.tagRepo.findOne({ where: { id } });
-            if (!tag) throw new NotFoundException('Không tìm thấy tag này');
-            return tag;
-        } catch (error) {
-            throw new InternalServerErrorException(
-                error.message || 'Lỗi không lấy được tag',
-            );
-        }
+        const tag = await this.tagRepo.findOne({ where: { id } });
+        if (!tag) throw new NotFoundException('Không tìm thấy tag này');
+        return tag;
     }
 
     async update(id: number, dto: UpdateTagDto) {
-        try {
-          const tag = await this.tagRepo.findOne({ where: { id } });
-          if (!tag) throw new NotFoundException('Không tìm thấy tag này');
-    
-          Object.assign(tag, dto);
-          await this.tagRepo.save(tag);
-          return true;
-        } catch (error) {
-          throw new InternalServerErrorException(
-            error.message || 'Lỗi không cập nhật được tag',
-          );
-        }
+        const tag = await this.findOne(id);
+        Object.assign(tag, dto);
+        await rejectDuplicate(this.tagRepo.save(tag), 'Tên hoặc slug đã tồn tại');
+        return true;
     }
 
     async remove(id: number) {
-        try {
-          const tag = await this.tagRepo.findOne({ where: { id } });
-          if (!tag) throw new NotFoundException('Không tìm thấy tag này');
-    
-          await this.tagRepo.remove(tag);
-          return true;
-        } catch (error) {
-          throw new InternalServerErrorException(
-            error.message || 'Lỗi không xóa được tag',
-          );
-        }
+        const tag = await this.findOne(id);
+        await rejectInUse(this.tagRepo.remove(tag), 'Thẻ đang có bài viết nên không thể xóa');
+        return true;
     }
 }

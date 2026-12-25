@@ -4,7 +4,6 @@ import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
-import { OAuth2Client } from 'google-auth-library';
 
 import { LoginDto } from './dto/login.dto';
 import { User } from 'src/modules/user/entities/user.entity';
@@ -33,6 +32,10 @@ export class AuthService {
 
         private readonly jwtService: JwtService,
     ) {}
+
+    private isLocked(user: User) {
+        return !user.isActive || user.status !== 1;
+    }
 
     async register(dto: RegisterDto) {
         const existingUser = await this.userRepo.findOne({ where: { email: dto.email } });
@@ -74,6 +77,8 @@ export class AuthService {
 
         const isValid = await bcrypt.compare(dto.password, user.passwordHash);
         if (!isValid) throw new UnauthorizedException('Tên đăng nhập hoặc mật khẩu không hợp lệ');
+        // Checked after the password, so a stranger cannot find out which accounts are locked.
+        if (this.isLocked(user)) throw new ForbiddenException('Tài khoản đã bị khóa');
 
         await this.tokenRepo.delete({ userId: user.id });
 
@@ -97,7 +102,7 @@ export class AuthService {
 
         const session = await this.tokenRepo.findOne({ where: { userId } });
         const user = await this.userRepo.findOne({ where: { id: userId } });
-        if (!session || !user) throw new UnauthorizedException('Token không hợp lệ');
+        if (!session || !user || this.isLocked(user)) throw new UnauthorizedException('Token không hợp lệ');
 
         const isCurrent = await bcrypt.compare(tokenSecret, session.refreshTokenHash);
         if (!isCurrent) {

@@ -30,7 +30,6 @@ The compiler checks only what the types say. An `any` in a service, a raw query 
 | Value | Backend | Frontend |
 |---|---|---|
 | User status | 1 normal, 2 banned, 3 deleted | 1 active, 2 inactive (from 3), 3 banned (from 2) |
-| Role 2 | `VIEWER` | `BLOGGER` |
 | Post status | `draft`, `published`, `archived` | 1 publish, 2 draft |
 | Author and commenter avatar | not returned | empty, so the UI shows the initial |
 | Post `createdAt` | `Date.toString()` text | passed through |

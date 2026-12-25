@@ -31,7 +31,8 @@ export default function CreateBlog() {
         categoryId: 0,
         content: "",
         slug: "",
-        status: BLOG_STATUS.DARFT,
+        // Only published posts are visible, and there is no screen yet to publish a draft later.
+        status: BLOG_STATUS.PUBLISH,
         tagId: 0,
         title: "",
         thumbnail: null,
