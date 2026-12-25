@@ -6,12 +6,14 @@ import { Public } from 'src/common/decorator/public.router';
 import { CommentDto } from './dto/comment.dto';
 import { ApiResult } from 'src/common/decorator/api-result.decorator';
 import { ParseIdPipe } from 'src/common/validation/id';
+import { Throttle } from 'src/common/throttle/throttle.guard';
 
 @Controller('comment')
 export class CommentController extends BaseResponse {
   constructor(private readonly commentService: CommentService) {
     super()
   }
+  @Throttle('comment', 10, 1)
   @ApiResult(CommentDto)
   @Post()
   async create(@Body() dto: CreateCommentDto, @Req() req: any) {

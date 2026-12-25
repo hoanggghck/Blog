@@ -18,6 +18,11 @@ export class User {
     @Column({ type: 'varchar', nullable: true })
     passwordHash: string | null;
 
+    /** The `sub` of the user's Google account. Unlike the email, it never changes. */
+    @Exclude()
+    @Column({ type: 'varchar', nullable: true, unique: true })
+    googleId: string | null;
+
     @Column({ type: 'varchar', nullable: true })
     avatarUrl: string | null;
 

@@ -46,8 +46,10 @@ describe('database', () => {
     it('can be repaired after a version from before migrations has opened it', async () => {
         db = await connect();
         await db.query(`ALTER TABLE "images" DROP COLUMN "ownerId"`);
+        await db.query(`ALTER TABLE "users" DROP COLUMN "googleId"`);
         await db.query(`DROP INDEX "IDX_6606e50d3a1b4a5fe6b301c9c8"`);
-        await db.query(`DELETE FROM "migrations"`);
+        // As README.md says
+        await db.query(`DELETE FROM migrations WHERE name NOT LIKE 'ReplaceTokensWithSessions%'`);
         await db.destroy();
 
         db = await connect();

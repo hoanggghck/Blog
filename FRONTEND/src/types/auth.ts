@@ -1,10 +1,10 @@
 export interface LoginType {
-  username: string;
+  email: string;
   password: string;
 }
 
 export interface GoogleLoginType {
-  accessToken: string;
+  idToken: string;
 }
 
 export interface RegisterType {
@@ -15,5 +15,4 @@ export interface RegisterType {
 
 export interface LoginResponseType {
   accessToken: string;
-  refreshToken: string;
 }

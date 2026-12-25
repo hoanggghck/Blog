@@ -1,9 +1,10 @@
-import { IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { MinLength } from 'class-validator';
+
+import { IsEmailAddress } from 'src/common/validation/email';
 
 export class LoginDto {
-    @IsString({ message: 'Tên đăng nhập phải là chữ' })
-    @IsNotEmpty({ message: 'Tên đăng nhập không được để trống' })
-    username: string;
+    @IsEmailAddress()
+    email: string;
 
     @MinLength(6, { message: 'Mật khẩu phải có ít nhất 6 ký tự' })
     password: string;

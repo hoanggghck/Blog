@@ -69,7 +69,6 @@ export interface UpdateUserDto {
 
 export interface TokenDto {
   accessToken: string;
-  refreshToken: string;
 }
 
 export interface RegisterDto {
@@ -81,13 +80,14 @@ export interface RegisterDto {
 }
 
 export interface LoginDto {
-  username: string;
+  email: string;
   /** @minLength 6 */
   password: string;
 }
 
 export interface GoogleLoginDto {
-  accessToken: string;
+  /** The `credential` that Google's button gives to the browser. */
+  idToken: string;
 }
 
 export interface IdDto {
@@ -285,10 +285,6 @@ export type AuthRegister201 = EnvelopeDto & {
 
 export type AuthLogin201 = EnvelopeDto & {
   result: TokenDto;
-};
-
-export type AuthRefreshTokensHeaders = {
-  refreshToken: string;
 };
 
 export type AuthRefreshTokens200 = EnvelopeDto & {

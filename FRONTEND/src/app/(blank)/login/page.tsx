@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { FcGoogle } from "react-icons/fc";
 import { LogIn, UserX, ArrowRight } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -10,17 +9,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import logo from "@/assets/logo.png";
-import { useAuthGoogle, useLogin } from "@/hooks/auth/useAuth";
+import { useLogin } from "@/hooks/auth/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import GoogleLoginFeature from "@/features/auth/GoogleLoginFeature";
 
 type Mode = "select" | "login";
 
 const loginSchema = z.object({
-  username: z.string().min(1, "Tài khoản không được để trống"),
+  email: z.string().email("Email không hợp lệ"),
   password: z.string().min(6, "Mật khẩu phải ít nhất 6 ký tự"),
 });
 type LoginFormData = z.infer<typeof loginSchema>;
@@ -29,9 +29,7 @@ export default function Login() {
   const [mode, setMode] = useState<Mode>("select");
   const router = useRouter();
 
-  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   const loginMutation = useLogin();
-  const googleLogin = googleClientId ? useAuthGoogle() : () => null;
 
   const {
     register,
@@ -143,15 +141,7 @@ export default function Login() {
         </div>
 
         <div>
-          {!!googleClientId && (
-            <Button
-              variant="outline"
-              className="w-full cursor-pointer mb-3"
-              onClick={() => googleLogin()}
-            >
-              <FcGoogle className="w-4 h-4 mr-2" /> Tiếp tục với Google
-            </Button>
-          )}
+          <GoogleLoginFeature />
           <div className="flex items-center my-6">
             <Separator className="flex-1" />
             <span className="mx-3 text-xs text-gray-500">
@@ -161,15 +151,15 @@ export default function Login() {
           </div>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid gap-2">
-              <Label htmlFor="username">Tài khoản</Label>
+              <Label htmlFor="email">Email</Label>
               <Input
-                id="username"
-                placeholder="Nhập tài khoản của bạn"
-                type="text"
-                {...register("username")}
+                id="email"
+                placeholder="Nhập email của bạn"
+                type="email"
+                {...register("email")}
               />
-              {errors.username && (
-                <p className="text-red-500 text-xs">{errors.username.message}</p>
+              {errors.email && (
+                <p className="text-red-500 text-xs">{errors.email.message}</p>
               )}
             </div>
             <div className="grid gap-2">

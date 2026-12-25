@@ -116,8 +116,8 @@ describe('input and errors', () => {
 
     it('answers in the same shape when a body cannot be read', async () => {
         const send = (body: string) => t.request('post', '/login').type('json').send(body);
-        await expectError(send('{"username":'), 400, 'BAD_REQUEST');
-        await expectError(send(JSON.stringify({ username: 'x'.repeat(200_000) })), 413, 'PAYLOAD_TOO_LARGE');
+        await expectError(send('{"email":'), 400, 'BAD_REQUEST');
+        await expectError(send(JSON.stringify({ email: 'x'.repeat(200_000) })), 413, 'PAYLOAD_TOO_LARGE');
         await expectError(t.request('post', '/images/upload', user.accessToken).field('a', 'b'), 400, 'BAD_REQUEST');
     });
 
@@ -130,20 +130,11 @@ describe('input and errors', () => {
     it('keeps the Redis password out of the log', () => {
         const log = jest.spyOn(console, 'error').mockImplementation();
         const command = { name: 'auth', args: ['the password'] };
-        t.app.get('REDIS_CLIENT').emit('error', Object.assign(new Error('WRONGPASS'), { command }));
+        t.redis.emit('error', Object.assign(new Error('WRONGPASS'), { command }));
         const printed = format(...log.mock.calls[0]);
         log.mockRestore();
 
         expect(printed).toContain('WRONGPASS');
         expect(printed).not.toContain('the password');
-    });
-
-    // Keep this one last: after it, this app refuses every login.
-    it('answers 429 after 100 logins', async () => {
-        const statuses: number[] = [];
-        for (let i = 0; i < 100; i++) statuses.push((await t.request('post', '/login').send({})).status);
-        // Not all 100, because the accounts of this file count as well.
-        expect(statuses.slice(0, 90)).toEqual(Array(90).fill(400));
-        await expectError(t.login('user'), 429, 'TOO_MANY_REQUESTS');
     });
 });

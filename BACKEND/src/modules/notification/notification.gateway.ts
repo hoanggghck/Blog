@@ -11,7 +11,7 @@ import {
 import { Namespace, Socket } from 'socket.io';
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { stripBearer, verifyToken } from 'src/utils/token.util';
+import { stripBearer, verifyAccessToken } from 'src/utils/token.util';
 import { MyLogger } from 'src/logger/my.log';
   
 @WebSocketGateway({
@@ -36,7 +36,7 @@ export class NotificationGateway implements OnGatewayInit, OnGatewayConnection, 
             const accessToken =
                 (client.handshake.auth?.token as string) ||
                 client.handshake.headers['authorization'];
-            verifyToken(this.jwtService, stripBearer(accessToken), 'access');
+            verifyAccessToken(this.jwtService, stripBearer(accessToken));
         } catch (e) {
             client.disconnect(true);
         }

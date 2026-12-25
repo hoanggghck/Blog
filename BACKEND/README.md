@@ -90,16 +90,19 @@ An **ErrorFilter** gives every failed request this body, also when the failure w
 - Never stored in the database, so it keeps working until it expires, also after logout
 
 ### Refresh Token (RT)
-- Long-lived (30 days)
-- Stored **hashed** in the database (user record)
-- Sent via **HttpOnly cookie** — inaccessible to JavaScript
-- `POST /auth/refresh` validates the RT, issues a new AT + RT pair (rotation)
-- On logout, the RT is **revoked** (deleted from DB) — prevents reuse
+- One for each signed-in browser, valid for 30 days from the login
+- Stored **hashed** in the `sessions` table, one row per browser. To sign everybody out, empty that table
+- Sent via **HttpOnly cookie** — inaccessible to JavaScript. A second, readable cookie `signedIn` tells the frontend that there is a session
+- Both cookies need HTTPS. Without it browsers drop them, except on `http://localhost`
+- `POST /refresh` issues a new AT, and replaces the RT at most every 30 seconds. The one before it still works, in case the answer was lost. An older one may be stolen, so it ends the session
+- `POST /logout` deletes the session of this browser and clears both cookies
 
-### Google OAuth2
-- Passport.js `GoogleStrategy` handles the OAuth handshake
-- On success, user is upserted (created if new, fetched if existing)
-- AT + RT are issued the same way as password login — consistent token contract
+### Google login
+- Off until `GOOGLE_CLIENT_ID` is set. The [frontend README](../FRONTEND/README.md) says where to get it
+- Google's button gives the browser an **ID token**. `POST /google-login` checks its signature with Google's public keys, that it was made for this site, that it has not expired, and that Google has verified the email
+- The user is found by the id of the Google account (`users.googleId`), because its email can change. The first login creates the user as a `blogger`
+- An email that is registered with a password gets a 409. Nobody has checked that this email belongs to whoever chose the password
+- From there on it is the same session as after a login with a password
 
 ---
 
@@ -142,15 +145,19 @@ Log format is structured (JSON in production) for easy ingestion into log aggreg
 
 ## 🛡️ Rate Limiting
 
-Powered by `@nestjs/throttler`. Guards against brute force attacks and API abuse:
+`@Throttle(name, limit, minutes)` on a route counts its requests in Redis, so all servers share the numbers. Over the limit, the answer is a 429 that says how long to wait.
 
-| Endpoint group | Limit |
-|---------------|-------|
-| Auth endpoints (`/auth/login`, `/auth/register`) | 5 requests / minute / IP |
-| General API | 100 requests / minute / IP |
-| Upload endpoints | 10 requests / minute / user |
+| What | Limit | Counted for |
+|------|-------|-------------|
+| Wrong passwords. The right one starts the count again | 10 in 15 minutes | the account |
+| Login, register and Google login together | 100 in 15 minutes | the address |
+| `POST /refresh` | 600 in 15 minutes | the address |
+| Comments | 10 in a minute | the user |
+| Images and posts together, because a post can bring a cover | 30 in 15 minutes | the user |
 
-Responses include standard headers: `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `Retry-After`.
+- The first limit also stops the owner of the account, but only from logging in again. Browsers that are signed in stay so.
+- While Redis is down, nobody is kept out.
+- The address of a visitor comes from the `X-Forwarded-For` header, which is believed only when it is sent by a server in the same private network. In production, put a reverse proxy in front of the frontend that sets this header. Without one, visitors can write their own.
 
 ---
 
@@ -187,6 +194,7 @@ node dist/database/sanitize-posts.js
 
 - Only migrations change the tables. The server and the scripts run the pending ones when they connect
 - After changing an entity, stop the server and run `npm run migration:generate -- src/database/migrations/<Name>`. Read the new migration before you start the server again, because that runs it
+- A version from before the migrations removes columns and indexes that it does not know when it opens the database. To repair that, run `DELETE FROM migrations WHERE name NOT LIKE 'ReplaceTokensWithSessions%'` and start the server. The other migrations can run twice
 - Repository pattern: services inject TypeORM repositories, never query the DB directly from controllers
 
 ---

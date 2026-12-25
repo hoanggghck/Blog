@@ -14,14 +14,15 @@
 | `mappers/<domain>.ts` | Backend shape to app type (`toBlog`) and form to request (`toBlogBody`). The only place that imports `@/apis/api.schemas` | `apis`, `types`, `const` |
 | `services/` | Server-side reads, wrapped in React `cache()` when a page repeats them | `apis`, `mappers` |
 | `stores/` | Zustand, for client state only | `types`, `const` |
-| `lib/` | Axios clients, query client, cookies, error toasts | |
+| `lib/` | Axios clients, session, query client, error toasts | |
 | `types/`, `const/` | Types only; enums and constants | |
 
 A component that needs data is a feature. A server response belongs in TanStack Query, never in Zustand or `useState`; the signed-in user in `useAuthenStore` is the one exception.
 
 ## Data
 
-- `orval.config.ts` sends `@Public()` routes through `publicRequest` and the rest through `privateRequest`. The latter reads `sessionStorage`, so it works only in the browser.
+- `orval.config.ts` sends `@Public()` routes through `publicRequest` and the rest through `privateRequest`. The latter needs the session of the browser, so it works only there.
+- The browser calls the backend at `/api` on its own address, and `src/middleware.ts` passes that on. The server calls the backend directly, at `INTERNAL_API`.
 - Only `lib/` creates Axios instances.
 - A generated function resolves to `{ code, message, result }`. Pass `result` through a mapper before returning it from a hook or service. Lists are `{ items, page, total, limit }`, mapped with `toPage`.
 - A query key contains every value the query depends on: `["comment", blogId]`, not `["comment"]`.

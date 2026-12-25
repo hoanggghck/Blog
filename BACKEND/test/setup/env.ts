@@ -12,4 +12,5 @@ Object.assign(process.env, {
     JWT_SECRET: 'only-for-tests-only-for-tests-only-for-tests',
     CORS_ORIGINS: 'http://localhost:3000',
     BACKEND_URL: 'http://localhost:3088',
+    GOOGLE_CLIENT_ID: 'client-id-of-the-tests',
 });

@@ -2,7 +2,7 @@ import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 
-import { stripBearer, verifyToken } from 'src/utils/token.util';
+import { stripBearer, verifyAccessToken } from 'src/utils/token.util';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -19,7 +19,7 @@ export class JwtAuthGuard implements CanActivate {
         if (isPublic) return true;
 
         const request = context.switchToHttp().getRequest();
-        const payload = verifyToken(this.jwtService, stripBearer(request.headers['authorization']), 'access');
+        const payload = verifyAccessToken(this.jwtService, stripBearer(request.headers['authorization']));
         request.user = payload;
         request.userId = payload.sub;
         return true;

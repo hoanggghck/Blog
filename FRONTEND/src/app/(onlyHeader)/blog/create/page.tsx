@@ -4,6 +4,7 @@ import { useForm, Controller } from "react-hook-form";
 import { Trash, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { debounce } from "lodash";
+import toast from "react-hot-toast";
 
 import type { BlogFormType } from "@/types";
 
@@ -23,6 +24,9 @@ import { useCategories } from "@/hooks/category/useCategory";
 import { BLOG_STATUS } from "@/const/status";
 import { useGetTags } from "@/hooks/tag/useTag";
 import { toSlug } from "@/utils";
+
+/** The limit of the backend, which cannot answer when a file is much larger. */
+const MAX_THUMBNAIL_SIZE = 5 * 1024 * 1024;
 
 export default function CreateBlog() {
   const { register, handleSubmit, control, watch, setValue } =
@@ -260,6 +264,11 @@ export default function CreateBlog() {
                             accept="image/*"
                             onChange={(e) => {
                               const file = e.target.files?.[0] || null;
+                              if (file && file.size > MAX_THUMBNAIL_SIZE) {
+                                e.target.value = "";
+                                toast.error("Ảnh bìa tối đa 5MB");
+                                return;
+                              }
                               field.onChange(file);
                             }}
                           />

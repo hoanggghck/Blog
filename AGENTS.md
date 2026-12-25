@@ -5,7 +5,7 @@ Two independent npm apps in one repository, with no workspace tooling between th
 | Path | What | Dev URL |
 |---|---|---|
 | `FRONTEND/` | Next.js 15 App Router, React 19, TanStack Query 5, Zustand 5, Tailwind 4, shadcn/ui | http://localhost:3000 |
-| `BACKEND/` | NestJS 11, TypeORM, PostgreSQL 15, Redis 7 | http://localhost:3088 |
+| `BACKEND/` | NestJS 11, TypeORM, PostgreSQL 15, Redis 7 | http://localhost:3088, for browsers `/api` on the frontend |
 
 Before working in an app, read its own guide: [FRONTEND/AGENTS.md](FRONTEND/AGENTS.md) or [BACKEND/AGENTS.md](BACKEND/AGENTS.md).
 

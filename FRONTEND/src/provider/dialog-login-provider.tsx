@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 import { RequestLoginDialog } from "@/components/dialog/DialogRequestLogin";
+import { hasSession } from "@/lib/session";
 
 type ConfirmCallback = () => void | Promise<void>; 
 type DialogContextType = {
@@ -26,8 +27,7 @@ export default function DialogLoginProvider({
   const confirmRef = useRef<ConfirmCallback | null>(null);
 
   const openDialog = (callback: ConfirmCallback) => {
-    const token = sessionStorage.getItem('accessToken');
-    if (token) {
+    if (hasSession()) {
       confirmRef.current = null;
       callback();
       return;

@@ -7,6 +7,9 @@ import { ROLES } from "@/const/enum";
 type AuthType = {
   isAuthorize: boolean;
   user: UserInfoType;
+  /** Only in memory, so it is gone after a reload. `lib/session.ts` gets a new one for the session in the cookie. */
+  accessToken: string | null;
+  setAccessToken: (accessToken: string) => void;
   setUser: (user: UserInfoType) => void;
   clearUser: () => void;
 };
@@ -24,12 +27,13 @@ const initialUser: UserInfoType = {
 export const useAuthenStore = create<AuthType>((set) => ({
   isAuthorize: false,
   user: initialUser,
+  accessToken: null,
+  setAccessToken: (accessToken) => set({ accessToken }),
   setUser: (user) => {
     set({ user });
     set({ isAuthorize: true });
   },
   clearUser: () => {
-    set({ user: initialUser });
-    set({ isAuthorize: false });
+    set({ user: initialUser, accessToken: null, isAuthorize: false });
   },
 }));

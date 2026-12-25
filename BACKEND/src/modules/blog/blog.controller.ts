@@ -13,6 +13,7 @@ import { IdDto, SuccessDto } from 'src/common/dto/result.dto';
 import { PageQueryDto } from 'src/common/dto/page-query.dto';
 import { ApiResult } from 'src/common/decorator/api-result.decorator';
 import { ParseIdPipe } from 'src/common/validation/id';
+import { Throttle } from 'src/common/throttle/throttle.guard';
 
 @Controller('blog')
 export class BlogController extends BaseResponse {
@@ -20,6 +21,7 @@ export class BlogController extends BaseResponse {
         super()
     }
 
+    @Throttle('upload', 30, 15)
     @ApiConsumes('multipart/form-data')
     @ApiBody({ type: CreateBlogFormDto })
     @ApiResult(IdDto)
@@ -74,6 +76,7 @@ export class BlogController extends BaseResponse {
         });
     }
 
+    @Throttle('upload', 30, 15)
     @ApiConsumes('multipart/form-data')
     @ApiBody({ type: UpdateBlogFormDto })
     @ApiResult(IdDto)

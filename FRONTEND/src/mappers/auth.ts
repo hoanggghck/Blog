@@ -3,11 +3,10 @@ import type { GoogleLoginType, LoginResponseType, LoginType, RegisterType } from
 
 export const toTokens = (dto: TokenDto): LoginResponseType => ({
   accessToken: dto.accessToken,
-  refreshToken: dto.refreshToken,
 });
 
 export const toLoginBody = (form: LoginType): LoginDto => ({
-  username: form.username,
+  email: form.email,
   password: form.password,
 });
 
@@ -18,5 +17,5 @@ export const toRegisterBody = (form: RegisterType): RegisterDto => ({
 });
 
 export const toGoogleLoginBody = (form: GoogleLoginType): GoogleLoginDto => ({
-  accessToken: form.accessToken,
+  idToken: form.idToken,
 });
