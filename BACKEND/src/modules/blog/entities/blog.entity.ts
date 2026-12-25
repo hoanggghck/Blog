@@ -6,7 +6,8 @@ import {
     JoinColumn,
     CreateDateColumn,
     UpdateDateColumn,
-    OneToOne
+    OneToOne,
+    Index,
 } from 'typeorm';
 import { User } from 'src/modules/user/entities/user.entity';
 import { Tag } from 'src/modules/tag/entities/tag.entity';
@@ -15,6 +16,7 @@ import { Image } from 'src/modules/image/entities/image.entity';
 import { Category } from 'src/modules/category/entities/category.entity';
 
   @Entity('blogs')
+  @Index(['status', 'createdAt'])
   export class Blog {
     @PrimaryGeneratedColumn()
     id: number;
@@ -37,6 +39,7 @@ import { Category } from 'src/modules/category/entities/category.entity';
     @Column({ nullable: true })
     thumbnail?: string;
 
+    @Index()
     @Column()
     authorId: number;
 
@@ -44,6 +47,7 @@ import { Category } from 'src/modules/category/entities/category.entity';
     @JoinColumn({ name: 'authorId' })
     author: User;
 
+    @Index()
     @Column()
     categoryId: number;
 
@@ -51,6 +55,7 @@ import { Category } from 'src/modules/category/entities/category.entity';
     @JoinColumn({ name: 'categoryId' })
     category: Category;
 
+    @Index()
     @Column()
     tagId: number;
 

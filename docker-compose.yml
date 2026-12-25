@@ -13,15 +13,14 @@ services:
       DB_HOST: db
       DB_PORT: 5432
       DB_USER: postgres
-      DB_PASS: postgres
+      # Passwords and secrets come from .env, see .env.example. The fallbacks are for your own machine only.
+      DB_PASS: ${DB_PASS:-postgres}
       DB_NAME: blogdb
-      # Development only. Set your own JWT_SECRET for anything other people can reach.
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret}
       CORS_ORIGINS: http://localhost:3000,http://localhost:3088
       REDIS_HOST: redis
       REDIS_PORT: 6379
       BACKEND_URL: http://localhost:3088
-      APP_PORT: 3088
       NODE_ENV: development
     depends_on:
       db:
@@ -67,10 +66,11 @@ services:
     restart: always
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: ${DB_PASS:-postgres}
       POSTGRES_DB: blogdb
+    # Only this machine can connect
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -87,7 +87,7 @@ services:
     container_name: blog_redis
     restart: always
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     networks:

@@ -7,3 +7,6 @@
 
 # Local environment files (FRONTEND/.gitignore covers only .env)
 .env*.local
+
+# Secrets for docker compose
+/.env

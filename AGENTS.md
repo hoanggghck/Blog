@@ -27,10 +27,10 @@ Run these inside the app folder, with Node 22.12 or newer. CI and Docker use 24.
 | Build | `npm run build` | `npm run build` |
 | Lint | `npm run lint` | `npm run lint` (rewrites files: it runs with `--fix`) |
 | API contract | `npm run api:gen` (needs the backend running, or `OPENAPI_SOURCE`) | `npm run openapi` (writes `openapi.json`, needs no database) |
-| Unit tests | none | `npm test` (no specs yet) |
+| Tests | none | `npm run test:e2e` (needs Postgres and Redis, uses its own database) |
 
 - The frontend builds without the backend: `/` and `/category` read the API on each request. Keep it that way, because CI has no backend.
-- `BACKEND/test/app.e2e-spec.ts` is the untouched Nest template. Its failure says nothing about your change.
+- `docker compose up db redis` starts what the backend and its tests need.
 
 ## Rules for every change
 

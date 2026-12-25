@@ -71,15 +71,13 @@ All API responses follow a consistent envelope structure. Standardized via share
 ### Error
 ```json
 {
-  "success": false,
-  "error": {
-    "code": "UNAUTHORIZED",
-    "message": "Access token expired"
-  }
+  "code": "ACCESS_TOKEN_EXPIRED",
+  "message": "Phiên đăng nhập đã hết hạn",
+  "requestId": "5b0c1f0e-7d0a-4a53-9f0e-0f8f3a0f6c1d"
 }
 ```
 
-These shapes are enforced through a **GlobalExceptionFilter** and a **TransformInterceptor**, so even unhandled errors return the same structure — the frontend always knows what to expect.
+An **ErrorFilter** gives every failed request this body, also when the failure was not expected. In that case the reason is in the server log, next to the `requestId`.
 
 ---
 
@@ -187,38 +185,15 @@ node dist/database/sanitize-posts.js
 
 ## 🗄️ TypeORM
 
-- Entities are the single source of truth for the database schema
-- Migrations are used instead of `synchronize: true` in production — prevents accidental data loss
+- Only migrations change the tables. The server and the scripts run the pending ones when they connect
+- After changing an entity, stop the server and run `npm run migration:generate -- src/database/migrations/<Name>`. Read the new migration before you start the server again, because that runs it
 - Repository pattern: services inject TypeORM repositories, never query the DB directly from controllers
 
 ---
 
 ## 🔧 Environment Variables
 
-```env
-# Database
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=blog
-DB_USER=postgres
-DB_PASSWORD=secret
-
-# Redis
-REDIS_HOST=localhost
-REDIS_PORT=6379
-
-# JWT
-JWT_SECRET=... # at least 32 random characters, the app refuses to start in production otherwise
-
-# OAuth
-GOOGLE_CLIENT_ID=...
-GOOGLE_CLIENT_SECRET=...
-GOOGLE_CALLBACK_URL=http://localhost:3088/auth/google/callback
-
-# App
-PORT=3088
-NODE_ENV=development
-```
+Copy [`.env.example`](.env.example) to `.env` and fill it in. The server checks the values when it starts. It stops with one message that names everything missing or wrong.
 
 ---
 
@@ -229,8 +204,8 @@ npm install
 npm run start:dev     # Development (watch mode)
 npm run build         # Production build
 npm run start:prod    # Production
-npm run migration:run # Run pending migrations
-npm run seed          # Seed the database
+npm run seed          # Seed an empty database
+npm run test:e2e      # Test the API. Needs PostgreSQL and Redis, uses its own database
 ```
 
 ---

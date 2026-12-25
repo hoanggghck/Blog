@@ -1,11 +1,11 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Req } from '@nestjs/common';
-import { ApiParam } from '@nestjs/swagger';
 import { CommentService } from './comment.service';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { BaseResponse } from 'src/base/base.response';
 import { Public } from 'src/common/decorator/public.router';
 import { CommentDto } from './dto/comment.dto';
 import { ApiResult } from 'src/common/decorator/api-result.decorator';
+import { ParseIdPipe } from 'src/common/validation/id';
 
 @Controller('comment')
 export class CommentController extends BaseResponse {
@@ -22,13 +22,12 @@ export class CommentController extends BaseResponse {
   }
   
   @Public()
-  @ApiParam({ name: 'blogId', type: Number })
   @ApiResult([CommentDto])
   @Get('blog/:blogId')
-  async getCommentsByBlogId(@Param('blogId') blogId: string) {
+  async getCommentsByBlogId(@Param('blogId', ParseIdPipe) blogId: number) {
     return this.success({
       message: 'Lấy danh sách comment thành công',
-      result: await this.commentService.getCommentsByBlogId(+blogId),
+      result: await this.commentService.getCommentsByBlogId(blogId),
     });
   }
 }

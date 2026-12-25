@@ -1,9 +1,10 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateBlogDto } from './dto/create-blog.dto';
 import { UpdateBlogDto } from './dto/update-blog.dto';
+import { BlogQueryDto } from './dto/blog-query.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Blog } from './entities/blog.entity';
-import { ILike, Repository } from 'typeorm';
+import { FindOptionsWhere, ILike, Repository } from 'typeorm';
 import { Tag } from 'src/modules/tag/entities/tag.entity';
 import { User } from 'src/modules/user/entities/user.entity';
 import { BlogStatus } from './enums/blog-status.enum';
@@ -13,13 +14,14 @@ import { Category } from '../category/entities/category.entity';
 import { BlogDto } from './dto/blog.dto';
 import { COLOR_PALETTE } from 'src/common/constant/color';
 import { ROLES } from 'src/common/constant/role';
+import { PageQueryDto } from 'src/common/dto/page-query.dto';
 import { rejectDuplicate } from 'src/common/exceptions/db-conflict';
+import { Env, envConfig } from 'src/config/env';
 import { sanitizePostHtml } from 'src/utils/sanitize-post';
 import { UserService } from '../user/user.service';
 
 @Injectable()
 export class BlogService {
-    private readonly backendUrl: string;
     constructor(
         @InjectRepository(Blog)
         private readonly blogRepo: Repository<Blog>,
@@ -38,9 +40,10 @@ export class BlogService {
         
         private readonly imageService: ImageService,
         private readonly userService: UserService,
-    ) {
-        this.backendUrl = process.env.BACKEND_URL || 'http://localhost:3088';
-    }
+
+        @Inject(envConfig.KEY)
+        private readonly env: Env,
+    ) {}
 
     private mapBlogEntityToDto(blog: Blog): BlogDto {
         return {
@@ -53,7 +56,7 @@ export class BlogService {
             category: { id: blog.category.id, name: blog.category.name },
             createdAt: blog.createdAt.toString(),
             // An uploaded cover is stored as a path on this server, so its address follows BACKEND_URL.
-            thumbnailUrl: blog.thumbnail?.startsWith('/') ? `${this.backendUrl}${blog.thumbnail}` : (blog.thumbnail ?? ''),
+            thumbnailUrl: blog.thumbnail?.startsWith('/') ? `${this.env.BACKEND_URL}${blog.thumbnail}` : (blog.thumbnail ?? ''),
         };
     }
 
@@ -68,24 +71,18 @@ export class BlogService {
     }
 
     async create(dto: CreateBlogDto, authorId: number, file?: Express.Multer.File) {
-        const newdto = { ...dto, 
-            content: sanitizePostHtml(dto.content),
-            categoryId: dto.categoryId !== 'underfine' ? Number(dto.categoryId) : 0,
-            tagId: dto.tagId !== 'underfine' ? Number(dto.tagId) : 0,
-        };
-        
-        const tag = await this.tagRepo.findOne({ where: { id: newdto.tagId } });
-        
+        const tag = await this.tagRepo.findOne({ where: { id: dto.tagId } });
         if (!tag) throw new NotFoundException('Không tìm thấy tag');
         
-        const category = await this.categoryRepo.findOne({ where: { id: newdto.categoryId } });
+        const category = await this.categoryRepo.findOne({ where: { id: dto.categoryId } });
         if (!category) throw new NotFoundException('Không tìm thấy category');
     
         const author = await this.userRepo.findOne({ where: { id: authorId } });
         if (!author) throw new NotFoundException('Không tìm thấy user');
     
         const blog = this.blogRepo.create({
-            ...newdto,
+            ...dto,
+            content: sanitizePostHtml(dto.content),
             author,
             tag,
             category,
@@ -99,18 +96,11 @@ export class BlogService {
     }
 
     /** Public list: published posts only. */
-    async findAll(page: number, limit: number , keyword?: string, category_id?: string,) {
+    async findAll({ page, limit, keyword, category_id }: BlogQueryDto) {
         const skip = (page - 1) * limit;
-        const where: any = { status: BlogStatus.PUBLISHED };
-        if (keyword && keyword.trim() !== '') {
-            where.title = ILike(`%${keyword.trim()}%`);
-        }
-        if (category_id && category_id !== '0') {
-            const catId = parseInt(category_id, 10);
-            if (!isNaN(catId)) {
-                where.categoryId = catId; 
-            }
-        }
+        const where: FindOptionsWhere<Blog> = { status: BlogStatus.PUBLISHED };
+        if (keyword?.trim()) where.title = ILike(`%${keyword.trim()}%`);
+        if (category_id) where.categoryId = category_id;
 
         const [blogs, total] = await this.blogRepo.findAndCount({
             where,
@@ -128,7 +118,7 @@ export class BlogService {
     }
 
     /** Posts in every status: all of them for an admin, only their own for anyone else. */
-    async findAllFull(userId: number, page: number, limit: number) {
+    async findAllFull(userId: number, { page, limit }: PageQueryDto) {
         const skip = (page - 1) * limit;
         const isAdmin = await this.userService.hasRole(userId, ROLES.ADMIN);
 
@@ -162,13 +152,13 @@ export class BlogService {
         const { tagId, categoryId, content, ...fields } = dto;
     
         if (tagId) {
-          const tag = await this.tagRepo.findOne({ where: { id: Number(tagId) } });
+          const tag = await this.tagRepo.findOne({ where: { id: tagId } });
           if (!tag) throw new NotFoundException('Không tìm thấy tag');
           blog.tagId = tag.id;
         }
     
         if (categoryId) {
-          const category = await this.categoryRepo.findOne({ where: { id: Number(categoryId) } });
+          const category = await this.categoryRepo.findOne({ where: { id: categoryId } });
           if (!category) throw new NotFoundException('Không tìm thấy category');
           blog.categoryId = category.id;
         }

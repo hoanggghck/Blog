@@ -36,6 +36,8 @@ docker-compose up --build
 
 > Seed data is automatically imported on first startup.
 
+The passwords have defaults that are fine on your own machine. To set your own, copy `.env.example` to `.env` first. PostgreSQL and Redis accept connections only from this machine.
+
 ### Sample accounts
 
 | Role    | Email             | Password |

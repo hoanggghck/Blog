@@ -1,11 +1,9 @@
 import { getBlogs } from "@/services/blog";
 import BlogFeature from "@/features/blog/BlogFeature";
+import { toBlogFilter } from "@/mappers/blog";
 
 interface PageProps {
-  searchParams: Promise<{
-    keyword: string;
-    category_id: number;
-  }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
 export async function generateMetadata() {
@@ -17,8 +15,9 @@ export async function generateMetadata() {
 }
 export default async function Blogs({searchParams}: PageProps) {
   const { keyword, category_id } = await searchParams;
-  const blogs = await getBlogs({keyword, category_id});
+  const filter = toBlogFilter(keyword, category_id);
+  const blogs = await getBlogs(filter);
   return (
-    <BlogFeature data={blogs} />
+    <BlogFeature data={blogs} filter={filter} />
   )
 }

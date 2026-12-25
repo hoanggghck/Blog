@@ -33,8 +33,8 @@ if(createBlogFormDto.thumbnail !== undefined) {
 formData.append(`title`, createBlogFormDto.title);
 formData.append(`slug`, createBlogFormDto.slug);
 formData.append(`content`, createBlogFormDto.content);
-formData.append(`categoryId`, createBlogFormDto.categoryId);
-formData.append(`tagId`, createBlogFormDto.tagId);
+formData.append(`categoryId`, createBlogFormDto.categoryId.toString())
+formData.append(`tagId`, createBlogFormDto.tagId.toString())
 if(createBlogFormDto.status !== undefined) {
  formData.append(`status`, createBlogFormDto.status);
  }
@@ -97,10 +97,10 @@ if(updateBlogFormDto.content !== undefined) {
  formData.append(`content`, updateBlogFormDto.content);
  }
 if(updateBlogFormDto.categoryId !== undefined) {
- formData.append(`categoryId`, updateBlogFormDto.categoryId);
+ formData.append(`categoryId`, updateBlogFormDto.categoryId.toString())
  }
 if(updateBlogFormDto.tagId !== undefined) {
- formData.append(`tagId`, updateBlogFormDto.tagId);
+ formData.append(`tagId`, updateBlogFormDto.tagId.toString())
  }
 if(updateBlogFormDto.status !== undefined) {
  formData.append(`status`, updateBlogFormDto.status);

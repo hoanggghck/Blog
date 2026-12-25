@@ -1,15 +1,18 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Req, Put, UploadedFile, UseInterceptors, Query } from '@nestjs/common';
-import { ApiBody, ApiConsumes, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 import { BlogService } from './blog.service';
 import { CreateBlogDto, CreateBlogFormDto } from './dto/create-blog.dto';
 import { UpdateBlogDto, UpdateBlogFormDto } from './dto/update-blog.dto';
+import { BlogQueryDto } from './dto/blog-query.dto';
 import { BaseResponse } from 'src/base/base.response';
 import { Public } from 'src/common/decorator/public.router';
 import { BlogDto, BlogListDto, CategoryCountDto } from './dto/blog.dto';
 import { IdDto, SuccessDto } from 'src/common/dto/result.dto';
+import { PageQueryDto } from 'src/common/dto/page-query.dto';
 import { ApiResult } from 'src/common/decorator/api-result.decorator';
+import { ParseIdPipe } from 'src/common/validation/id';
 
 @Controller('blog')
 export class BlogController extends BaseResponse {
@@ -34,21 +37,12 @@ export class BlogController extends BaseResponse {
     }
 
     @Public()
-    @ApiQuery({ name: 'page', type: Number, required: false })
-    @ApiQuery({ name: 'limit', type: Number, required: false })
-    @ApiQuery({ name: 'keyword', type: String, required: false })
-    @ApiQuery({ name: 'category_id', type: Number, required: false })
     @ApiResult(BlogListDto)
     @Get()
-    async findAll(
-        @Query('page') page: string = '1',
-        @Query('limit') limit: string = '12',
-        @Query('keyword') keyword: string,
-        @Query('category_id') category_id: string,
-    ) {
+    async findAll(@Query() query: BlogQueryDto) {
         return this.success({
             message: 'Lấy danh sách thành công',
-            result: await this.blogService.findAll(parseInt(page, 10), parseInt(limit, 10), keyword, category_id),
+            result: await this.blogService.findAll(query),
         });
     }
 
@@ -61,55 +55,48 @@ export class BlogController extends BaseResponse {
             result: await this.blogService.countPostsByCategory(),
         });
     }
-    @ApiQuery({ name: 'page', type: Number, required: false })
     @ApiResult(BlogListDto)
     @Get('full')
-    async findAllFull(
-        @Req() req: any,
-        @Query('page') page: string = '1',
-    ) {
+    async findAllFull(@Req() req: any, @Query() query: PageQueryDto) {
         return this.success({
             message: 'Lấy danh sách thành công',
-            result: await this.blogService.findAllFull(req.userId, parseInt(page, 10), 12),
+            result: await this.blogService.findAllFull(req.userId, query),
         });
     }
 
     @Public()
-    @ApiParam({ name: 'id', type: Number })
     @ApiResult(BlogDto)
     @Get(':id')
-    async findOne(@Param('id') id: string) {
+    async findOne(@Param('id', ParseIdPipe) id: number) {
         return this.success({
             message: 'Lấy blog thành công',
-            result: await this.blogService.findOne(+id),
+            result: await this.blogService.findOne(id),
         });
     }
 
     @ApiConsumes('multipart/form-data')
-    @ApiParam({ name: 'id', type: Number })
     @ApiBody({ type: UpdateBlogFormDto })
     @ApiResult(IdDto)
     @Put(':id')
     @UseInterceptors(FileInterceptor('thumbnail'))
     async update(
-        @Param('id') id: string,
+        @Param('id', ParseIdPipe) id: number,
         @Body() dto: UpdateBlogDto,
         @Req() req: any,
         @UploadedFile() file?: Express.Multer.File,
     ) {
         return this.success({
             message: 'Cập nhật blog thành công',
-            result: await this.blogService.update(+id, dto, req.userId, file),
+            result: await this.blogService.update(id, dto, req.userId, file),
         });
     }
 
-    @ApiParam({ name: 'id', type: Number })
     @ApiResult(SuccessDto)
     @Delete(':id')
-    async remove(@Param('id') id: string, @Req() req: any) {
+    async remove(@Param('id', ParseIdPipe) id: number, @Req() req: any) {
         return this.success({
             message: 'Xóa blog thành công',
-            result: await this.blogService.remove(+id, req.userId),
+            result: await this.blogService.remove(id, req.userId),
         });
     }
 }

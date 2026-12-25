@@ -1,9 +1,10 @@
-import { Controller, Post, Get, Param, Body, Delete, Req, ForbiddenException } from '@nestjs/common';
+import { Controller, Post, Get, Param, Delete, Req } from '@nestjs/common';
 import { ApiParam } from '@nestjs/swagger';
 import { ReactionService } from './reaction.service';
 import { Public } from 'src/common/decorator/public.router';
 import { ReactionDto, ReactionMessageDto, RecommendedBlogDto } from './dto/reaction.dto';
 import { ApiResult } from 'src/common/decorator/api-result.decorator';
+import { ParseIdPipe } from 'src/common/validation/id';
 
 @ApiParam({ name: 'blogId', type: Number })
 @Controller('blogs/:blogId/reactions')
@@ -13,74 +14,39 @@ export class ReactionController {
     ) {}
     @ApiResult(ReactionDto)
     @Post()
-    async addReaction(
-        @Req() req,
-    ) {
-        const { blogId } = req.params;  
-        if(!blogId) {
-            throw new ForbiddenException('Thiếu id của blog');
-        }        
-        if(!req?.user?.sub) {
-            throw new ForbiddenException('Sai đầu vào hoặc thiếu thông tin user');
-        }
-        
-        return this.reactionService.addReaction(blogId, req.user.sub);
+    async addReaction(@Param('blogId', ParseIdPipe) blogId: number, @Req() req) {
+        return this.reactionService.addReaction(blogId, req.userId);
     }
     @ApiResult(ReactionDto)
     @Delete()
-    async removeReaction(
-        @Req() req,
-    ) {
-        const { blogId } = req.params;  
-        if(!blogId) {
-            throw new ForbiddenException('Thiếu id của blog');
-        }        
-        if(!req?.user?.sub) {
-            throw new ForbiddenException('Sai đầu vào hoặc thiếu thông tin user');
-        }
-        return this.reactionService.removeReaction(blogId, req.user.sub);
+    async removeReaction(@Param('blogId', ParseIdPipe) blogId: number, @Req() req) {
+        return this.reactionService.removeReaction(blogId, req.userId);
     }
 
     @Public()
     @ApiResult([String])
     @Get()
-    async getReactions(@Param('blogId') blogId: string) {
+    async getReactions(@Param('blogId', ParseIdPipe) blogId: number) {
         return this.reactionService.getReactions(blogId);
     }
 
     @ApiResult(Boolean)
     @Get('has-reaction')
-    async hadReaction(
-        @Req() req,
-    ) {
-        const { blogId } = req.params;
-        if(!req?.user?.sub) {
-            throw new ForbiddenException('Sai đầu vào hoặc thiếu thông tin user');
-        }
-        return this.reactionService.hasReacted(blogId, req.user.sub);
+    async hadReaction(@Param('blogId', ParseIdPipe) blogId: number, @Req() req) {
+        return this.reactionService.hasReacted(blogId, req.userId);
     }
 
     @Public()
     @ApiResult(Number)
     @Get('count')
-    async countReactions(@Param('blogId') blogId: string) {
+    async countReactions(@Param('blogId', ParseIdPipe) blogId: number) {
         return this.reactionService.countReactions(blogId);
     }
     
     @ApiResult(ReactionMessageDto)
     @Post("add-likes")
-    async addLike(
-        @Req() req,
-    ) {
-        const { blogId } = req.params;  
-        if(!blogId) {
-            throw new ForbiddenException('Thiếu id của blog');
-        }        
-        if(!req?.user?.sub) {
-            throw new ForbiddenException('Sai đầu vào hoặc thiếu thông tin user');
-        }
-        
-        return this.reactionService.addLike(blogId, req.user.sub);
+    async addLike(@Param('blogId', ParseIdPipe) blogId: number, @Req() req) {
+        return this.reactionService.addLike(blogId, req.userId);
     }
 
     @Public()

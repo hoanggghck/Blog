@@ -1,26 +1,34 @@
-import { IsNotEmpty, IsOptional, IsEnum, IsString } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+
+import { IsId } from 'src/common/validation/id';
 import { BlogStatus } from '../enums/blog-status.enum';
 
 export class CreateBlogDto {
-    @IsNotEmpty()
+    @MaxLength(255, { message: 'Tiêu đề tối đa 255 ký tự' })
+    @IsNotEmpty({ message: 'Tiêu đề không được để trống' })
     title: string;
 
-    @IsNotEmpty()
+    @MaxLength(255, { message: 'Slug tối đa 255 ký tự' })
+    @IsNotEmpty({ message: 'Slug không được để trống' })
     slug: string;
 
-    @IsNotEmpty()
-    @IsString()
+    @IsString({ message: 'Nội dung phải là chữ' })
+    @IsNotEmpty({ message: 'Nội dung không được để trống' })
     content: string;
 
-    @IsNotEmpty()
-    categoryId: string;
+    // A form sends every value as text.
+    @Type(() => Number)
+    @IsId('Danh mục không hợp lệ')
+    categoryId: number;
 
-    @IsNotEmpty()
-    tagId: string;
+    @Type(() => Number)
+    @IsId('Thẻ không hợp lệ')
+    tagId: number;
 
     @IsOptional()
-    @IsEnum(BlogStatus)
+    @IsEnum(BlogStatus, { message: 'Trạng thái không hợp lệ' })
     status?: BlogStatus;
 }
 

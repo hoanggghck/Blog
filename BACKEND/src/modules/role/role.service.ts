@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -13,54 +13,27 @@ export class RoleService {
     ){}
 
     async create(dto: CreateRoleDto) {
-        try {
-            const role = this.roleRepo.create(dto);
-            await this.roleRepo.save(role);
-            return role
-        } catch(err) {
-            throw new InternalServerErrorException({ message: 'Tạo role thất bại' })
-        }
+        return this.roleRepo.save(this.roleRepo.create(dto));
     }
 
     async findAll() {
-        try {
-            const roles = await this.roleRepo.find();
-            return roles
-        } catch(err) {
-            throw new InternalServerErrorException({ message: 'Tìm tất cả role thất bại' })
-        }
+        return this.roleRepo.find();
     }
 
     async findOne(id: number) {
-        try {
-            const role = await this.roleRepo.findOne({ where: { id } });
-            if (!role) throw new NotFoundException(`không tìm thấy role`);
-            return role;
-        } catch(err) {
-            throw new InternalServerErrorException({ message: 'Tìm role thất bại' })
-        }
+        const role = await this.roleRepo.findOne({ where: { id } });
+        if (!role) throw new NotFoundException('Không tìm thấy role');
+        return role;
     }
 
     async update(id: number, dto: UpdateRoleDto) {
-        try {
-            const role = await this.roleRepo.findOne({ where: { id } });
-            if (!role) throw new NotFoundException(`không tìm thấy role`);
-            Object.assign(role, dto);
-            await this.roleRepo.save(role);
-            return role
-        } catch(err) {
-            throw new InternalServerErrorException({ message: 'Cập nhật role thất bại' })
-        }
+        const role = await this.findOne(id);
+        Object.assign(role, dto);
+        return this.roleRepo.save(role);
     }
 
     async remove(id: number) {
-        try {
-            const role = await this.roleRepo.findOne({ where: { id } });
-            if (!role) throw new NotFoundException(`không tìm thấy role`);
-            await this.roleRepo.remove(role);
-            return true
-        } catch(err) {
-            throw new InternalServerErrorException({ message: 'Xóa role thất bại' })
-        }
+        await this.roleRepo.remove(await this.findOne(id));
+        return true;
     }
 }

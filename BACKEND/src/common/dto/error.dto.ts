@@ -1,12 +1,10 @@
-import { ApiProperty } from '@nestjs/swagger';
-
 /** Body of every failed request. */
 export class ErrorDto {
-    statusCode: number;
+    /** `ACCESS_TOKEN_EXPIRED`, or the name of the HTTP status, such as `NOT_FOUND`. */
+    code: string;
 
-    /** One message, or one per invalid field when validation fails. */
-    @ApiProperty({ oneOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }] })
-    message: string | string[];
+    message: string;
 
-    error?: string;
+    /** Written to the log when the server is at fault. */
+    requestId: string;
 }

@@ -5,6 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { In, Repository } from 'typeorm';
 import { ROLES } from 'src/common/constant/role';
+import { rejectDuplicate, rejectInUse } from 'src/common/exceptions/db-conflict';
 
 @Injectable()
 export class UserService {
@@ -71,9 +72,9 @@ export class UserService {
         const emailOwner = await this.userRepo.findOne({ where: { email: updateUserDto.email } });
         if (emailOwner && emailOwner.id !== id) throw new ConflictException('Email đã tồn tại');
 
-        const result = await this.userRepo.update(
-            { id },
-            { name: updateUserDto.username, email: updateUserDto.email }
+        const result = await rejectDuplicate(
+            this.userRepo.update({ id }, { name: updateUserDto.username, email: updateUserDto.email }),
+            'Email đã tồn tại',
         );
 
         if (!result.affected) {
@@ -85,7 +86,7 @@ export class UserService {
 
     async remove(id: number) {
         await this.checkUserEsist(id);
-        const result = await this.userRepo.delete({ id });
+        const result = await rejectInUse(this.userRepo.delete({ id }), 'Không thể xóa người dùng đang có bài viết');
         if (!result.affected || result.affected === 0) {
             throw new BadGatewayException('Xóa thất bại')
         }

@@ -1,9 +1,12 @@
-import { IsNotEmpty, IsNumber } from 'class-validator';
+import { IsNotEmpty, IsString } from 'class-validator';
+
+import { IsId } from 'src/common/validation/id';
 
 export class CreateCommentDto {
-  @IsNotEmpty()
-  content: string;
+    @IsString({ message: 'Nội dung phải là chữ' })
+    @IsNotEmpty({ message: 'Nội dung không được để trống' })
+    content: string;
 
-  @IsNumber()
-  blogId: number;
+    @IsId('Bài viết không hợp lệ')
+    blogId: number;
 }

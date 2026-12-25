@@ -1,7 +1,8 @@
-import { HttpException, HttpStatus } from '@nestjs/common';
+import { UnauthorizedException } from '@nestjs/common';
 
-export class TokenExpiredException extends HttpException {
+/** The client refreshes its token when it sees this code. Any other 401 ends its session. */
+export class TokenExpiredException extends UnauthorizedException {
     constructor() {
-        super('Access token expired', 433);
+        super({ code: 'ACCESS_TOKEN_EXPIRED', message: 'Phiên đăng nhập đã hết hạn' });
     }
 }

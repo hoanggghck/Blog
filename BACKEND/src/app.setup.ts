@@ -1,0 +1,46 @@
+import { ClassSerializerInterceptor, ForbiddenException, INestApplication, ValidationPipe } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import cors from 'cors';
+import * as express from 'express';
+import { join } from 'path';
+
+import { ErrorFilter } from './common/filters/error.filter';
+import { TimeoutInterceptor } from './common/interceptors/timeout.interceptor';
+import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { Env, envConfig } from './config/env';
+import { setupSwagger } from './openapi';
+
+/** What surrounds every request. The server and the e2e tests share it. */
+export function configureApp(app: INestApplication) {
+    const env = app.get<Env>(envConfig.KEY);
+    const reflector = app.get(Reflector);
+
+    app.use('/images', cors(), express.static(join(__dirname, '..', 'public/images')));
+    if (env.NODE_ENV !== 'production') setupSwagger(app);
+
+    app.enableCors({
+        origin: (origin, callback) => {
+            // Same-origin GET requests, such as those from Swagger UI, carry no Origin
+            if (!origin || env.CORS_ORIGINS.includes(origin)) return callback(null, true);
+            return callback(new ForbiddenException('Địa chỉ gọi API không được phép'), false);
+        },
+        methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+        allowedHeaders: 'Content-Type, Authorization, refreshToken, Cache-Control',
+        credentials: true,
+    });
+
+    app.useGlobalPipes(
+        new ValidationPipe({
+            transform: true,
+            whitelist: true,
+            forbidNonWhitelisted: true,
+            stopAtFirstError: true,
+        }),
+    );
+    app.useGlobalFilters(new ErrorFilter());
+    app.useGlobalInterceptors(
+        new TimeoutInterceptor(reflector),
+        new ClassSerializerInterceptor(reflector),
+        new TransformInterceptor(),
+    );
+}

@@ -11,6 +11,8 @@
     "seed": "npm run build && node dist/database/seed.js",
     "db:reset": "npm run build && node dist/database/reset.js",
     "db:sanitize-posts": "npm run build && node dist/database/sanitize-posts.js",
+    "migration:generate": "npm run build && typeorm migration:generate -p -d dist/database/data-source.js",
+    "migration:revert": "npm run build && typeorm migration:revert -d dist/database/data-source.js",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "wdev": "nest start --watch",
