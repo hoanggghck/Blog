@@ -5,7 +5,7 @@ import { User } from 'src/modules/user/entities/user.entity';
 import dataSource from './data-source';
 
 /** Fills an empty database with sample data. Runs on every start, so it must never touch existing data. */
-async function seed() {
+export async function seed() {
     await dataSource.initialize();
 
     if (await dataSource.getRepository(User).exists()) {
@@ -18,7 +18,9 @@ async function seed() {
     await dataSource.destroy();
 }
 
-seed().catch((error) => {
-    Logger.error(error.message, error.stack, 'Seed');
-    process.exit(1);
-});
+if (require.main === module) {
+    seed().catch((error) => {
+        Logger.error(error.message, error.stack, 'Seed');
+        process.exit(1);
+    });
+}

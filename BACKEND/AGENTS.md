@@ -14,6 +14,7 @@ src/common/              Guards, decorators, interceptors, exceptions shared by 
 src/utils/               Pure helpers
 src/config/              Settings from the environment
 src/database/            Migrations, seeds and the scripts that run them
+test/                    e2e tests of the real app
 ```
 
 `modules/category/` is the smallest complete module. Copy its layout.
@@ -52,6 +53,12 @@ src/database/            Migrations, seeds and the scripts that run them
 
 - A module uses another module's data through its exported service, not by injecting its repository. Older services inject foreign repositories; do not add more.
 - Inject Redis with `@Inject('REDIS_CLIENT')`.
+
+## Tests
+
+- `npm run test:e2e` starts the app against Postgres and Redis. Each worker creates its own database, `blog_test_<n>`, and drops it on the next run.
+- A new or changed route gets a case in `test/*.e2e-spec.ts`: who may call it in `access`, wrong input in `input`. `test/setup/app.ts` has the helpers.
+- Redis is the one from your `.env`, so a test must not write to it.
 
 ## Style
 

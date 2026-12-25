@@ -1,0 +1,6 @@
+{
+  // Jest cannot load ES modules, so ts-jest also converts the few packages listed in jest-e2e.json.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "allowJs": true, "declaration": false, "incremental": false },
+  "include": [".", "../src"]
+}

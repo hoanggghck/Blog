@@ -205,6 +205,7 @@ npm run start:dev     # Development (watch mode)
 npm run build         # Production build
 npm run start:prod    # Production
 npm run seed          # Seed an empty database
+npm run test:e2e      # Test the API. Needs PostgreSQL and Redis, uses its own database
 ```
 
 ---

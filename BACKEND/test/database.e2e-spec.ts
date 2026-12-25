@@ -1,0 +1,66 @@
+import { DataSource } from 'typeorm';
+import { runSeeders } from 'typeorm-extension';
+
+import { databaseOptions } from 'src/config/connections';
+import { readEnv } from 'src/config/env';
+import { Baseline1798096850135 } from 'src/database/migrations/1798096850135-Baseline';
+import { seed } from 'src/database/seed';
+import { Image } from 'src/modules/image/entities/image.entity';
+import { User } from 'src/modules/user/entities/user.entity';
+
+import { createEmptyDatabase } from './setup/app';
+
+// The real one looks for the seeds in dist/, which a test run does not build.
+jest.mock('typeorm-extension', () => ({ ...jest.requireActual('typeorm-extension'), runSeeders: jest.fn() }));
+
+describe('database', () => {
+    let db: DataSource;
+
+    const connect = (migrationsRun = true) =>
+        new DataSource({ ...databaseOptions(readEnv()), migrationsRun }).initialize();
+    /** What TypeORM would still change to make the tables match the entities. */
+    const differences = async () =>
+        (await db.driver.createSchemaBuilder().log()).upQueries.map(({ query }) => query);
+
+    beforeEach(createEmptyDatabase);
+    afterEach(() => db.destroy());
+
+    it('is built from nothing by the migrations, as the entities describe it', async () => {
+        db = await connect();
+        expect(await differences()).toEqual([]);
+    });
+
+    it('keeps its data when it was made before there were migrations', async () => {
+        db = await connect(false);
+        const runner = db.createQueryRunner();
+        await new Baseline1798096850135().up(runner);
+        await runner.query(`ALTER TABLE "images" DROP COLUMN "ownerId"`);
+        await runner.query(`INSERT INTO "images" ("filename", "mimetype", "data", "url") VALUES ('a', 'a', 'a', 'a')`);
+        await db.destroy();
+
+        db = await connect();
+        expect(await differences()).toEqual([]);
+        expect(await db.getRepository(Image).count()).toBe(1);
+    });
+
+    it('can be repaired after a version from before migrations has opened it', async () => {
+        db = await connect();
+        await db.query(`ALTER TABLE "images" DROP COLUMN "ownerId"`);
+        await db.query(`DROP INDEX "IDX_6606e50d3a1b4a5fe6b301c9c8"`);
+        await db.query(`DELETE FROM "migrations"`);
+        await db.destroy();
+
+        db = await connect();
+        expect(await differences()).toEqual([]);
+    });
+
+    it('is filled by the seed only while it has no user', async () => {
+        db = await connect();
+        await seed();
+        expect(runSeeders).toHaveBeenCalledTimes(1);
+
+        await db.getRepository(User).save({ name: 'first', email: 'first@blog.test' });
+        await seed();
+        expect(runSeeders).toHaveBeenCalledTimes(1);
+    });
+});

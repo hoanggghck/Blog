@@ -21,4 +21,4 @@ paths:
 - Never log tokens, passwords or hashes, and never put a secret in a tracked file.
 - Tokens stay out of `localStorage`, and the refresh token stays in its `httpOnly` cookie.
 
-To verify a change here, send real requests for all of these: no token, a malformed token, an expired token, another user's token, the owner's token and an admin's token. Report the status code of each.
+To verify a change here, send real requests for all of these: no token, a malformed token, an expired token, another user's token, the owner's token and an admin's token. Report the status code of each. `BACKEND/test/access.e2e-spec.ts` does this for every route that changes data, so add a new one there.

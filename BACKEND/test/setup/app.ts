@@ -1,0 +1,106 @@
+import { INestApplication } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { Test } from '@nestjs/testing';
+import type Redis from 'ioredis';
+import request from 'supertest';
+import { DataSource } from 'typeorm';
+
+import { AppModule } from 'src/app.module';
+import { configureApp } from 'src/app.setup';
+import { databaseOptions } from 'src/config/connections';
+import { readEnv } from 'src/config/env';
+import RoleSeeder from 'src/database/seeds/02-role.seed';
+import { Category } from 'src/modules/category/entities/category.entity';
+import { Tag } from 'src/modules/tag/entities/tag.entity';
+import { User } from 'src/modules/user/entities/user.entity';
+
+type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
+export type Account = { id: number; name: string; accessToken: string; refreshToken: string };
+
+/** Drops and creates the test database, so every test file starts with no table at all. */
+export async function createEmptyDatabase() {
+    const options = databaseOptions(readEnv());
+    const server = new DataSource({ ...options, database: 'postgres', entities: [], migrationsRun: false });
+    await server.initialize();
+    await server.query(`DROP DATABASE IF EXISTS "${options.database}" WITH (FORCE)`);
+    await server.query(`CREATE DATABASE "${options.database}"`);
+    await server.destroy();
+}
+
+/** The real app on an empty database. Its migrations build the tables. */
+export class TestApp {
+    private constructor(
+        readonly app: INestApplication,
+        readonly db: DataSource,
+    ) {}
+
+    static async start() {
+        await createEmptyDatabase();
+        const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
+        const app = module.createNestApplication({ logger: ['error'] });
+        configureApp(app);
+        await app.init();
+
+        const db = app.get(DataSource);
+        await new RoleSeeder().run(db);
+        await db.getRepository(Category).save({ name: 'Backend', slug: 'backend' });
+        await db.getRepository(Tag).save({ name: 'nestjs', slug: 'nestjs' });
+        return new TestApp(app, db);
+    }
+
+    async stop() {
+        await this.app.close();
+        this.app.get<Redis>('REDIS_CLIENT').disconnect();
+    }
+
+    /** A request with an optional access token, from an address that CORS allows. */
+    request(method: Method, path: string, token?: string) {
+        const call = request(this.app.getHttpServer())[method](path).set('Origin', 'http://localhost:3000');
+        return token === undefined ? call : call.set('Authorization', `Bearer ${token}`);
+    }
+
+    async register(name: string): Promise<Account> {
+        const answer = await this.request('post', '/register').send({
+            username: name,
+            email: `${name}@blog.test`,
+            password: '123456',
+        });
+        const { id } = await this.db.getRepository(User).findOneByOrFail({ name });
+        return { id, name, ...answer.body.result };
+    }
+
+    async registerAdmin(name: string): Promise<Account> {
+        const account = await this.register(name);
+        await this.db.getRepository(User).update(account.id, { role: { id: 1 } });
+        return account;
+    }
+
+    login(name: string) {
+        return this.request('post', '/login').send({ username: name, password: '123456' });
+    }
+
+    /** A token like the server's own, unless `secret` differs. */
+    sign(payload: object, options: { expiresIn?: number; secret?: string } = {}) {
+        return this.app.get(JwtService).sign(payload, { expiresIn: 60, ...options });
+    }
+
+    expiredToken(userId: number) {
+        return this.sign({ sub: userId, typ: 'access' }, { expiresIn: -5 });
+    }
+
+    /** Creates a post through the API and returns its id. */
+    async post(author: Account, fields: Record<string, unknown> = {}): Promise<number> {
+        const slug = `post-${Math.random().toString(36).slice(2)}`;
+        const answer = await this.request('post', '/blog', author.accessToken).send({
+            title: slug,
+            slug,
+            content: '<p>text</p>',
+            categoryId: 1,
+            tagId: 1,
+            status: 'published',
+            ...fields,
+        });
+        if (answer.status !== 201) throw new Error(`No post created: ${answer.text}`);
+        return answer.body.result.id;
+    }
+}
