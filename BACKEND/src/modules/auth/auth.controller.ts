@@ -1,5 +1,6 @@
-import { Controller, Post, Body, Req, UseGuards, Get } from '@nestjs/common';
-import { ApiBody, ApiHeader } from '@nestjs/swagger';
+import { Controller, Post, Body, Req, Res, Get, HttpCode, HttpStatus, UnauthorizedException } from '@nestjs/common';
+import { ApiBody } from '@nestjs/swagger';
+import type { Request, Response } from 'express';
 
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
@@ -10,6 +11,7 @@ import { TokenDto } from './dto/token.dto';
 import { GoogleLoginDto } from './dto/google-login.dto';
 import { UserInfoDto } from 'src/modules/user/dto/user.dto';
 import { ApiResult } from 'src/common/decorator/api-result.decorator';
+import { clearSessionCookies, readRefreshToken, setSessionCookies } from './session-cookies';
 
 @Controller()
 export class AuthController extends BaseResponse {
@@ -17,35 +19,45 @@ export class AuthController extends BaseResponse {
         super()
     }
 
+    /** The refresh token goes into a cookie, so only the access token is in the answer. */
+    private signIn(res: Response, tokens: { accessToken: string; refreshToken: string; expiresAt: Date }): TokenDto {
+        setSessionCookies(res, tokens.refreshToken, tokens.expiresAt);
+        return { accessToken: tokens.accessToken };
+    }
+
     @Public()
     @ApiResult(TokenDto)
     @Post('register')
-    async register(@Body() registerDto: RegisterDto) {
+    async register(@Body() registerDto: RegisterDto, @Res({ passthrough: true }) res: Response) {
         return this.success({
             message: 'Đăng ký người dùng thành công',
-            result: await this.authService.register(registerDto)
+            result: this.signIn(res, await this.authService.register(registerDto)),
         });
     }
 
     @Public()
     @ApiResult(TokenDto)
     @Post('login')
-    async login(@Body() loginDto: LoginDto) {
+    async login(@Body() loginDto: LoginDto, @Res({ passthrough: true }) res: Response) {
         return this.success<TokenDto>({
             message: 'Đăng nhập thành công',
-            result: await this.authService.login(loginDto),
+            result: this.signIn(res, await this.authService.login(loginDto)),
         });
     }
 
+    /** Reads the refresh token from its cookie, and sets the one to send next time. */
     @Public()
-    @ApiHeader({ name: 'refreshToken', required: true })
     @ApiResult(TokenDto)
-    @Get('refresh')
-    async refreshTokens(@Req() req) {
-        return this.success<TokenDto>({
-            message: 'Làm mới token thành công',
-            result: await this.authService.refreshTokens(req.headers['refreshtoken'])
-        });
+    @HttpCode(HttpStatus.OK)
+    @Post('refresh')
+    async refreshTokens(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+        const tokens = await this.authService.refreshTokens(readRefreshToken(req));
+        if (!tokens) {
+            // The browser must not ask again. After any other failure the session may still be good.
+            clearSessionCookies(res);
+            throw new UnauthorizedException('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
+        }
+        return this.success<TokenDto>({ message: 'Làm mới token thành công', result: this.signIn(res, tokens) });
     }
 
     @ApiResult(UserInfoDto)
@@ -57,23 +69,25 @@ export class AuthController extends BaseResponse {
             })
         }
 
+    /** Ends the session of this browser. Needs only the cookie, so an expired access token does not matter. */
+    @Public()
     @ApiResult(Boolean)
-    @Get('logout')
-    async logout(@Req() req) {
-        return this.success<boolean>({
-            message: 'Đăng xuất thành công',
-            result: await this.authService.logout(req.userId),
-        });
+    @HttpCode(HttpStatus.OK)
+    @Post('logout')
+    async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+        await this.authService.logout(readRefreshToken(req));
+        clearSessionCookies(res);
+        return this.success<boolean>({ message: 'Đăng xuất thành công', result: true });
     }
 
     @Public()
     @ApiBody({ type: GoogleLoginDto })
     @ApiResult(TokenDto)
     @Post('google-login')
-    async googleLogin(@Body('accessToken') accessToken: string) {
+    async googleLogin(@Body('accessToken') accessToken: string, @Res({ passthrough: true }) res: Response) {
         return this.success({
             message: 'Đăng nhập Google thành công',
-            result: await this.authService.googleLoginWithAccessToken(accessToken),
+            result: this.signIn(res, await this.authService.googleLoginWithAccessToken(accessToken)),
         });
     }
 }

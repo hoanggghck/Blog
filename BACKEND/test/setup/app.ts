@@ -1,8 +1,9 @@
-import { INestApplication } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import type Redis from 'ioredis';
-import request from 'supertest';
+import request, { type Response } from 'supertest';
 import { DataSource } from 'typeorm';
 
 import { AppModule } from 'src/app.module';
@@ -16,6 +17,10 @@ import { User } from 'src/modules/user/entities/user.entity';
 
 type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 export type Account = { id: number; name: string; accessToken: string; refreshToken: string };
+
+/** The cookies that the browser keeps after this answer. The value of a cleared one is ''. */
+export const cookiesOf = (answer: Response): Record<string, string | undefined> =>
+    Object.fromEntries((answer.get('Set-Cookie') ?? []).map((cookie) => cookie.split(';')[0].split('=')));
 
 /** Drops and creates the test database, so every test file starts with no table at all. */
 export async function createEmptyDatabase() {
@@ -37,7 +42,7 @@ export class TestApp {
     static async start() {
         await createEmptyDatabase();
         const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
-        const app = module.createNestApplication({ logger: ['error'] });
+        const app = module.createNestApplication<NestExpressApplication>({ logger: ['error'] });
         configureApp(app);
         await app.init();
 
@@ -66,7 +71,7 @@ export class TestApp {
             password: '123456',
         });
         const { id } = await this.db.getRepository(User).findOneByOrFail({ name });
-        return { id, name, ...answer.body.result };
+        return { id, name, ...answer.body.result, refreshToken: cookiesOf(answer).refreshToken };
     }
 
     async registerAdmin(name: string): Promise<Account> {

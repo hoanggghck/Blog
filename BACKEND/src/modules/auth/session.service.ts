@@ -69,8 +69,10 @@ export class SessionService {
         return { user, expiresAt, refreshToken: `${id}.${this.secretAfter(secret)}` };
     }
 
-    async endAll(userId: number) {
-        await this.sessions.delete({ userId });
+    /** Does not look at the secret, because `renew` ends the session for a wrong one as well. */
+    async end(refreshToken = '') {
+        const [id] = refreshToken.split('.');
+        if (isUUID(id)) await this.sessions.delete({ id });
     }
 
     /**

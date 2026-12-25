@@ -4,7 +4,7 @@ import { MoreThan } from 'typeorm';
 import { Session } from 'src/modules/auth/entities/session.entity';
 import { User } from 'src/modules/user/entities/user.entity';
 
-import { Account, TestApp } from './setup/app';
+import { Account, cookiesOf, TestApp } from './setup/app';
 
 describe('login and tokens', () => {
     let t: TestApp;
@@ -12,10 +12,13 @@ describe('login and tokens', () => {
     let bob: Account;
 
     const info = (token?: string) => t.request('get', '/info', token);
-    const refresh = (token: string) => t.request('get', '/refresh').set('refreshToken', token);
-    const signIn = async (name: string): Promise<string> => (await t.login(name)).body.result.refreshToken;
+    /** A request from a browser that has this refresh token. */
+    const withCookie = (path: string, token: string) =>
+        t.request('post', path).set('Cookie', `theme=dark; refreshToken=${token}; signedIn=1`);
+    const refresh = (token: string) => withCookie('/refresh', token);
+    const signIn = async (name: string) => cookiesOf(await t.login(name)).refreshToken!;
     /** Refreshes and returns the token to send next time. */
-    const renew = async (token: string): Promise<string> => (await refresh(token)).body.result.refreshToken;
+    const renew = async (token: string) => cookiesOf(await refresh(token)).refreshToken!;
     /** As if the last refresh of every session was a minute ago. */
     const wait = () =>
         t.db
@@ -118,10 +121,41 @@ describe('login and tokens', () => {
         expect(await sessions.existsBy({ id })).toBe(false);
     });
 
-    it('ends the session on logout', async () => {
-        const session = (await t.login('alice')).body.result;
-        expect((await t.request('get', '/logout', session.accessToken)).status).toBe(200);
-        expect((await refresh(session.refreshToken)).status).toBe(401);
+    it('puts the refresh token into a cookie that JavaScript cannot read, and nowhere else', async () => {
+        const login = await t.login('alice');
+        const answers = [login, await refresh(cookiesOf(login).refreshToken!)];
+        for (const answer of answers) {
+            expect(answer.body.result).toEqual({ accessToken: expect.any(String) });
+            const [token, marker] = answer.get('Set-Cookie')!;
+            const flags = /; Max-Age=(\d+); Path=\/; Expires=[^;]+;( HttpOnly;)? Secure; SameSite=Lax$/;
+            expect(token).toMatch(/^refreshToken=[\w-]{36}\.[\w-]{43};/);
+            expect(marker).toMatch(/^signedIn=1;/);
+            expect(flags.exec(token)?.[2]).toBe(' HttpOnly;');
+            expect(flags.exec(marker)?.[2]).toBeUndefined();
+            expect(Number(flags.exec(token)?.[1]) / 86_400).toBeCloseTo(30, 2);
+        }
+    });
+
+    it('removes the cookies when the session is over', async () => {
+        const answer = await refresh('garbage');
+        expect([answer.status, cookiesOf(answer)]).toEqual([401, { refreshToken: '', signedIn: '' }]);
+    });
+
+    it('ends the session of this browser on logout, also when the access token has expired', async () => {
+        const [here, elsewhere] = [await signIn('alice'), await signIn('alice')];
+        const answer = await withCookie('/logout', here).set('Authorization', `Bearer ${t.expiredToken(alice.id)}`);
+        expect([answer.status, cookiesOf(answer)]).toEqual([200, { refreshToken: '', signedIn: '' }]);
+        expect((await refresh(here)).status).toBe(401);
+        expect((await refresh(elsewhere)).status).toBe(200);
+        expect((await t.request('post', '/logout')).status).toBe(200);
+    });
+
+    it('does not use the cookie for a page of another site', async () => {
+        const token = await signIn('alice');
+        for (const path of ['/refresh', '/logout']) {
+            expect((await withCookie(path, token).set('Origin', 'http://evil.test')).status).toBe(403);
+        }
+        expect((await refresh(token)).status).toBe(200);
     });
 
     it('locks out a banned user', async () => {

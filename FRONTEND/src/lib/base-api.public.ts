@@ -4,19 +4,16 @@ import axios, {
   AxiosResponse,
 } from 'axios';
 
+import { BACKEND_URL } from '@/lib/backend-url';
+
 export class BaseApiService {
   private static instance: BaseApiService;
   protected client: AxiosInstance;
   constructor(headers: Record<string, string> = { 'Content-Type': 'application/json' }) {
-    const isServer = typeof window === 'undefined';
-    const baseURL = isServer
-    ? (process.env.INTERNAL_API || 'http://localhost:3088')   // server-side
-    : (process.env.NEXT_PUBLIC_BASE_API || 'http://localhost:3088'); // client-side
     this.client = axios.create({
-      baseURL: baseURL,
+      baseURL: typeof window === 'undefined' ? BACKEND_URL : '/api',
       headers: {
         ...headers,
-        "Origin": isServer ? process.env.NEXT_PUBLIC_BASE_URL : undefined,
         "Cache-Control": "no-cache",
       }
     });

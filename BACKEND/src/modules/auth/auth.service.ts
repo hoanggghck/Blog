@@ -35,8 +35,7 @@ export class AuthService {
 
     /** For the browser that sent the request. The user's other browsers stay signed in. */
     private async startSession(userId: number) {
-        const { refreshToken } = await this.sessions.start(userId);
-        return { accessToken: signAccessToken(this.jwtService, userId), refreshToken };
+        return { ...(await this.sessions.start(userId)), accessToken: signAccessToken(this.jwtService, userId) };
     }
 
     async register(dto: RegisterDto) {
@@ -74,17 +73,16 @@ export class AuthService {
         return this.startSession(user.id);
     }
 
-    async refreshTokens(refreshToken: string) {
+    /** Returns null when the session is over. */
+    async refreshTokens(refreshToken?: string) {
         const session = await this.sessions.renew(refreshToken);
-        if (!session || this.isLocked(session.user)) {
-            throw new UnauthorizedException('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
-        }
-        return { accessToken: signAccessToken(this.jwtService, session.user.id), refreshToken: session.refreshToken };
+        if (!session || this.isLocked(session.user)) return null;
+        const { user, ...tokens } = session;
+        return { ...tokens, accessToken: signAccessToken(this.jwtService, user.id) };
     }
 
-    async logout(userId: number) {
-        await this.sessions.endAll(userId);
-        return true;
+    async logout(refreshToken?: string) {
+        await this.sessions.end(refreshToken);
     }
 
     async googleLoginWithAccessToken(accessToken: string) {

@@ -12,10 +12,10 @@ Start with the failing request in the network panel: URL, status, body. Then fin
 | 500 "Có lỗi xảy ra, vui lòng thử lại sau" | The backend failed for a reason it does not send | Its log: search for the `requestId` of the response |
 | A field is always `undefined` | The type declares it but the API does not return it | The real response, then the mismatch table in `.claude/rules/api-contract.md` |
 | `Cannot read properties of undefined (reading 'data')` in `onError` | The network failed, so `err.response` is missing | Use `err.response?.data?.message` |
-| `sessionStorage is not defined` | The private client ran on the server | Move the call to a hook, or use a public endpoint |
-| Works in the browser, fails while rendering on the server | The server uses `INTERNAL_API`, the browser `NEXT_PUBLIC_BASE_API` | Both variables; `blog_backend` resolves only inside Docker |
-| 403 "Địa chỉ gọi API không được phép" | The origin is not in the backend's `CORS_ORIGINS` | A request without an `Origin` header is accepted, so `curl` does not reproduce it |
-| The user is empty after a reload | The page is under `(blank)`, which does not mount `UserHydrator`, or the tab has no `accessToken` | The route group, then `sessionStorage` |
+| `Not signed in` | The private client ran on the server, or for a guest | Move the call to a hook, or wrap the action in `openDialog()` |
+| Every call to `/api` answers 500 "Internal Server Error" | The frontend cannot reach the backend | `INTERNAL_API`; `blog_backend` resolves only inside Docker |
+| 403 "Địa chỉ gọi API không được phép" on every `POST` | The address in the browser is not in the backend's `CORS_ORIGINS` | A request without an `Origin` header is accepted. Browsers send none for a `GET` on the same address, and `curl` never does |
+| The user is empty after a reload | The page is under `(blank)`, which does not mount `UserHydrator`, or the session is over | The route group, then the answer of `/api/refresh` |
 | Hydration warning | Dates, `window` or storage read during render | Move the read into an effect |
 
 Remove any logging you added, and never log a token.

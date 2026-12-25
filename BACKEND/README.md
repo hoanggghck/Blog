@@ -92,9 +92,9 @@ An **ErrorFilter** gives every failed request this body, also when the failure w
 ### Refresh Token (RT)
 - One for each signed-in browser, valid for 30 days from the login
 - Stored **hashed** in the `sessions` table, one row per browser. To sign everybody out, empty that table
-- Sent via **HttpOnly cookie** — inaccessible to JavaScript
-- `/refresh` issues a new AT, and replaces the RT at most every 30 seconds. The one before it still works, in case the answer was lost. An older one may be stolen, so it ends the session
-- On logout, the session is deleted
+- Sent via **HttpOnly cookie** — inaccessible to JavaScript. A second, readable cookie `signedIn` tells the frontend that there is a session
+- `POST /refresh` issues a new AT, and replaces the RT at most every 30 seconds. The one before it still works, in case the answer was lost. An older one may be stolen, so it ends the session
+- `POST /logout` deletes the session of this browser and clears both cookies
 
 ### Google OAuth2
 - Passport.js `GoogleStrategy` handles the OAuth handshake

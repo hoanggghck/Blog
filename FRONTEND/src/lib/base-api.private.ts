@@ -6,42 +6,32 @@ import axios, {
 } from 'axios';
 import toast from 'react-hot-toast';
 
-import type { LoginResponseType } from '@/types/auth';
-
 import { ACCESS_TOKEN_EXPIRED, HTTP_STATUS } from '@/const/httpStatus';
-import { publicRequest } from '@/lib/base-api.public';
-import { getCookies, removeCookies, setCookies } from '@/lib/cookies';
+import { hasSession, renewAccessToken } from '@/lib/session';
 import { useAuthenStore } from '@/stores/useAuthenStore';
 import { navigateTo } from '@/utils/navigation';
 
 type RetriableConfig = InternalAxiosRequestConfig & { isRetry?: boolean };
 
-const currentBearer = () => `Bearer ${sessionStorage.getItem('accessToken')}`;
+const currentBearer = () => `Bearer ${useAuthenStore.getState().accessToken}`;
 
-/** Forgets the tokens and the user, so that public pages work again as a guest, and asks for a new login. */
-async function endSession(message?: string) {
-  sessionStorage.removeItem('accessToken');
+/** Forgets the token and the user, so that public pages work again as a guest, and asks for a new login. */
+function endSession(message?: string) {
   useAuthenStore.getState().clearUser();
-  await removeCookies();
   toast.error(message || 'Vui lòng đăng nhập lại');
   navigateTo('/login');
 }
 
-async function requestNewTokens() {
-  const { refreshToken } = await getCookies();
-  if (!refreshToken && !sessionStorage.getItem('accessToken')) throw new Error('Not signed in');
+async function requestAccessToken() {
+  // A guest. There is no session to end, so only this request fails.
+  if (!hasSession() && !useAuthenStore.getState().accessToken) throw new Error('Not signed in');
 
   try {
-    const { result } = await publicRequest<{ result: LoginResponseType }>({
-      url: '/refresh',
-      headers: { refreshToken },
-    });
-    sessionStorage.setItem('accessToken', result.accessToken);
-    await setCookies(result.refreshToken);
+    await renewAccessToken();
   } catch (error) {
-    // Only a 401 ends the session. A network error or a 500 can pass, so the tokens stay.
+    // Only a 401 ends the session. A network error or a 500 can pass.
     if (axios.isAxiosError(error) && error.response?.status === HTTP_STATUS.Unauthorized) {
-      await endSession('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
+      endSession(error.response.data?.message);
     }
     throw error;
   }
@@ -49,9 +39,9 @@ async function requestNewTokens() {
 
 let renewal: Promise<void> | null = null;
 
-/** Shared by all requests: the backend ends a session whose refresh token arrives twice. */
-function renewTokens() {
-  renewal ??= requestNewTokens().finally(() => {
+/** Shared by all requests, so that the end of the session is told only once. */
+function ensureAccessToken() {
+  renewal ??= requestAccessToken().finally(() => {
     renewal = null;
   });
   return renewal;
@@ -61,11 +51,8 @@ export class BaseApiService {
   private static instance: BaseApiService;
   protected client: AxiosInstance;
   constructor(headers: Record<string, string> = { 'Content-Type': 'application/json' }) {
-    const baseURL = typeof window === 'undefined'
-    ? (process.env.INTERNAL_API || 'http://localhost:3088')   // server-side
-    : (process.env.NEXT_PUBLIC_BASE_API || 'http://localhost:3088'); // client-side
     this.client = axios.create({
-      baseURL: baseURL,
+      baseURL: '/api',
       headers: {
         ...headers,
         "Cache-Control": "no-cache",
@@ -84,8 +71,8 @@ export class BaseApiService {
   private setupInterceptors() {
     this.client.interceptors.request.use(
       async (config) => {
-        // A new tab shares the cookie but has no access token yet.
-        if (!sessionStorage.getItem('accessToken')) await renewTokens();
+        // After a reload and in a new tab, only the cookie is there.
+        if (!useAuthenStore.getState().accessToken) await ensureAccessToken();
         config.headers['Authorization'] = currentBearer();
         return config;
       },
@@ -107,11 +94,11 @@ export class BaseApiService {
 
         if (isExpired && config && !config.isRetry) {
           config.isRetry = true;
-          if (usedCurrentToken) await renewTokens();
+          if (usedCurrentToken) await ensureAccessToken();
           return this.client.request(config);
         }
         if (status === HTTP_STATUS.Unauthorized && !isExpired && usedCurrentToken) {
-          await endSession(error.response.data?.message);
+          endSession(error.response.data?.message);
         }
         if (status === HTTP_STATUS.Forbidden) {
           navigateTo("/");

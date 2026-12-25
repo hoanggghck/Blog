@@ -1,5 +1,6 @@
-import { ClassSerializerInterceptor, ForbiddenException, INestApplication, ValidationPipe } from '@nestjs/common';
+import { ClassSerializerInterceptor, ForbiddenException, ValidationPipe } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import cors from 'cors';
 import * as express from 'express';
 import { join } from 'path';
@@ -11,22 +12,26 @@ import { Env, envConfig } from './config/env';
 import { setupSwagger } from './openapi';
 
 /** What surrounds every request. The server and the e2e tests share it. */
-export function configureApp(app: INestApplication) {
+export function configureApp(app: NestExpressApplication) {
     const env = app.get<Env>(envConfig.KEY);
     const reflector = app.get(Reflector);
+
+    // Requests come through the frontend. This makes `req.ip` the address of the visitor, which the frontend passes on.
+    // Only a server in the same private network is believed.
+    app.set('trust proxy', ['loopback', 'linklocal', 'uniquelocal']);
 
     app.use('/images', cors(), express.static(join(__dirname, '..', 'public/images')));
     if (env.NODE_ENV !== 'production') setupSwagger(app);
 
     app.enableCors({
+        // Not only for CORS: it keeps the pages of other sites from using the session cookie.
         origin: (origin, callback) => {
             // Same-origin GET requests, such as those from Swagger UI, carry no Origin
             if (!origin || env.CORS_ORIGINS.includes(origin)) return callback(null, true);
             return callback(new ForbiddenException('Địa chỉ gọi API không được phép'), false);
         },
         methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-        allowedHeaders: 'Content-Type, Authorization, refreshToken, Cache-Control',
-        credentials: true,
+        allowedHeaders: 'Content-Type, Authorization, Cache-Control',
     });
 
     app.useGlobalPipes(

@@ -10,7 +10,6 @@ import type {
   AuthLogin201,
   AuthLogout200,
   AuthRefreshTokens200,
-  AuthRefreshTokensHeaders,
   AuthRegister201,
   GoogleLoginDto,
   LoginDto,
@@ -43,12 +42,14 @@ import { privateRequest } from '../lib/base-api.private';
     },
       );
     }
-  export const authRefreshTokens = (
-    headers: AuthRefreshTokensHeaders,
+  /**
+ * @summary Reads the refresh token from its cookie, and sets the one to send next time.
+ */
+export const authRefreshTokens = (
+
  ) => {
       return publicRequest<AuthRefreshTokens200>(
-      {url: `/refresh`, method: 'GET',
-      headers
+      {url: `/refresh`, method: 'POST'
     },
       );
     }
@@ -60,11 +61,14 @@ import { privateRequest } from '../lib/base-api.private';
     },
       );
     }
-  export const authLogout = (
+  /**
+ * @summary Ends the session of this browser. Needs only the cookie, so an expired access token does not matter.
+ */
+export const authLogout = (
 
  ) => {
-      return privateRequest<AuthLogout200>(
-      {url: `/logout`, method: 'GET'
+      return publicRequest<AuthLogout200>(
+      {url: `/logout`, method: 'POST'
     },
       );
     }

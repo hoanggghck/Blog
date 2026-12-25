@@ -10,6 +10,7 @@ import {
 } from "@/apis/reaction";
 import { queryClient } from "@/lib/react-query";
 import { toastError } from "@/lib/toast-error";
+import { useAuthenStore } from "@/stores/useAuthenStore";
 
 export function useCreateReaction() {
   return useMutation({
@@ -37,15 +38,11 @@ export function useRemoveReaction() {
 }
 
 export const useGetUserHasReactionBlog = (id: number) => {
+  const { user, isAuthorize } = useAuthenStore();
   return useQuery<boolean, Error>({
-    queryKey: ["hasReaction", id],
-    queryFn: async () => {
-      const token = sessionStorage.getItem('accessToken');
-      if (token) {
-        return (await reactionHadReaction(id)).result;
-      }
-      return false;
-    },
+    queryKey: ["hasReaction", id, user.id],
+    queryFn: async () => (await reactionHadReaction(id)).result,
+    enabled: isAuthorize,
     retry: false,
     staleTime: Infinity,
   });

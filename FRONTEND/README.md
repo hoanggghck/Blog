@@ -153,7 +153,7 @@ npm run build     # a changed field shows up as a type error in src/mappers
 
 Set `OPENAPI_SOURCE` to read another URL or a file, such as `../BACKEND/openapi.json` from `npm run openapi`.
 
-- `@Public()` routes go through `lib/base-api.public.ts`. All others go through `lib/base-api.private.ts`, which adds the tokens and refreshes them. `orval.config.ts` reads this from the document.
+- `@Public()` routes go through `lib/base-api.public.ts`. All others go through `lib/base-api.private.ts`, which adds the access token and renews it. `orval.config.ts` reads this from the document.
 - ESLint allows `@/apis` only in `hooks/`, `services/` and `mappers/`, and the backend types only in `mappers/`.
 
 ---
@@ -169,9 +169,11 @@ Set `OPENAPI_SOURCE` to read another URL or a file, such as `../BACKEND/openapi.
 | Token | Storage | Reason |
 |-------|---------|--------|
 | Access Token | Memory (Zustand) | Short-lived; not persisted to prevent XSS theft |
-| Refresh Token | HttpOnly Cookie | Not accessible by JS; safe from XSS |
+| Refresh Token | HttpOnly Cookie, set by the backend | Not accessible by JS; safe from XSS |
 
-On page reload, the app calls `/auth/refresh` with the RT cookie to silently restore the session — no login screen flash.
+On page reload, the app calls `/api/refresh` with the RT cookie to silently restore the session — no login screen flash.
+
+The browser knows one address only. `src/middleware.ts` passes `/api` on to the backend, so the cookies need no CORS.
 
 ---
 
@@ -223,7 +225,8 @@ Custom rules enforce architectural conventions:
 ## 🌐 Environment Variables
 
 ```env
-NEXT_PUBLIC_API_BASE_URL=http://localhost:3088
+# Where the Next.js server finds the backend. The browser calls /api instead
+INTERNAL_API=http://localhost:3088
 NEXT_PUBLIC_GOOGLE_CLIENT_ID=...
 ```
 
