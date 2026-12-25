@@ -187,8 +187,8 @@ node dist/database/sanitize-posts.js
 
 ## 🗄️ TypeORM
 
-- Entities are the single source of truth for the database schema
-- Migrations are used instead of `synchronize: true` in production — prevents accidental data loss
+- Only migrations change the tables. The server and the scripts run the pending ones when they connect
+- After changing an entity, stop the server and run `npm run migration:generate -- src/database/migrations/<Name>`. Read the new migration before you start the server again, because that runs it
 - Repository pattern: services inject TypeORM repositories, never query the DB directly from controllers
 
 ---
@@ -206,8 +206,7 @@ npm install
 npm run start:dev     # Development (watch mode)
 npm run build         # Production build
 npm run start:prod    # Production
-npm run migration:run # Run pending migrations
-npm run seed          # Seed the database
+npm run seed          # Seed an empty database
 ```
 
 ---

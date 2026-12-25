@@ -6,11 +6,13 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   JoinColumn,
+  Index,
 } from 'typeorm';
 import { Blog } from 'src/modules/blog/entities/blog.entity';
 import { User } from 'src/modules/user/entities/user.entity';
 
 @Entity('comments')
+@Index(['blogId', 'createdAt'])
 export class Comment {
   @PrimaryGeneratedColumn()
   id: number;

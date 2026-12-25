@@ -13,6 +13,7 @@ src/modules/<name>/
 src/common/              Guards, decorators, interceptors, exceptions shared by modules
 src/utils/               Pure helpers
 src/config/              Settings from the environment
+src/database/            Migrations, seeds and the scripts that run them
 ```
 
 `modules/category/` is the smallest complete module. Copy its layout.

@@ -17,7 +17,7 @@ Read `AGENTS.md`, the `AGENTS.md` of each app in the diff, and the files in `.cl
 ## What to look for, in this order
 
 1. **Access.** For each new or changed route: who can call it, which guard enforces that, and whether the stored row's owner is checked. Trace where the user id comes from.
-2. **Data loss.** Entity changes under `synchronize`, seeds, cascades, and several writes without a transaction.
+2. **Data loss.** Migrations that drop or narrow a column, an entity change without a migration, seeds, cascades, and several writes without a transaction.
 3. **Contract.** Compare the DTO and the mapped response with the frontend type, API call, hook and form fields.
 4. **Behaviour.** Missing rows, empty lists, non-numeric ids, a failed request, two requests at once. For a query hook: a complete key, and invalidation after each mutation.
 5. **Rendering.** Browser-only code in a Server Component, a page frozen at build time, unsanitized HTML.

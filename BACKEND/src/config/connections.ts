@@ -14,7 +14,10 @@ export const databaseOptions = (env: Env) =>
         password: env.DB_PASS,
         database: env.DB_NAME,
         entities: [join(__dirname, '../modules/**/entities/*.entity{.ts,.js}')],
-        synchronize: true,
+        // Only migrations change the tables. Pending ones run on every connect, before anything else.
+        synchronize: false,
+        migrations: [join(__dirname, '../database/migrations/*{.ts,.js}')],
+        migrationsRun: true,
     }) satisfies DataSourceOptions;
 
 export const redisOptions = (env: Env): RedisOptions => ({
