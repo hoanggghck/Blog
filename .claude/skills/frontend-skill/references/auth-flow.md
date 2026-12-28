@@ -2,14 +2,14 @@
 
 | Piece | Where |
 |---|---|
-| Address of the API | `/api` on the frontend's own address. `src/middleware.ts` passes it on to the backend at `INTERNAL_API` |
+| Address of the API | `/api` on the frontend's own address. `src/proxy.ts` passes it on to the backend at `INTERNAL_API` |
 | Access token, 15 minutes | `useAuthenStore`, only in memory. Each tab has its own, and a reload loses it |
 | Refresh token, 30 days | `httpOnly` cookie `refreshToken`, set and cleared by the backend alone |
-| Is there a session? | Cookie `signedIn`, which comes and goes with the one above. Read by `hasSession()` in `lib/session.ts` and by the middleware |
+| Is there a session? | Cookie `signedIn`, which comes and goes with the one above. Read by `hasSession()` in `lib/session.ts` and by `src/proxy.ts` |
 | Signed-in user | `useAuthenStore`, filled by `app/(full)/UserHydrator.tsx` through `useGetUser()` |
 | Request headers and renewal | `lib/base-api.private.ts`, with `renewAccessToken()` from `lib/session.ts` |
 | Login, register, Google, logout | `hooks/auth/useAuth.ts` |
-| Redirect for `/dashboard` | `src/middleware.ts`, which only checks that `signedIn` exists |
+| Redirect for `/dashboard` | `src/proxy.ts`, which only checks that `signedIn` exists |
 
 ## What the private client does
 

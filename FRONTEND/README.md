@@ -1,6 +1,6 @@
 # 🎨 Frontend — Blog Platform
 
-Built with **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS**, **shadcn/ui**, **React Query**, and **Zustand**.
+Built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS**, **shadcn/ui**, **React Query**, and **Zustand**.
 
 The frontend is designed with a clear separation of concerns, performance-first mindset, and long-term maintainability. Every architectural decision was made intentionally — from folder structure to token management — to reflect production-grade thinking.
 
@@ -175,7 +175,7 @@ Google's own button on the login and register pages gives an ID token, which the
 
 On page reload, the app calls `/api/refresh` with the RT cookie to silently restore the session — no login screen flash.
 
-The browser knows one address only. `src/middleware.ts` passes `/api` on to the backend, so the cookies need no CORS.
+The browser knows one address only. `src/proxy.ts` passes `/api` on to the backend, so the cookies need no CORS.
 
 ---
 
@@ -197,7 +197,7 @@ The browser knows one address only. `src/middleware.ts` passes `/api` on to the 
 
 ### Image Optimization
 - All blog images go through `next/image` — automatic WebP conversion, responsive `srcset`, lazy loading by default
-- Above-the-fold hero images use `priority` prop to prevent LCP regression
+- Above-the-fold hero images use `preload` prop to prevent LCP regression
 - Uploaded images are size-validated on the client before upload to avoid wasted bandwidth
 
 ### SEO
@@ -240,6 +240,6 @@ NEXT_PUBLIC_GOOGLE_CLIENT_ID=
 ```bash
 npm install
 npm run dev       # Development
-npm run build     # Production build
+npm run build     # ESLint check, then the production build
 npm run lint      # ESLint check
 ```

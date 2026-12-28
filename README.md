@@ -63,6 +63,7 @@ docker-compose up db redis
 
 # Install the packages again after package.json changed
 docker-compose run --rm backend npm ci
+docker-compose run --rm --no-deps frontend npm ci
 ```
 
 ### Stop & clean up
