@@ -1,0 +1,110 @@
+# The website on a server, with HTTPS. "Production" in README.md says how to use it.
+
+# Keeps the data apart from the development setup in docker-compose.yml, also on the same computer
+name: blog-production
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    # Deletes old lines. The default driver keeps all of them until the disk is full
+    driver: local
+
+services:
+  # The only service that the internet reaches
+  proxy:
+    <<: *service
+    build:
+      context: .
+      # A copy in the image, because "up --build" does not notice a change of a mounted file
+      dockerfile_inline: |
+        FROM caddy:2
+        COPY Caddyfile /etc/caddy/Caddyfile
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?see .env.example}
+    volumes:
+      # The certificates
+      - proxy_data:/data
+    depends_on:
+      - frontend
+      - backend
+
+  frontend:
+    <<: *service
+    build:
+      context: ./FRONTEND
+      args:
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    environment:
+      INTERNAL_API: http://backend:3088
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/favicon/favicon.ico"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      - backend
+
+  backend:
+    <<: *service
+    build:
+      context: ./BACKEND
+    environment:
+      APP_PORT: 3088
+      DB_HOST: db
+      DB_USER: postgres
+      DB_PASS: ${DB_PASS:?see .env.example}
+      DB_NAME: blogdb
+      REDIS_HOST: redis
+      JWT_SECRET: ${JWT_SECRET:?see .env.example}
+      CORS_ORIGINS: https://${SITE_ADDRESS}
+      BACKEND_URL: https://${SITE_ADDRESS}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    volumes:
+      # The only copy of every uploaded image
+      - images:/app/public/images
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3088/health/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  db:
+    <<: *service
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_DB: blogdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # With -h, because Postgres restarts once while it sets up a new database, and until then answers without it only
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "blogdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    <<: *service
+    image: redis:7
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  proxy_data:
+  images:
+  postgres_data:
+  redis_data:

@@ -22,7 +22,7 @@ A component that needs data is a feature. A server response belongs in TanStack 
 ## Data
 
 - `orval.config.ts` sends `@Public()` routes through `publicRequest` and the rest through `privateRequest`. The latter needs the session of the browser, so it works only there.
-- The browser calls the backend at `/api` on its own address, and `src/proxy.ts` passes that on. The server calls the backend directly, at `INTERNAL_API`.
+- The browser calls the backend at `/api` on its own address, and `src/proxy.ts` passes that on, in production the `Caddyfile`. The server calls the backend directly, at `INTERNAL_API`.
 - Only `lib/` creates Axios instances.
 - A generated function resolves to `{ code, message, result }`. Pass `result` through a mapper before returning it from a hook or service. Lists are `{ items, page, total, limit }`, mapped with `toPage`.
 - A query key contains every value the query depends on: `["comment", blogId]`, not `["comment"]`.

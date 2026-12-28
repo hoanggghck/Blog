@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // For the Docker image: also collects a server with only the files it needs, in .next/standalone.
+  output: "standalone",
   // Google's button needs this header while the site runs on http://localhost, see
   // https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid
   headers: async () =>

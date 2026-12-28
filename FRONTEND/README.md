@@ -175,7 +175,7 @@ Google's own button on the login and register pages gives an ID token, which the
 
 On page reload, the app calls `/api/refresh` with the RT cookie to silently restore the session — no login screen flash.
 
-The browser knows one address only. `src/proxy.ts` passes `/api` on to the backend, so the cookies need no CORS.
+The browser knows one address only. `src/proxy.ts` passes `/api` on to the backend, so the cookies need no CORS. In production, the `Caddyfile` does this before a request gets here.
 
 ---
 

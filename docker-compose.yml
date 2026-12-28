@@ -7,8 +7,9 @@ services:
       context: ./BACKEND
       target: dev-stage
     container_name: blog_backend
+    # Only this machine can connect, because everybody knows the passwords of the sample accounts
     ports:
-      - "3088:3088"
+      - "127.0.0.1:3088:3088"
     environment:
       APP_PORT: 3088
       DB_HOST: db
@@ -41,9 +42,10 @@ services:
   frontend:
     build:
       context: ./FRONTEND
+      target: dev-stage
     container_name: blog_frontend
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       NODE_OPTIONS: "--no-deprecation"
       INTERNAL_API: http://blog_backend:3088

@@ -17,8 +17,8 @@ export function configureApp(app: NestExpressApplication) {
     const env = app.get<Env>(envConfig.KEY);
     const reflector = app.get(Reflector);
 
-    // Requests come through the frontend. This makes `req.ip` the address of the visitor, which the frontend passes on.
-    // Only a server in the same private network is believed.
+    // Requests come through Caddy, in development through the frontend. This makes `req.ip` the address of the visitor,
+    // which both pass on. Only a server in the same private network is believed.
     app.set('trust proxy', ['loopback', 'linklocal', 'uniquelocal']);
 
     app.use(
@@ -30,7 +30,7 @@ export function configureApp(app: NestExpressApplication) {
         }),
     );
 
-    // The pages that show the images are on another address.
+    // In development, the pages that show the images are on another address.
     app.use('/images', helmet.crossOriginResourcePolicy({ policy: 'cross-origin' }), cors(), express.static(IMAGE_FOLDER));
     if (env.NODE_ENV !== 'production') setupSwagger(app);
 
