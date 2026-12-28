@@ -67,7 +67,7 @@ Model: `app/(full)/blog/page.tsx` with `features/blog/`.
 3. When `generateMetadata` and the page need the same record, put the read in `services/` with `cache()`, as `getBlogDetail` does.
 4. Call `notFound()` for a missing record.
 5. Add `loading.tsx` if the page waits for data.
-6. A page that needs login must be added to `src/middleware.ts`, and its endpoints must be protected in the backend.
+6. A page that needs login must be added to `src/proxy.ts`, and its endpoints must be protected in the backend.
 
 ## Add a dashboard tab
 

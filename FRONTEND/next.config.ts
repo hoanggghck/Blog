@@ -19,6 +19,10 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
   },
   reactStrictMode: false,
+  // Without these two, every `next dev` writes its own blocks into AGENTS.md. The second one also turns off the warning
+  // about known vulnerabilities, so run `npm audit --omit=dev` from time to time.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
 };
 
 export default nextConfig;

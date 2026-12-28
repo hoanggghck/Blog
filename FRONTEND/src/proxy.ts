@@ -6,8 +6,8 @@ import { BACKEND_URL } from '@/lib/backend-url';
 
 export const config = { matcher: ['/api/:path*', '/dashboard/:path*'] };
 
-export function middleware(request: NextRequest) {
-  // Without "..", unlike the path that `matcher` sees. So it can also be a path outside of the two above.
+export function proxy(request: NextRequest) {
+  // Not always a path of the two above: the matcher also accepts "/api" alone, and encoded ones such as "/%61pi/x".
   const { pathname, search } = request.nextUrl;
 
   if (pathname.startsWith('/api/')) {
