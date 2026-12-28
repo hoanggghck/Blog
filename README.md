@@ -91,9 +91,22 @@ docker-compose down -v
    docker compose exec db psql -U postgres -d blogdb -c "UPDATE users SET \"roleId\" = 1 WHERE email = 'you@example.com'"
    ```
 
-Everything that people write and upload is in the volumes `blog-production_postgres_data` and `blog-production_images`. Back up both. `docker compose down -v` deletes them.
+Everything that people write and upload is in the volumes `blog-production_postgres_data` and `blog-production_images`. `docker compose down -v` deletes them, but not the copies in `backups/`.
 
 To try it on your own machine, use `SITE_ADDRESS=blog.localhost`. The browser then warns about the certificate, because Caddy signs it itself.
+
+### Backups
+
+Every night, the service `backup` copies the database and the images to a new folder such as `backups/2026-12-28_00-03-10`, and deletes the copies older than two weeks. An image that is in several copies takes space only once. Without a copy from the last two days, `docker compose ps` shows the service as unhealthy, and `docker compose logs backup` says why.
+
+- **Take copies to another computer**, because these are lost together with the server: `scp -r you@blog.example.com:Blog/backups/2026-12-28_00-03-10 .`. Keep them private, because they hold the email address and the password hash of everybody.
+- **Make a copy now**, for example before an update: `docker compose exec backup backup now`
+- **Go back to a copy.** This replaces the database, so make a copy of the present one first. On a new server, follow the steps 1 to 3 above and put the copy into `backups/`.
+
+  ```bash
+  docker compose exec backup backup restore 2026-12-28_00-03-10
+  docker compose restart backend frontend
+  ```
 
 ---
 
@@ -127,7 +140,9 @@ To try it on your own machine, use `SITE_ADDRESS=blog.localhost`. The browser th
 ├── BACKEND/            # NestJS App  → see BACKEND/README.md
 ├── docker-compose.yml       # On your own machine
 ├── docker-compose.prod.yml  # On a server
-└── Caddyfile                # The way into the website on a server
+├── Caddyfile                # The way into the website on a server
+├── backup.sh                # Copies the data of the server every night
+└── backups/                 # The copies
 ```
 
 > Detailed documentation for each service is maintained in its own README.
