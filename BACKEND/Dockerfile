@@ -28,11 +28,12 @@ RUN npm run build
 FROM base AS production-stage
 # Turns on the production safety checks (JWT_SECRET strength, no db:reset)
 ENV NODE_ENV=production
-# Chỉ cài deps cần cho production
-RUN npm ci --omit=dev
-
-# Copy dist từ build-stage
+# Without the packages that only a developer needs, and without the copies that npm keeps
+RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build-stage /app/dist ./dist
+# The only folders that the server writes to. A new volume takes over their owner
+RUN mkdir -p logs public/images && chown node:node logs public/images
 
+USER node
 EXPOSE 3088
 CMD ["node", "dist/main.js"]

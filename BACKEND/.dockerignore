@@ -5,3 +5,8 @@ node_modules/
 .git/
 .gitignore
 .prettierrc
+dist/
+logs/
+public/images/
+# A value from here would become part of the image. Settings come from docker-compose.yml or docker-compose.prod.yml
+.env*

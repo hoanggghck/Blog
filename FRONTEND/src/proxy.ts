@@ -6,6 +6,7 @@ import { BACKEND_URL } from '@/lib/backend-url';
 
 export const config = { matcher: ['/api/:path*', '/dashboard/:path*'] };
 
+/** In production, the Caddyfile passes `/api` on before it gets here. A change to that part belongs in both. */
 export function proxy(request: NextRequest) {
   // Not always a path of the two above: the matcher also accepts "/api" alone, and encoded ones such as "/%61pi/x".
   const { pathname, search } = request.nextUrl;

@@ -36,7 +36,7 @@ docker-compose up --build
 
 > Seed data is automatically imported on first startup.
 
-The passwords have defaults that are fine on your own machine. To set your own, copy `.env.example` to `.env` first. PostgreSQL and Redis accept connections only from this machine.
+The passwords have defaults that are fine on your own machine. To set your own, copy `.env.example` to `.env` first. All four accept connections only from this machine.
 
 ### Sample accounts
 
@@ -78,6 +78,25 @@ docker-compose down -v
 
 ---
 
+## 🌍 Production
+
+`docker-compose.prod.yml` runs the website on one server. Only [Caddy](https://caddyserver.com/) can be reached from the internet. It gets the HTTPS certificate and renews it, passes `/api` and `/images` to the backend, and everything else to the frontend.
+
+1. On a server with Docker and 2 GB of memory, open the ports 80 and 443. Building the frontend takes about 1 GB of that. If `docker-compose.yml` runs there, stop it with `docker compose down`. Give your domain an A record for the server, but no AAAA record: Docker hides the addresses of visitors who use IPv6, so the rate limits would count all of them as one.
+2. Copy `.env.example` to `.env`. Remove the `#` from `COMPOSE_FILE` and `SITE_ADDRESS`, write your domain, and fill in `JWT_SECRET` and `DB_PASS`. From then on, every `docker compose` command in this folder uses the production setup.
+3. Run `docker compose up -d --build`. After a `git pull`, the same command starts the new version, and the backend updates the database. The old versions stay on the disk until you run `docker system prune`.
+4. The website starts empty, without the sample accounts and without the data of `docker-compose.yml`. Register on it, then make your account the admin:
+
+   ```bash
+   docker compose exec db psql -U postgres -d blogdb -c "UPDATE users SET \"roleId\" = 1 WHERE email = 'you@example.com'"
+   ```
+
+Everything that people write and upload is in the volumes `blog-production_postgres_data` and `blog-production_images`. Back up both. `docker compose down -v` deletes them.
+
+To try it on your own machine, use `SITE_ADDRESS=blog.localhost`. The browser then warns about the certificate, because Caddy signs it itself.
+
+---
+
 ## ✅ Features
 
 ### 🔐 Authentication & Security
@@ -106,7 +125,9 @@ docker-compose down -v
 .
 ├── FRONTEND/           # Next.js App → see FRONTEND/README.md
 ├── BACKEND/            # NestJS App  → see BACKEND/README.md
-└── docker-compose.yml
+├── docker-compose.yml       # On your own machine
+├── docker-compose.prod.yml  # On a server
+└── Caddyfile                # The way into the website on a server
 ```
 
 > Detailed documentation for each service is maintained in its own README.

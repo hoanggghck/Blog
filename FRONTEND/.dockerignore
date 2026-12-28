@@ -2,3 +2,5 @@ node_modules/
 .next/
 .git/
 *.md
+# A value from here would become part of the image. Settings come from docker-compose.yml or docker-compose.prod.yml
+.env*

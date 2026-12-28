@@ -118,7 +118,7 @@ An **ErrorFilter** gives every failed request this body, also when the failure w
 
 - PNG, JPEG and WebP, up to 5 MB and 25 megapixels. The server looks at the content of a file, not at its name
 - Every image is stored as WebP with at most 1920 pixels on each side, without what a camera adds, such as the place
-- The files are in `public/images` and nowhere else. **In production, attach a volume at `/app/public/images`.** Without one, every new container starts without images
+- The files are in `public/images` and nowhere else. `docker-compose.prod.yml` keeps this folder in a volume. Any other setup needs one at `/app/public/images` too, or every new container starts without images. The server runs as user 1000, so give it a volume from before with `chown -R 1000:1000`
 - Earlier versions also had a copy in PostgreSQL. The first start of this version writes the files that are missing in the folder and then deletes that copy, so stop the earlier version and attach the volume before
 
 ---
@@ -154,7 +154,7 @@ Log format is structured (JSON in production) for easy ingestion into log aggreg
 
 - The first limit also stops the owner of the account, but only from logging in again. Browsers that are signed in stay so.
 - While Redis is down, nobody is kept out.
-- The address of a visitor comes from the `X-Forwarded-For` header, which is believed only when it is sent by a server in the same private network. In production, put a reverse proxy in front of the frontend that sets this header. Without one, visitors can write their own.
+- The address of a visitor comes from the `X-Forwarded-For` header, which is believed only when it is sent by a server in the same private network. In production, Caddy writes this header itself and ignores what a visitor sent. Without a proxy that does this, visitors can write their own.
 
 ---
 
@@ -170,8 +170,8 @@ Log format is structured (JSON in production) for easy ingestion into log aggreg
 
 - `helmet` sets them for every answer, in `src/app.setup.ts`
 - Pages on another address may embed the images, but nothing else
-- `Strict-Transport-Security` is left to the server that provides HTTPS. Browsers get the answers of the API from the address of the website, so here it would force HTTPS on the whole site
-- Nothing is compressed here, because Next.js already compresses the answers for browsers
+- `Strict-Transport-Security` comes from the `Caddyfile`, which provides HTTPS. Browsers get the answers of the API from the address of the website, so here it would force HTTPS on the whole site
+- Nothing is compressed here. Caddy does it in production, and Next.js in development
 
 ---
 

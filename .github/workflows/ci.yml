@@ -82,3 +82,32 @@ jobs:
           OPENAPI_SOURCE: ../BACKEND/openapi.json
       # Fails when a route or DTO changed and "npm run api:gen" was not run, new files included.
       - run: git add -A FRONTEND/src/apis && git diff --cached --exit-code
+
+  production:
+    name: Production setup
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # As README.md says for a server, with secrets for this run only
+      - run: |
+          cat > .env <<EOF
+          COMPOSE_FILE=docker-compose.prod.yml
+          SITE_ADDRESS=localhost
+          DB_PASS=$(openssl rand -hex 32)
+          JWT_SECRET=$(openssl rand -hex 32)
+          EOF
+      - run: docker compose up --build --wait
+      - run: |
+          for table in categories tags; do
+            docker compose exec db psql -U postgres -d blogdb -c "INSERT INTO $table (name, slug) VALUES ('Smoke test', 'smoke-test')"
+          done
+      - run: node .github/scripts/smoke-test.mjs https://localhost
+        env:
+          # Caddy signs the certificate for localhost itself
+          NODE_TLS_REJECT_UNAUTHORIZED: 0
+      # Not 0 when the backend was killed before it finished its work
+      - run: |
+          docker compose stop
+          test "$(docker compose ps --all --format '{{.ExitCode}}' backend)" = 0
+      - run: docker compose logs
+        if: failure()

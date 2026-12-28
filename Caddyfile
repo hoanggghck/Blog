@@ -1,0 +1,24 @@
+# The way into docker-compose.prod.yml. Caddy gets the certificate for this address, renews it, and sends http to https.
+{$SITE_ADDRESS} {
+	encode
+
+	header {
+		# Browsers then open the website only with https, for a year after the last visit
+		Strict-Transport-Security max-age=31536000
+		# Next.js writes the internal address of the backend into these two
+		-X-Middleware-Rewrite
+		-X-Nextjs-Rewrite
+	}
+
+	# The backend counts requests for each address. Caddy tells it the real one and ignores what a visitor claims
+	# in X-Forwarded-For. With another proxy in front of this one, such as Cloudflare, it needs "trusted_proxies".
+	handle_path /api/* {
+		reverse_proxy backend:3088
+	}
+	handle /images/* {
+		reverse_proxy backend:3088
+	}
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
