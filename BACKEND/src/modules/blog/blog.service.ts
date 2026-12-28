@@ -78,7 +78,8 @@ export class BlogService {
             skip: (page - 1) * limit,
             take: limit,
         });
-        return { items: await this.findSummaries({ id: In(found.map(({ id }) => id)) }), page, total, limit };
+        const items = await this.findSummaries({ ...where, id: In(found.map(({ id }) => id)) });
+        return { items, page, total, limit };
     }
 
     /** Loads a post for a change. Only the author or an admin may change it. */

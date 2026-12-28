@@ -59,6 +59,11 @@ describe('posts', () => {
         expect(excerpt).toBe(`${'từng chữ '.repeat(22).trim()}…`);
         expect(content).toHaveLength(9007);
 
+        // Mostly an address, so the part of the post that a list reads ends inside the last word.
+        const link = `<a href="https://example.com/${'x'.repeat(1800)}">đầu tiên</a>`;
+        await t.post(author, { content: `<p>${link} ${'y'.repeat(300)}</p>` });
+        expect((await t.request('get', '/blog?limit=1')).body.result.items[0].excerpt).toBe('đầu tiên…');
+
         // As the editor wrote a pasted text before the API cleaned posts.
         await t.db.query(`UPDATE "blogs" SET "content" = '<p>a&nbsp;b</p>' WHERE "id" = $1`, [long]);
         expect((await t.request('get', `/blog/${long}`)).body.result.excerpt).toBe('a b');

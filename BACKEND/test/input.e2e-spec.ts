@@ -84,6 +84,13 @@ describe('input and errors', () => {
         await expectError(t.request('post', '/blog', user.accessToken).send(post), 400, 'BAD_REQUEST');
     });
 
+    it('refuses to empty a field of a post', async () => {
+        const id = await t.post(admin);
+        for (const field of ['title', 'slug', 'content', 'categoryId', 'tagId', 'status']) {
+            await expectError(t.request('put', `/blog/${id}`, admin.accessToken).send({ [field]: null }), 400, 'BAD_REQUEST');
+        }
+    });
+
     it.each([
         { blogId: 'abc', content: 'a' },
         { blogId: 1.5, content: 'a' },
