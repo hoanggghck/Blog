@@ -3,6 +3,7 @@
   "rootDir": "..",
   "testEnvironment": "node",
   "testTimeout": 30000,
+  "reporters": ["default", "github-actions"],
   "testRegex": "test/.*\\.e2e-spec\\.ts$",
   "setupFiles": ["<rootDir>/test/setup/env.ts"],
   "moduleNameMapper": { "^src/(.*)$": "<rootDir>/src/$1" },
