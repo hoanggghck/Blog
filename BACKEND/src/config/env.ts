@@ -13,6 +13,12 @@ export class Env {
     @IsIn(['development', 'test', 'production'])
     NODE_ENV: 'development' | 'test' | 'production' = 'development';
 
+    @Type(() => Number)
+    @IsInt()
+    @Min(1)
+    @Max(65535)
+    APP_PORT: number = 3088;
+
     @IsNotEmpty()
     DB_HOST: string;
 
@@ -52,10 +58,11 @@ export class Env {
     @IsUrl({ require_tld: false, require_protocol: true }, { each: true })
     CORS_ORIGINS: string[] = [];
 
-    /** Public address of this server, used in the address of an uploaded cover. */
+    /** Public address of this server, used in the address of an uploaded cover. Without it: this machine, at APP_PORT. */
+    @IsOptional()
     @Transform(({ value }) => withoutSlash(value))
     @IsUrl({ require_tld: false, require_protocol: true })
-    BACKEND_URL: string = 'http://localhost:3088';
+    BACKEND_URL: string;
 
     /** From the Google Cloud console, the same as in the frontend. Without it, Google login is off. */
     @IsOptional()
@@ -79,6 +86,7 @@ export function readEnv(): Env {
     }
 
     if (problems.length) throw new Error(`Invalid configuration, see .env.example:\n- ${problems.join('\n- ')}`);
+    env.BACKEND_URL ??= `http://localhost:${env.APP_PORT}`;
     return env;
 }
 

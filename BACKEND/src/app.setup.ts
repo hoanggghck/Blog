@@ -3,6 +3,7 @@ import { Reflector } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cors from 'cors';
 import * as express from 'express';
+import helmet from 'helmet';
 
 import { IMAGE_FOLDER } from './common/constant/image-folder';
 import { ErrorFilter } from './common/filters/error.filter';
@@ -20,7 +21,17 @@ export function configureApp(app: NestExpressApplication) {
     // Only a server in the same private network is believed.
     app.set('trust proxy', ['loopback', 'linklocal', 'uniquelocal']);
 
-    app.use('/images', cors(), express.static(IMAGE_FOLDER));
+    app.use(
+        helmet({
+            // Would make browsers ask for the files of Swagger UI over https, which a development server does not have.
+            contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
+            // Browsers get these answers from the address of the website, so it would force https on that and its subdomains.
+            strictTransportSecurity: false,
+        }),
+    );
+
+    // The pages that show the images are on another address.
+    app.use('/images', helmet.crossOriginResourcePolicy({ policy: 'cross-origin' }), cors(), express.static(IMAGE_FOLDER));
     if (env.NODE_ENV !== 'production') setupSwagger(app);
 
     app.enableCors({
