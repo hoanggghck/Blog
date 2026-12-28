@@ -10,8 +10,8 @@ import {
 } from '@nestjs/common';
 import { ApiBody, ApiConsumes } from '@nestjs/swagger';
 import type { Express } from 'express';
-import { FileInterceptor } from '@nestjs/platform-express';
 
+import { ImageInterceptor } from './image.interceptor';
 import { ImageService } from './image.service';
 import { BaseResponse } from 'src/base/base.response';
 import { ImageDto } from './dto/image.dto';
@@ -31,7 +31,7 @@ export class ImageController extends BaseResponse {
     @ApiBody({ schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } }, required: ['file'] } })
     @ApiResult(ImageDto)
     @Post('upload')
-    @UseInterceptors(FileInterceptor('file'))
+    @UseInterceptors(ImageInterceptor('file'))
     async upload(@UploadedFile() file: Express.Multer.File, @Req() req: any) {
         return this.success({
             message: 'Upload ảnh thành công',

@@ -14,10 +14,10 @@ export async function generateMetadata({ params }: PageProps) {
 
   return {
     title: blog.title,
-    description: blog.content.slice(0, 160),
+    description: blog.excerpt,
     openGraph: {
       title: blog.title,
-      description: blog.content.slice(0, 160),
+      description: blog.excerpt,
       type: "article"
     },
   };

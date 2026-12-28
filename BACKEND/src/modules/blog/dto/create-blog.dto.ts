@@ -1,4 +1,4 @@
-import { IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsString, MaxLength, ValidateIf } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 
@@ -27,7 +27,7 @@ export class CreateBlogDto {
     @IsId('Thẻ không hợp lệ')
     tagId: number;
 
-    @IsOptional()
+    @ValidateIf((_, status) => status !== undefined)
     @IsEnum(BlogStatus, { message: 'Trạng thái không hợp lệ' })
     status?: BlogStatus;
 }

@@ -49,12 +49,12 @@ test/                    e2e tests of the real app
 ## Responses
 
 - `TransformInterceptor` builds `{ code, message, result }`. With `result: null` it returns the whole wrapper as `result`, so throw a 404 or return an empty list instead of null.
-- Never return an entity that carries secrets or file bytes. Map it to the fields the client needs, as `mapBlogEntityToDto` does.
+- Never return an entity that carries secrets. Map it to the fields the client needs, as `toSummary` in `blog.service.ts` does.
 
 ## Modules
 
-- A module uses another module's data through its exported service, not by injecting its repository. Older services inject foreign repositories; do not add more.
-- Inject Redis with `@Inject('REDIS_CLIENT')`.
+- A module uses another module's data through its exported service. Outside `entities/`, `npm run lint:modules` rejects the import of another module's entity, except as `import type`.
+- Inject Redis with `@Inject('REDIS_CLIENT')` and send commands through `askRedis`. It returns null while Redis is down.
 
 ## Tests
 

@@ -5,6 +5,10 @@ export class ImageDto {
 
     /** Path on this server. */
     url: string;
+
+    /** In pixels. Null for old images. */
+    width: number | null;
+    height: number | null;
     createdAt: Date;
     updatedAt: Date;
 }

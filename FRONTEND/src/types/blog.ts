@@ -3,7 +3,8 @@ import { BLOG_STATUS } from "@/const/status";
 export interface BlogType {
   id: number;
   title: string;
-  content: string;
+  /** The first words of the post, without HTML. */
+  excerpt: string;
   slug: string;
   author: {
     avatar: string;
@@ -21,6 +22,10 @@ export interface BlogType {
   createdAt: string;
   thumbnailUrl: string;
 };
+
+export interface BlogDetailType extends BlogType {
+  content: string;
+}
 
 export interface BlogFormType {
   title: string;

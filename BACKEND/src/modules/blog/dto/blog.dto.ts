@@ -1,11 +1,14 @@
-import { PageDto, RefDto } from 'src/common/dto/result.dto';
+import { AuthorDto, PageDto, RefDto } from 'src/common/dto/result.dto';
 
-export class BlogDto {
+/** What a list shows of a post. */
+export class BlogSummaryDto {
     id: number;
     title: string;
     slug: string;
-    content: string;
-    author: RefDto;
+
+    /** The first words of the post, without HTML. */
+    excerpt: string;
+    author: AuthorDto;
     tag: RefDto;
     category: RefDto;
 
@@ -19,8 +22,13 @@ export class BlogDto {
     createdAt: string;
 }
 
+export class BlogDto extends BlogSummaryDto {
+    /** HTML. */
+    content: string;
+}
+
 export class BlogListDto extends PageDto {
-    items: BlogDto[];
+    items: BlogSummaryDto[];
 }
 
 /** A category that has posts. */

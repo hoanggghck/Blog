@@ -1,13 +1,15 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnsupportedMediaTypeException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { randomUUID } from 'crypto';
+import { mkdir, rm, writeFile } from 'fs/promises';
+import { basename, join } from 'path';
 import { Repository } from 'typeorm';
-import * as fs from 'fs';
-import * as path from 'path';
 
-import { Image } from './entities/image.entity';
-import { slugifyFilename } from 'src/utils';
+import { IMAGE_FOLDER } from 'src/common/constant/image-folder';
 import { ROLES } from 'src/common/constant/role';
+import { toWebp } from 'src/utils/to-webp';
 import { UserService } from '../user/user.service';
+import { Image } from './entities/image.entity';
 
 @Injectable()
 export class ImageService {
@@ -17,36 +19,23 @@ export class ImageService {
         private readonly userService: UserService,
     ) {}
 
-    async uploadImage(file: Express.Multer.File, ownerId: number) {
+    async uploadImage(file: Express.Multer.File | undefined, ownerId: number) {
         if (!file) throw new BadRequestException('Không có file upload');
-        const MAX_SIZE = 5 * 1024 * 1024; // 5MB
-        if (file.size > MAX_SIZE) {
-            throw new UnsupportedMediaTypeException('Kích thước file vượt quá 5MB');
-        }
-        const allowedExt = ['.png', '.jpg', '.jpeg'];
-        const ext = path.extname(file.originalname).toLowerCase();
 
-        if (!allowedExt.includes(ext)) {
-            throw new UnsupportedMediaTypeException('Định dạng file không hợp lệ. Chỉ cho phép PNG, JPG, JPEG');
-        }
-        // 1. Lưu file ra public/images
-        const uploadDir = path.join(process.cwd(), 'public', 'images');
-        if (!fs.existsSync(uploadDir)) {
-            fs.mkdirSync(uploadDir, { recursive: true });
-        }
-        const filename = `${Date.now()}-${slugifyFilename(file.originalname)}`;
-        const filePath = path.join(uploadDir, filename);
-        fs.writeFileSync(filePath, file.buffer);
+        const { data, info } = await toWebp(file.buffer);
+        const filename = `${randomUUID()}.webp`;
+        await mkdir(IMAGE_FOLDER, { recursive: true });
+        await writeFile(join(IMAGE_FOLDER, filename), data);
 
         const image = this.imageRepository.create({
-            filename: filename,
-            mimetype: file.mimetype,
-            data: file.buffer,
+            filename,
+            mimetype: 'image/webp',
             url: `/images/${filename}`,
+            width: info.width,
+            height: info.height,
             ownerId,
         });
-
-        return await this.imageRepository.save(image);
+        return this.imageRepository.save(image);
     }
 
     async getImage(id: number) {
@@ -57,20 +46,14 @@ export class ImageService {
 
     /** The owner can delete an image, and so can an admin. */
     async remove(id: number, userId: number) {
-        const image = await this.imageRepository.findOne({ where: { id } });
-        if (!image) throw new NotFoundException('Ảnh không tồn tại');
+        const image = await this.getImage(id);
         if (image.ownerId !== userId && !(await this.userService.hasRole(userId, ROLES.ADMIN))) {
             throw new ForbiddenException('Bạn không có quyền xóa ảnh này');
         }
 
-        // Xóa file trong public/images
-        const filePath = path.join(process.cwd(), 'public', 'images', image.filename);
-        if (fs.existsSync(filePath)) {
-            fs.unlinkSync(filePath);
-        }
-
+        // The file last. If this fails halfway, a file is left over, and not an image without its file.
         await this.imageRepository.remove(image);
-
+        await rm(join(IMAGE_FOLDER, basename(image.filename)), { force: true });
         return { success: true };
     }
 }

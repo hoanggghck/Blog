@@ -12,7 +12,6 @@ import { BlogModule } from './modules/blog/blog.module';
 import { TagModule } from './modules/tag/tag.module';
 import { RedisModule } from './redis.module';
 import { ReactionModule } from './modules/reaction/reaction.module';
-import { NotificationModule } from './modules/notification/notification.module';
 import { JwtAuthGuard } from './common/guard/jwt-auth.guard';
 import { RolesGuard } from './common/guard/roles.guard';
 import { ThrottleGuard } from './common/throttle/throttle.guard';
@@ -32,7 +31,6 @@ import { CommentModule } from './modules/comment/comment.module';
         TagModule,
         ReactionModule,
         RedisModule,
-        NotificationModule,
         ImageModule,
         CategoryModule,
         CommentModule

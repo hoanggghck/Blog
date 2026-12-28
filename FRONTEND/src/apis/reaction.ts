@@ -5,13 +5,8 @@
  * OpenAPI spec version: 1.0
  */
 import type {
-  ReactionAddLike201,
   ReactionAddReaction201,
   ReactionCountReactions200,
-  ReactionGetHot200,
-  ReactionGetPopular200,
-  ReactionGetReactions200,
-  ReactionGetRecommended200,
   ReactionHadReaction200,
   ReactionRemoveReaction200
 } from './api.schemas';
@@ -38,14 +33,6 @@ import { publicRequest } from '../lib/base-api.public';
     },
       );
     }
-  export const reactionGetReactions = (
-    blogId: number,
- ) => {
-      return publicRequest<ReactionGetReactions200>(
-      {url: `/blogs/${blogId}/reactions`, method: 'GET'
-    },
-      );
-    }
   export const reactionHadReaction = (
     blogId: number,
  ) => {
@@ -62,45 +49,7 @@ import { publicRequest } from '../lib/base-api.public';
     },
       );
     }
-  export const reactionAddLike = (
-    blogId: number,
- ) => {
-      return privateRequest<ReactionAddLike201>(
-      {url: `/blogs/${blogId}/reactions/add-likes`, method: 'POST'
-    },
-      );
-    }
-  export const reactionGetPopular = (
-    blogId: number,
- ) => {
-      return publicRequest<ReactionGetPopular200>(
-      {url: `/blogs/${blogId}/reactions/popular`, method: 'GET'
-    },
-      );
-    }
-  export const reactionGetHot = (
-    blogId: number,
-    period: 'day' | 'week' | 'month' | 'year',
- ) => {
-      return publicRequest<ReactionGetHot200>(
-      {url: `/blogs/${blogId}/reactions/hot/${period}`, method: 'GET'
-    },
-      );
-    }
-  export const reactionGetRecommended = (
-    blogId: number,
- ) => {
-      return publicRequest<ReactionGetRecommended200>(
-      {url: `/blogs/${blogId}/reactions/recommend`, method: 'GET'
-    },
-      );
-    }
   export type ReactionAddReactionResult = NonNullable<Awaited<ReturnType<typeof reactionAddReaction>>>
 export type ReactionRemoveReactionResult = NonNullable<Awaited<ReturnType<typeof reactionRemoveReaction>>>
-export type ReactionGetReactionsResult = NonNullable<Awaited<ReturnType<typeof reactionGetReactions>>>
 export type ReactionHadReactionResult = NonNullable<Awaited<ReturnType<typeof reactionHadReaction>>>
 export type ReactionCountReactionsResult = NonNullable<Awaited<ReturnType<typeof reactionCountReactions>>>
-export type ReactionAddLikeResult = NonNullable<Awaited<ReturnType<typeof reactionAddLike>>>
-export type ReactionGetPopularResult = NonNullable<Awaited<ReturnType<typeof reactionGetPopular>>>
-export type ReactionGetHotResult = NonNullable<Awaited<ReturnType<typeof reactionGetHot>>>
-export type ReactionGetRecommendedResult = NonNullable<Awaited<ReturnType<typeof reactionGetRecommended>>>

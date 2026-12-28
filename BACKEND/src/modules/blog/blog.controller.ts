@@ -1,6 +1,5 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Req, Put, UploadedFile, UseInterceptors, Query } from '@nestjs/common';
 import { ApiBody, ApiConsumes } from '@nestjs/swagger';
-import { FileInterceptor } from '@nestjs/platform-express';
 
 import { BlogService } from './blog.service';
 import { CreateBlogDto, CreateBlogFormDto } from './dto/create-blog.dto';
@@ -14,6 +13,7 @@ import { PageQueryDto } from 'src/common/dto/page-query.dto';
 import { ApiResult } from 'src/common/decorator/api-result.decorator';
 import { ParseIdPipe } from 'src/common/validation/id';
 import { Throttle } from 'src/common/throttle/throttle.guard';
+import { ImageInterceptor } from '../image/image.interceptor';
 
 @Controller('blog')
 export class BlogController extends BaseResponse {
@@ -26,7 +26,7 @@ export class BlogController extends BaseResponse {
     @ApiBody({ type: CreateBlogFormDto })
     @ApiResult(IdDto)
     @Post()
-    @UseInterceptors(FileInterceptor('thumbnail'))
+    @UseInterceptors(ImageInterceptor('thumbnail'))
     async create(
         @Body() dto: CreateBlogDto,
         @Req() req: any,
@@ -81,7 +81,7 @@ export class BlogController extends BaseResponse {
     @ApiBody({ type: UpdateBlogFormDto })
     @ApiResult(IdDto)
     @Put(':id')
-    @UseInterceptors(FileInterceptor('thumbnail'))
+    @UseInterceptors(ImageInterceptor('thumbnail'))
     async update(
         @Param('id', ParseIdPipe) id: number,
         @Body() dto: UpdateBlogDto,

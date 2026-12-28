@@ -107,17 +107,25 @@ export interface CreateBlogFormDto {
   status?: CreateBlogFormDtoStatus;
 }
 
+export interface AuthorDto {
+  /** @nullable */
+  avatarUrl: string | null;
+  id: number;
+  name: string;
+}
+
 export interface RefDto {
   id: number;
   name: string;
 }
 
-export interface BlogDto {
+export interface BlogSummaryDto {
   id: number;
   title: string;
   slug: string;
-  content: string;
-  author: RefDto;
+  /** The first words of the post, without HTML. */
+  excerpt: string;
+  author: AuthorDto;
   tag: RefDto;
   category: RefDto;
   /** Empty when the post has no cover. */
@@ -127,7 +135,7 @@ export interface BlogDto {
 }
 
 export interface BlogListDto {
-  items: BlogDto[];
+  items: BlogSummaryDto[];
   page: number;
   total: number;
   limit: number;
@@ -140,6 +148,23 @@ export interface CategoryCountDto {
   description: string | null;
   count: number;
   color: string;
+}
+
+export interface BlogDto {
+  id: number;
+  title: string;
+  slug: string;
+  /** The first words of the post, without HTML. */
+  excerpt: string;
+  author: AuthorDto;
+  tag: RefDto;
+  category: RefDto;
+  /** Empty when the post has no cover. */
+  thumbnailUrl: string;
+  /** `Date.toString()` output, not ISO 8601. */
+  createdAt: string;
+  /** HTML. */
+  content: string;
 }
 
 export type UpdateBlogFormDtoStatus = 'draft' | 'published' | 'archived';
@@ -157,59 +182,6 @@ export interface UpdateBlogFormDto {
 
 export interface SuccessDto {
   success: boolean;
-}
-
-export interface ImageDto {
-  id: number;
-  filename: string;
-  mimetype: string;
-  /** Path on this server. */
-  url: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CreateTagDto {
-  /** @maxLength 100 */
-  name: string;
-  /** @maxLength 150 */
-  slug: string;
-  description?: string;
-}
-
-export interface TagDto {
-  id: number;
-  name: string;
-  slug: string;
-  /** @nullable */
-  description: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface UpdateTagDto {
-  /** @maxLength 100 */
-  name?: string;
-  /** @maxLength 150 */
-  slug?: string;
-  description?: string;
-}
-
-export interface ReactionDto {
-  blogId: number;
-  userId: number;
-  reacted: boolean;
-}
-
-export interface ReactionMessageDto {
-  message: string;
-}
-
-export interface RecommendedBlogDto {
-  id: number;
-  title: string;
-  slug: string;
-  tagId: number;
 }
 
 export interface CreateCategoryDto {
@@ -238,16 +210,78 @@ export interface UpdateCategoryDto {
   description?: string;
 }
 
+export interface CreateTagDto {
+  /** @maxLength 100 */
+  name: string;
+  /** @maxLength 150 */
+  slug: string;
+  description?: string;
+}
+
+export interface TagDto {
+  id: number;
+  name: string;
+  slug: string;
+  /** @nullable */
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpdateTagDto {
+  /** @maxLength 100 */
+  name?: string;
+  /** @maxLength 150 */
+  slug?: string;
+  description?: string;
+}
+
+export interface ImageDto {
+  id: number;
+  filename: string;
+  mimetype: string;
+  /** Path on this server. */
+  url: string;
+  /**
+     * In pixels. Null for old images.
+     * @nullable
+     */
+  width: number | null;
+  /** @nullable */
+  height: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReactionDto {
+  blogId: number;
+  userId: number;
+  reacted: boolean;
+}
+
 export interface CommentDto {
   id: number;
   content: string;
   createdAt: string;
-  user: RefDto;
+  user: AuthorDto;
 }
 
 export interface CreateCommentDto {
-  content: string;
   blogId: number;
+  /** @maxLength 2000 */
+  content: string;
+}
+
+export interface CommentListDto {
+  items: CommentDto[];
+  page: number;
+  total: number;
+  limit: number;
+}
+
+export interface UpdateCommentDto {
+  /** @maxLength 2000 */
+  content: string;
 }
 
 export type UserFindAllParams = {
@@ -368,20 +402,24 @@ export type BlogRemove200 = EnvelopeDto & {
   result: SuccessDto;
 };
 
-export type ImageUploadBody = {
-  file: Blob | File;
+export type CategoryCreate201 = EnvelopeDto & {
+  result: boolean;
 };
 
-export type ImageUpload201 = EnvelopeDto & {
-  result: ImageDto;
+export type CategoryFindAll200 = EnvelopeDto & {
+  result: CategoryDto[];
 };
 
-export type ImageGetImage200 = EnvelopeDto & {
-  result: ImageDto;
+export type CategoryFindOne200 = EnvelopeDto & {
+  result: CategoryDto;
 };
 
-export type ImageRemove200 = EnvelopeDto & {
-  result: SuccessDto;
+export type CategoryUpdate200 = EnvelopeDto & {
+  result: boolean;
+};
+
+export type CategoryRemove200 = EnvelopeDto & {
+  result: boolean;
 };
 
 export type TagCreate201 = EnvelopeDto & {
@@ -404,16 +442,28 @@ export type TagRemove200 = EnvelopeDto & {
   result: boolean;
 };
 
+export type ImageUploadBody = {
+  file: Blob | File;
+};
+
+export type ImageUpload201 = EnvelopeDto & {
+  result: ImageDto;
+};
+
+export type ImageGetImage200 = EnvelopeDto & {
+  result: ImageDto;
+};
+
+export type ImageRemove200 = EnvelopeDto & {
+  result: SuccessDto;
+};
+
 export type ReactionAddReaction201 = EnvelopeDto & {
   result: ReactionDto;
 };
 
 export type ReactionRemoveReaction200 = EnvelopeDto & {
   result: ReactionDto;
-};
-
-export type ReactionGetReactions200 = EnvelopeDto & {
-  result: string[];
 };
 
 export type ReactionHadReaction200 = EnvelopeDto & {
@@ -424,47 +474,40 @@ export type ReactionCountReactions200 = EnvelopeDto & {
   result: number;
 };
 
-export type ReactionAddLike201 = EnvelopeDto & {
-  result: ReactionMessageDto;
+export type RankingGetPopular200 = EnvelopeDto & {
+  result: BlogSummaryDto[];
 };
 
-export type ReactionGetPopular200 = EnvelopeDto & {
-  result: string[];
-};
-
-export type ReactionGetHot200 = EnvelopeDto & {
-  result: string[];
-};
-
-export type ReactionGetRecommended200 = EnvelopeDto & {
-  result: RecommendedBlogDto[];
-};
-
-export type CategoryCreate201 = EnvelopeDto & {
-  result: boolean;
-};
-
-export type CategoryFindAll200 = EnvelopeDto & {
-  result: CategoryDto[];
-};
-
-export type CategoryFindOne200 = EnvelopeDto & {
-  result: CategoryDto;
-};
-
-export type CategoryUpdate200 = EnvelopeDto & {
-  result: boolean;
-};
-
-export type CategoryRemove200 = EnvelopeDto & {
-  result: boolean;
+export type RankingGetHot200 = EnvelopeDto & {
+  result: BlogSummaryDto[];
 };
 
 export type CommentCreate201 = EnvelopeDto & {
   result: CommentDto;
 };
 
+export type CommentGetCommentsByBlogIdParams = {
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 50
+   */
+  limit?: number;
+};
+
 export type CommentGetCommentsByBlogId200 = EnvelopeDto & {
-  result: CommentDto[];
+  result: CommentListDto;
+};
+
+export type CommentUpdate200 = EnvelopeDto & {
+  result: CommentDto;
+};
+
+export type CommentRemove200 = EnvelopeDto & {
+  result: SuccessDto;
 };
 

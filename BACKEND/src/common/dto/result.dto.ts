@@ -12,6 +12,11 @@ export class RefDto {
     name: string;
 }
 
+/** Whoever wrote a post or a comment. */
+export class AuthorDto extends RefDto {
+    avatarUrl: string | null;
+}
+
 export class PageDto {
     page: number;
     total: number;

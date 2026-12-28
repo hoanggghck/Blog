@@ -60,6 +60,9 @@ docker-compose up --build backend
 
 # Database & Redis only
 docker-compose up db redis
+
+# Install the packages again after package.json changed
+docker-compose run --rm backend npm ci
 ```
 
 ### Stop & clean up
@@ -85,13 +88,14 @@ docker-compose down -v
 - Blog posts, Users, Tags, Categories
 
 ### 🖼️ Image Upload
-- Upload images to the NestJS static folder, served directly as static assets
+- PNG, JPEG and WebP up to 5 MB, stored as WebP in a folder of the backend and served from there
 
 ### 💬 Comments
 - Single-level comment system on blog posts
 
 ### ❤️ Likes
-- Like / unlike blog posts handled via **Redis** for high-performance write operations without hitting the database on every interaction
+- Like / unlike blog posts
+- Lists of the most liked posts, of all time or of the last day, week, month or year
 
 ---
 

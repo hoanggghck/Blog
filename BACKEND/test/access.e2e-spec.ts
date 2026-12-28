@@ -1,31 +1,35 @@
 import type { Response } from 'supertest';
 
 import { Category } from 'src/modules/category/entities/category.entity';
+import { Comment } from 'src/modules/comment/entities/comment.entity';
 import { Image } from 'src/modules/image/entities/image.entity';
 import { Tag } from 'src/modules/tag/entities/tag.entity';
 import { User } from 'src/modules/user/entities/user.entity';
 
-import { Account, TestApp } from './setup/app';
+import { Account, picture, TestApp } from './setup/app';
 
 describe('who may do what', () => {
     let t: TestApp;
     let owner: Account;
     let other: Account;
     let admin: Account;
+    let post: number;
     let count = 0;
 
     const unique = () => ({ name: `n${++count}`, slug: `s${count}` });
     const category = async () => (await t.db.getRepository(Category).save(unique())).id;
     const tag = async () => (await t.db.getRepository(Tag).save(unique())).id;
     const user = async () => (await t.db.getRepository(User).save({ name: 'x', email: `x${++count}@blog.test` })).id;
+    const comment = async () =>
+        (await t.db.getRepository(Comment).save({ content: 'x', blogId: post, userId: owner.id })).id;
     const image = async () => {
-        const file = { filename: 'a.png', mimetype: 'image/png', data: Buffer.from('x'), url: '/images/a.png' };
+        const file = { filename: 'a.png', mimetype: 'image/png', url: '/images/a.png' };
         return (await t.db.getRepository(Image).save({ ...file, ownerId: owner.id })).id;
     };
 
     /** Removes the image again, because an upload also writes a file to public/images. */
     const upload = async (token?: string) => {
-        const answer = await t.request('post', '/images/upload', token).attach('file', Buffer.from('x'), 'a.png');
+        const answer = await t.request('post', '/images/upload', token).attach('file', await picture(), 'a.png');
         if (answer.status === 201) await t.request('delete', `/images/${answer.body.result.id}`, admin.accessToken);
         return answer;
     };
@@ -35,6 +39,7 @@ describe('who may do what', () => {
         owner = await t.register('owner');
         other = await t.register('other');
         admin = await t.registerAdmin('admin');
+        post = await t.post(owner);
     });
     afterAll(() => t.stop());
 
@@ -48,7 +53,11 @@ describe('who may do what', () => {
         ['POST /blog', signedInToCreate, async (token) => t.request('post', '/blog', token).send({ title: 'x', slug: unique().slug, content: 'x', categoryId: 1, tagId: 1 })],
         ['PUT /blog/:id', ownerOrAdmin, async (token) => t.request('put', `/blog/${await t.post(owner)}`, token).send({ title: 'x' })],
         ['DELETE /blog/:id', ownerOrAdmin, async (token) => t.request('delete', `/blog/${await t.post(owner)}`, token)],
-        ['POST /comment', signedInToCreate, async (token) => t.request('post', '/comment', token).send({ blogId: await t.post(owner), content: 'x' })],
+        ['POST /comment', signedInToCreate, async (token) => t.request('post', '/comment', token).send({ blogId: post, content: 'x' })],
+        ['PATCH /comment/:id', [401, 401, 401, 403, 200, 403], async (token) => t.request('patch', `/comment/${await comment()}`, token).send({ content: 'y' })],
+        ['DELETE /comment/:id', ownerOrAdmin, async (token) => t.request('delete', `/comment/${await comment()}`, token)],
+        ['POST /blogs/:blogId/reactions', signedInToCreate, async (token) => t.request('post', `/blogs/${post}/reactions`, token)],
+        ['DELETE /blogs/:blogId/reactions', signedIn, async (token) => t.request('delete', `/blogs/${post}/reactions`, token)],
         ['POST /images/upload', signedInToCreate, upload],
         ['DELETE /images/:id', ownerOrAdmin, async (token) => t.request('delete', `/images/${await image()}`, token)],
         ['POST /category', [...adminOnly.slice(0, 5), 201], async (token) => t.request('post', '/category', token).send(unique())],
@@ -68,17 +77,6 @@ describe('who may do what', () => {
             statuses.push((await send(token)).status);
         }
         expect(statuses).toEqual(expected);
-    });
-
-    // Only the callers that are refused. What a like changes has no test yet.
-    it.each([
-        ['post', '/blogs/1/reactions'],
-        ['delete', '/blogs/1/reactions'],
-        ['post', '/blogs/1/reactions/add-likes'],
-    ] as const)('%s %s needs a login', async (method, path) => {
-        for (const token of [undefined, 'garbage', t.expiredToken(owner.id)]) {
-            expect((await t.request(method, path, token)).status).toBe(401);
-        }
     });
 
     it('shows visitors only published posts', async () => {

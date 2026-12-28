@@ -50,7 +50,7 @@ export default function BlogTableFeature() {
                 {blog.title}
               </TableCell>
               <TableCell className="flex-1">
-                <p className="line-clamp-3">{blog.content}</p>
+                <p className="line-clamp-3">{blog.excerpt}</p>
               </TableCell>
               <TableCell className="w-37.5">{blog.slug}</TableCell>
               <TableCell className="w-25">{blog.author.name}</TableCell>

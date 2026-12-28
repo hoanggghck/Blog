@@ -16,7 +16,7 @@ BACKEND/
 │   │   ├── users/                # UsersModule: profile CRUD, role management
 │   │   ├── posts/                # PostsModule: blog post CRUD, pagination, filtering
 │   │   ├── comments/             # CommentsModule: single-level comment system
-│   │   ├── likes/                # LikesModule: Redis-backed like/unlike
+│   │   ├── likes/                # LikesModule: like/unlike, most liked posts
 │   │   ├── tags/                 # TagsModule
 │   │   ├── categories/           # CategoriesModule
 │   │   └── upload/               # UploadModule: image handling, static serving
@@ -106,23 +106,20 @@ An **ErrorFilter** gives every failed request this body, also when the failure w
 
 ---
 
-## ⚡ Redis — Likes & High-Frequency Writes
+## ❤️ Likes
 
-Likes are a write-heavy, latency-sensitive operation. Hitting PostgreSQL on every like/unlike would not scale. Redis solves this:
+- One row in `blog_likes` for each user and post. To like a post twice is the same as once
+- `GET /blogs/popular` lists the ten most liked posts. `GET /blogs/hot/day` lists the ones with the most likes within the last day, and `week`, `month` and `year` work the same way
+- Redis remembers the ids of such a list for five minutes. While Redis is down, every request asks PostgreSQL
 
-```
-User clicks ❤️
-    → SADD post:{postId}:likes {userId}   (or SREM for unlike)
-    → Return live count from SCARD
+---
 
-Background job (cron / queue)
-    → Flush Redis counts → persist to PostgreSQL
-```
+## 🖼️ Images
 
-**Benefits:**
-- Like/unlike responds in sub-millisecond
-- PostgreSQL write load reduced dramatically
-- Redis acts as the source of truth for real-time counts; PostgreSQL for durable storage
+- PNG, JPEG and WebP, up to 5 MB and 25 megapixels. The server looks at the content of a file, not at its name
+- Every image is stored as WebP with at most 1920 pixels on each side, without what a camera adds, such as the place
+- The files are in `public/images` and nowhere else. **In production, attach a volume at `/app/public/images`.** Without one, every new container starts without images
+- Earlier versions also had a copy in PostgreSQL. The first start of this version writes the files that are missing in the folder and then deletes that copy, so stop the earlier version and attach the volume before
 
 ---
 
@@ -152,7 +149,7 @@ Log format is structured (JSON in production) for easy ingestion into log aggreg
 | Wrong passwords. The right one starts the count again | 10 in 15 minutes | the account |
 | Login, register and Google login together | 100 in 15 minutes | the address |
 | `POST /refresh` | 600 in 15 minutes | the address |
-| Comments | 10 in a minute | the user |
+| New and changed comments together | 10 in a minute | the user |
 | Images and posts together, because a post can bring a cover | 30 in 15 minutes | the user |
 
 - The first limit also stops the owner of the account, but only from logging in again. Browsers that are signed in stay so.
@@ -184,15 +181,19 @@ npm run db:reset
 # Clean the HTML of posts saved before the API did this itself. Once per database.
 npm run db:sanitize-posts
 
-# The same in the production image, which has no build tools
+# Move likes to PostgreSQL that an earlier version kept in Redis. Once per database, after the first start of this version.
+npm run db:import-likes
+
+# The last two in the production image, which has no build tools
 node dist/database/sanitize-posts.js
+node dist/database/import-likes.js
 ```
 
 ---
 
 ## 🗄️ TypeORM
 
-- Only migrations change the tables. The server and the scripts run the pending ones when they connect
+- Only migrations change the tables. The server, `npm run seed` and `npm run db:reset` run the pending ones when they connect
 - After changing an entity, stop the server and run `npm run migration:generate -- src/database/migrations/<Name>`. Read the new migration before you start the server again, because that runs it
 - A version from before the migrations removes columns and indexes that it does not know when it opens the database. To repair that, run `DELETE FROM migrations WHERE name NOT LIKE 'ReplaceTokensWithSessions%'` and start the server. The other migrations can run twice
 - Repository pattern: services inject TypeORM repositories, never query the DB directly from controllers

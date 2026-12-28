@@ -46,7 +46,9 @@ describe('input and errors', () => {
         '/blog/1.5',
         '/blog/99999999999',
         '/comment/blog/abc',
+        '/comment/blog/1?limit=51',
         '/blogs/abc/reactions/count',
+        '/blogs/hot/decade',
     ])('GET %s is a 400', async (path) => {
         await expectError(t.request('get', path), 400, 'BAD_REQUEST');
     });
@@ -65,6 +67,7 @@ describe('input and errors', () => {
         expect((await page('')).items).toHaveLength(12);
         expect((await page('?limit=50')).items).toHaveLength(13);
         expect((await page('?page=2')).items).toHaveLength(1);
+        expect((await page('?page=3')).items).toEqual([]);
     });
 
     it.each([
@@ -81,10 +84,19 @@ describe('input and errors', () => {
         await expectError(t.request('post', '/blog', user.accessToken).send(post), 400, 'BAD_REQUEST');
     });
 
+    it('refuses to empty a field of a post', async () => {
+        const id = await t.post(admin);
+        for (const field of ['title', 'slug', 'content', 'categoryId', 'tagId', 'status']) {
+            await expectError(t.request('put', `/blog/${id}`, admin.accessToken).send({ [field]: null }), 400, 'BAD_REQUEST');
+        }
+    });
+
     it.each([
         { blogId: 'abc', content: 'a' },
         { blogId: 1.5, content: 'a' },
         { blogId: 1, content: { a: 1 } },
+        { blogId: 1, content: ' \n ' },
+        { blogId: 1, content: 'a'.repeat(2001) },
         { blogId: 1 },
     ])('refuses the comment %j', async (comment) => {
         await expectError(t.request('post', '/comment', user.accessToken).send(comment), 400, 'BAD_REQUEST');

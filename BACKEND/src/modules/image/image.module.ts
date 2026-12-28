@@ -13,6 +13,6 @@ import { UserModule } from '../user/user.module';
     ],
     controllers: [ImageController],
     providers: [ImageService],
-    exports: [TypeOrmModule, ImageService]
+    exports: [ImageService],
 })
 export class ImageModule {}

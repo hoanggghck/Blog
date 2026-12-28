@@ -261,7 +261,7 @@ export default function CreateBlog() {
                             type="file"
                             className="hidden"
                             ref={fileInputRef}
-                            accept="image/*"
+                            accept="image/png,image/jpeg,image/webp"
                             onChange={(e) => {
                               const file = e.target.files?.[0] || null;
                               if (file && file.size > MAX_THUMBNAIL_SIZE) {

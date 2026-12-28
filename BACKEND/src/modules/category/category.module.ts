@@ -10,6 +10,6 @@ import { Category } from './entities/category.entity';
     ],
     controllers: [CategoryController],
     providers: [CategoryService],
-    exports: [TypeOrmModule]
+    exports: [CategoryService],
 })
 export class CategoryModule {}
