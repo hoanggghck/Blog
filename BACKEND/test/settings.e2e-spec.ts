@@ -17,8 +17,12 @@ describe('settings', () => {
     };
 
     it('accepts the settings of the tests, and fills in what may be left out', () => {
-        expect(problems({ DB_PORT: '', REDIS_HOST: '', BACKEND_URL: '' })).toEqual([]);
-        expect(readEnv()).toMatchObject({ DB_PORT: 5432, REDIS_HOST: 'localhost', BACKEND_URL: 'http://localhost:3088' });
+        expect(problems({ APP_PORT: '', DB_PORT: '', REDIS_HOST: '', BACKEND_URL: '' })).toEqual([]);
+        expect(readEnv()).toMatchObject({ APP_PORT: 3088, DB_PORT: 5432, REDIS_HOST: 'localhost', BACKEND_URL: 'http://localhost:3088' });
+
+        // The address of the covers follows the port.
+        process.env.APP_PORT = '4000';
+        expect(readEnv()).toMatchObject({ APP_PORT: 4000, BACKEND_URL: 'http://localhost:4000' });
     });
 
     it('leaves out the variables of other programs', () => {

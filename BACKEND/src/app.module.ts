@@ -14,10 +14,12 @@ import { RedisModule } from './redis.module';
 import { ReactionModule } from './modules/reaction/reaction.module';
 import { JwtAuthGuard } from './common/guard/jwt-auth.guard';
 import { RolesGuard } from './common/guard/roles.guard';
+import { ShutdownService } from './common/shutdown/shutdown.service';
 import { ThrottleGuard } from './common/throttle/throttle.guard';
 import { ImageModule } from './modules/image/image.module';
 import { CategoryModule } from './modules/category/category.module';
 import { CommentModule } from './modules/comment/comment.module';
+import { HealthModule } from './modules/health/health.module';
 
 @Module({
     imports: [
@@ -33,9 +35,11 @@ import { CommentModule } from './modules/comment/comment.module';
         RedisModule,
         ImageModule,
         CategoryModule,
-        CommentModule
+        CommentModule,
+        HealthModule,
     ],
     providers: [
+        ShutdownService,
         {
             provide: APP_GUARD,
             useClass: JwtAuthGuard,

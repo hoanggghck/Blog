@@ -158,6 +158,23 @@ Log format is structured (JSON in production) for easy ingestion into log aggreg
 
 ---
 
+## 🩺 Health and Stop
+
+- `GET /health/live` answers 200 while the server runs. Without this answer, restart it
+- `GET /health/ready` answers 200 when PostgreSQL answers within 3 seconds, and otherwise 503. A restart of the server does not help then
+- Docker stops the server with `SIGTERM`, and a terminal with Ctrl+C. It then takes no new connections, answers the requests it has and exits. After 8 seconds it gives up, because Docker kills it after 10
+
+---
+
+## 🔒 Security Headers
+
+- `helmet` sets them for every answer, in `src/app.setup.ts`
+- Pages on another address may embed the images, but nothing else
+- `Strict-Transport-Security` is left to the server that provides HTTPS. Browsers get the answers of the API from the address of the website, so here it would force HTTPS on the whole site
+- Nothing is compressed here, because Next.js already compresses the answers for browsers
+
+---
+
 ## 🌱 Database Seeder
 
 Running `docker-compose up` seeds the database automatically on first startup.
