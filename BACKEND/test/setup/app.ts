@@ -10,7 +10,6 @@ import { AppModule } from 'src/app.module';
 import { configureApp } from 'src/app.setup';
 import { databaseOptions, redisOptions } from 'src/config/connections';
 import { readEnv } from 'src/config/env';
-import RoleSeeder from 'src/database/seeds/02-role.seed';
 import { Category } from 'src/modules/category/entities/category.entity';
 import { Tag } from 'src/modules/tag/entities/tag.entity';
 import { User } from 'src/modules/user/entities/user.entity';
@@ -65,7 +64,6 @@ export class TestApp {
         await app.init();
 
         const db = app.get(DataSource);
-        await new RoleSeeder().run(db);
         await db.getRepository(Category).save({ name: 'Backend', slug: 'backend' });
         await db.getRepository(Tag).save({ name: 'nestjs', slug: 'nestjs' });
         return new TestApp(app, db, redis);
