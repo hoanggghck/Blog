@@ -89,11 +89,16 @@ describe('images', () => {
 
     it('opens one image at a time, because a large one takes hundreds of megabytes', async () => {
         const file = await picture(2000, 2000);
+        const { toBuffer } = sharp.prototype;
+        let open = 0;
         let most = 0;
-        const count = () => (most = Math.max(most, sharp.counters().queue + sharp.counters().process));
-        sharp.queue.on('change', count);
+        // Not with `sharp.counters()`: other threads change those numbers while they are read.
+        const spy = jest.spyOn(sharp.prototype, 'toBuffer').mockImplementation(function (...options) {
+            most = Math.max(most, ++open);
+            return toBuffer.apply(this, options).finally(() => open--);
+        });
         const answers = await Promise.all([upload(file), upload(Buffer.from('no image')), upload(file), upload(file)]);
-        sharp.queue.off('change', count);
+        spy.mockRestore();
 
         expect(answers.map(({ status }) => status)).toEqual([201, 415, 201, 201]);
         expect(most).toBe(1);
