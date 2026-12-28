@@ -4,46 +4,46 @@ import Redis from 'ioredis';
 import { isId } from 'src/common/validation/id';
 import { redisOptions } from 'src/config/connections';
 import { readEnv } from 'src/config/env';
-import { Blog } from 'src/modules/blog/entities/blog.entity';
-import dataSource from './data-source';
+import { connectBesideServer } from './data-source';
 
-/** Moves likes from Redis, where they were kept before, to Postgres. Needed once per database, safe to repeat. */
+/**
+ * Moves likes from Redis, where they were kept before, to Postgres. Needed once per database, safe to repeat.
+ * Likes of a post or a user that this database does not have stay in Redis.
+ */
 async function importLikes() {
-    await dataSource.initialize();
+    const dataSource = await connectBesideServer();
     const redis = new Redis(redisOptions(readEnv()));
-    const keys = await redis.keys('blog:*:reactions');
     let imported = 0;
-    let skipped = 0;
 
-    for (const key of keys) {
+    for (const key of await redis.keys('blog:*:reactions')) {
         const blogId = Number(key.split(':')[1]);
-        // The post is gone, or never was there: the first version took any text in the address for an id.
-        if (!isId(blogId) || !(await dataSource.getRepository(Blog).existsBy({ id: blogId }))) {
-            skipped++;
-            continue;
-        }
+        // The first version took any text in the address for the id of a post.
+        if (!isId(blogId)) continue;
 
         const userIds = (await redis.smembers(key)).map(Number).filter(isId);
         // Redis did not store when somebody liked a post. The date of the post keeps old likes out of the lists of new ones.
-        const rows: unknown[] = await dataSource.query(
+        // The update changes nothing, but it makes Postgres return the likes that are in the table already, too.
+        const moved: { userId: number }[] = await dataSource.query(
             `INSERT INTO "blog_likes" ("blogId", "userId", "createdAt")
              SELECT "blogs"."id", "users"."id", "blogs"."createdAt" FROM "blogs" CROSS JOIN "users"
              WHERE "blogs"."id" = $1 AND "users"."id" = ANY($2)
-             ON CONFLICT DO NOTHING RETURNING "userId"`,
+             ON CONFLICT ("blogId", "userId") DO UPDATE SET "blogId" = EXCLUDED."blogId" RETURNING "userId"`,
             [blogId, userIds],
         );
-        imported += rows.length;
         // Otherwise a second run would bring back likes that people have taken back since the first one.
-        await redis.del(key);
+        if (moved.length) await redis.srem(key, ...moved.map(({ userId }) => userId));
+        imported += moved.length;
     }
 
     // The old lists of popular posts. The new ones are made from the table.
     const rankings = await redis.keys('ranking:*');
     if (rankings.length) await redis.del(rankings);
 
+    const left = (await redis.keys('blog:*:reactions')).length;
     await redis.quit();
     await dataSource.destroy();
-    Logger.log(`${imported} likes imported. ${skipped} lists of likes belong to no post here and stay in Redis.`, 'ImportLikes');
+    Logger.log(`${imported} likes imported.`, 'ImportLikes');
+    if (left) Logger.warn(`${left} posts have likes left in Redis, because the post or the user does not exist here.`, 'ImportLikes');
 }
 
 importLikes().catch((error) => {
