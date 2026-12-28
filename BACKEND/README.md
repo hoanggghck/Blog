@@ -116,10 +116,10 @@ An **ErrorFilter** gives every failed request this body, also when the failure w
 
 ## 🖼️ Images
 
-- PNG, JPEG and WebP, up to 5 MB and 50 megapixels. The server looks at the content of a file, not at its name
+- PNG, JPEG and WebP, up to 5 MB and 25 megapixels. The server looks at the content of a file, not at its name
 - Every image is stored as WebP with at most 1920 pixels on each side, without what a camera adds, such as the place
 - The files are in `public/images` and nowhere else. **In production, attach a volume at `/app/public/images`.** Without one, every new container starts without images
-- Earlier versions also had a copy in PostgreSQL. The first start of this version writes the files that are missing in the folder and then deletes that copy, so attach the volume before
+- Earlier versions also had a copy in PostgreSQL. The first start of this version writes the files that are missing in the folder and then deletes that copy, so stop the earlier version and attach the volume before
 
 ---
 
@@ -181,7 +181,7 @@ npm run db:reset
 # Clean the HTML of posts saved before the API did this itself. Once per database.
 npm run db:sanitize-posts
 
-# Move likes to PostgreSQL that an earlier version kept in Redis. Once per database.
+# Move likes to PostgreSQL that an earlier version kept in Redis. Once per database, after the first start of this version.
 npm run db:import-likes
 
 # The last two in the production image, which has no build tools
@@ -193,7 +193,7 @@ node dist/database/import-likes.js
 
 ## 🗄️ TypeORM
 
-- Only migrations change the tables. The server and the scripts run the pending ones when they connect
+- Only migrations change the tables. The server, `npm run seed` and `npm run db:reset` run the pending ones when they connect
 - After changing an entity, stop the server and run `npm run migration:generate -- src/database/migrations/<Name>`. Read the new migration before you start the server again, because that runs it
 - A version from before the migrations removes columns and indexes that it does not know when it opens the database. To repair that, run `DELETE FROM migrations WHERE name NOT LIKE 'ReplaceTokensWithSessions%'` and start the server. The other migrations can run twice
 - Repository pattern: services inject TypeORM repositories, never query the DB directly from controllers

@@ -51,8 +51,9 @@ export class ImageService {
             throw new ForbiddenException('Bạn không có quyền xóa ảnh này');
         }
 
-        await rm(join(IMAGE_FOLDER, basename(image.filename)), { force: true });
+        // The file last. If this fails halfway, a file is left over, and not an image without its file.
         await this.imageRepository.remove(image);
+        await rm(join(IMAGE_FOLDER, basename(image.filename)), { force: true });
         return { success: true };
     }
 }

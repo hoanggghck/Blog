@@ -3,6 +3,7 @@ import { join } from 'path';
 import sharp from 'sharp';
 
 import { IMAGE_FOLDER } from 'src/common/constant/image-folder';
+import { Image } from 'src/modules/image/entities/image.entity';
 
 import { Account, picture, TestApp } from './setup/app';
 
@@ -78,12 +79,33 @@ describe('images', () => {
             'an empty file': Buffer.alloc(0),
             'half a PNG': (await picture(200, 200)).subarray(0, 150),
             'the start of a PNG and then a page': Buffer.concat([png.subarray(0, 8), Buffer.from('<html></html>')]),
-            'too many pixels': await picture(8000, 7000),
+            'too many pixels': await picture(5001, 5000),
         };
         for (const [name, file] of Object.entries(refused)) {
             const { status, body } = await upload(file);
             expect([name, status, body.message]).toEqual([name, 415, expect.stringContaining('Chỉ nhận ảnh PNG, JPEG hoặc WebP')]);
         }
+    });
+
+    it('opens one image at a time, because a large one takes hundreds of megabytes', async () => {
+        const file = await picture(2000, 2000);
+        let most = 0;
+        const count = () => (most = Math.max(most, sharp.counters().queue + sharp.counters().process));
+        sharp.queue.on('change', count);
+        const answers = await Promise.all([upload(file), upload(Buffer.from('no image')), upload(file), upload(file)]);
+        sharp.queue.off('change', count);
+
+        expect(answers.map(({ status }) => status)).toEqual([201, 415, 201, 201]);
+        expect(most).toBe(1);
+        for (const { body } of answers) if (body.result) await remove(body.result.id);
+    });
+
+    it('keeps the file while the database still has the image', async () => {
+        const { result } = (await upload(await picture())).body;
+        jest.spyOn(t.db.getRepository(Image), 'remove').mockRejectedValueOnce(new Error('the database is away'));
+        expect((await remove(result.id)).status).toBe(500);
+        expect((await t.request('get', result.url)).status).toBe(200);
+        expect((await remove(result.id)).status).toBe(200);
     });
 
     it('refuses more than 5 MB, also as the cover of a post', async () => {
