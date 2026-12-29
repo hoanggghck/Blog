@@ -52,9 +52,8 @@ export function useRegister() {
                 router.push('/');
             }
         },
-        onError: (err: any) => {
-            const res = err.response
-            toast.error(res.data.message || "Đăng ký thất bại");
+        onError: (err: AxiosError<{ message: string }>) => {
+            toast.error(err.response?.data?.message ?? "Đăng ký thất bại");
         },
     });
 }
