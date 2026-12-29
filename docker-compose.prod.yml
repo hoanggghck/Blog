@@ -64,7 +64,7 @@ services:
       BACKEND_URL: https://${SITE_ADDRESS}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     volumes:
-      # The only copy of every uploaded image
+      # Every uploaded image
       - images:/app/public/images
     healthcheck:
       test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3088/health/ready"]
@@ -102,6 +102,38 @@ services:
       interval: 5s
       timeout: 3s
       retries: 12
+
+  # Copies the database and the images to the folder "backups" every night. "Backups" in README.md says how to use it
+  backup:
+    <<: *service
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM postgres:15
+        COPY --chmod=755 backup.sh /usr/local/bin/backup
+        ENTRYPOINT ["backup"]
+    # Both let "docker compose stop" end the script at once. The image asks for SIGINT, which bash ignores while it waits
+    init: true
+    stop_signal: SIGTERM
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${DB_PASS}
+      PGDATABASE: blogdb
+      # Decides when it is midnight
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - images:/images
+      - ./backups:/backups
+    healthcheck:
+      # Is there a copy from the last two days?
+      test: ["CMD-SHELL", "find /backups -maxdepth 1 -name '20*' -mtime -2 | grep -q ."]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   proxy_data:

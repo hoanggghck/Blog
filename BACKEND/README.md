@@ -118,7 +118,7 @@ An **ErrorFilter** gives every failed request this body, also when the failure w
 
 - PNG, JPEG and WebP, up to 5 MB and 25 megapixels. The server looks at the content of a file, not at its name
 - Every image is stored as WebP with at most 1920 pixels on each side, without what a camera adds, such as the place
-- The files are in `public/images` and nowhere else. `docker-compose.prod.yml` keeps this folder in a volume. Any other setup needs one at `/app/public/images` too, or every new container starts without images. The server runs as user 1000, so give it a volume from before with `chown -R 1000:1000`
+- The files are in `public/images` and nowhere else. `docker-compose.prod.yml` keeps this folder in a volume and copies it every night. Any other setup needs one at `/app/public/images` too, or every new container starts without images. The server runs as user 1000, so give it a volume from before with `chown -R 1000:1000`
 - Earlier versions also had a copy in PostgreSQL. The first start of this version writes the files that are missing in the folder and then deletes that copy, so stop the earlier version and attach the volume before
 
 ---

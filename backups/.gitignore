@@ -1,0 +1,3 @@
+# The copies that docker-compose.prod.yml makes. They hold personal data, so they stay out of git
+*
+!.gitignore

@@ -86,6 +86,9 @@ jobs:
   production:
     name: Production setup
     runs-on: ubuntu-latest
+    env:
+      # For the smoke test, because Caddy signs the certificate for localhost itself
+      NODE_TLS_REJECT_UNAUTHORIZED: 0
     steps:
       - uses: actions/checkout@v7
       # As README.md says for a server, with secrets for this run only
@@ -102,9 +105,15 @@ jobs:
             docker compose exec db psql -U postgres -d blogdb -c "INSERT INTO $table (name, slug) VALUES ('Smoke test', 'smoke-test')"
           done
       - run: node .github/scripts/smoke-test.mjs https://localhost
-        env:
-          # Caddy signs the certificate for localhost itself
-          NODE_TLS_REJECT_UNAUTHORIZED: 0
+      # Loses the database and the images, and gets them back from a copy
+      - run: |
+          copy=$(docker compose exec backup backup now)
+          docker compose down --volumes
+          docker compose up --wait
+          docker compose exec backup backup restore "$copy"
+          docker compose restart backend frontend
+          docker compose up --wait
+          node .github/scripts/smoke-test.mjs https://localhost restored
       # Not 0 when the backend was killed before it finished its work
       - run: |
           docker compose stop
