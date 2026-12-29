@@ -2,15 +2,15 @@
 
 ## Read data in the browser
 
-1. If the route is new, run `npm run api:gen`. `CommentController.getCommentsByBlogId` becomes `commentGetCommentsByBlogId` in `apis/comment.ts`. Add a mapper to `mappers/<domain>.ts` for a new shape.
+1. If the route is new, run `npm run api:gen`. `TagController.findOne` becomes `tagFindOne` in `apis/tag.ts`. Add a mapper to `mappers/<domain>.ts` for a new shape.
 2. Add the hook to the domain's file in `hooks/`:
 
 ```ts
-export function useGetComments(blogId: number) {
+export function useGetTag(id: number) {
   return useQuery({
-    queryKey: ["comments", blogId],
-    queryFn: async () => (await commentGetCommentsByBlogId(blogId)).result.map(toComment),
-    enabled: blogId > 0,
+    queryKey: ["tags", id],
+    queryFn: async () => toTag((await tagFindOne(id)).result),
+    enabled: id > 0,
   });
 }
 ```
@@ -36,7 +36,7 @@ export function useUpdateTag(onDone?: () => void) {
 }
 ```
 
-- `invalidateQueries` matches by prefix: `["blogs"]` also covers `["blogs", id]` and every page of the list. The dashboard list has its own key, `["full-blogs", page]`.
+- `invalidateQueries` matches by prefix: `["blogs"]` also covers `["blogs", id]` and every page of the list. Some older keys do not follow F7 yet: the dashboard list is `["full-blogs", page]`, the details are `["category", id]` and `["tag", id]`, and comments are `["comment", blogId]`. Invalidate them by name.
 - Search `hooks/` for each key you invalidate. A misspelled key fails silently.
 - Disable the submit button with `isPending`.
 

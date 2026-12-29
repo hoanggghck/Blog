@@ -1,0 +1,32 @@
+name: Workflow rules
+
+on:
+  pull_request:
+    # "edited" runs the check again when only the text of the pull request changes.
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  specs:
+    name: Specs cover the code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: node .github/scripts/check-specs.mjs
+
+  pull-request:
+    name: Pull request follows the workflow
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: node .github/scripts/check-pr.mjs
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE: origin/${{ github.base_ref }}
