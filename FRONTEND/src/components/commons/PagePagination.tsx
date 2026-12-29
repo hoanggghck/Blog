@@ -5,16 +5,16 @@ import {
   Pagination,
   PaginationContent,
   PaginationItem,
-} from "@/components/ui/pagination"
+} from "@/components/ui/pagination";
 
-interface Props {
+interface PagePaginationProps {
   total: number;
   limit: number;
   currentPage: number;
   onChangePage: (page: number) => void;
 }
 
-export function PaginationCommon({ total, limit, currentPage, onChangePage }: Props) {
+export function PagePagination({ total, limit, currentPage, onChangePage }: PagePaginationProps) {
   const totalPages = Math.ceil(total / limit);
 
   if (totalPages <= 1) return null;
@@ -34,6 +34,7 @@ export function PaginationCommon({ total, limit, currentPage, onChangePage }: Pr
           <Button
             variant="outline"
             disabled={currentPage === 1}
+            aria-label="Trang trước"
             onClick={handlePrev}
             className="w-8 h-8 p-0 rounded-full cursor-pointer disabled:opacity-50"
           >
@@ -57,6 +58,7 @@ export function PaginationCommon({ total, limit, currentPage, onChangePage }: Pr
           <Button
             variant="outline"
             disabled={currentPage === totalPages}
+            aria-label="Trang sau"
             onClick={handleNext}
             className="w-8 h-8 p-0 rounded-full cursor-pointer disabled:opacity-50"
           >

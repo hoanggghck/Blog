@@ -13,7 +13,7 @@ const listRender: ListRenderType[] = [
   { label: "Danh mục", icon: <Folder className="w-4 h-4" />, code: DASHBOARD_SIDEBAR.CATEGORY },
   { label: "Thẻ", icon: <Tag className="w-4 h-4" />, code: DASHBOARD_SIDEBAR.TAG },
   { label: "Thống kê", icon: <BarChart2 className="w-4 h-4" />, code: DASHBOARD_SIDEBAR.STATISTICS },
-]
+];
 
 export default function SidebarFeature() {
   const { active, setActive } = useDashboard();
@@ -26,8 +26,8 @@ export default function SidebarFeature() {
               key={ele.label}
               size="lg"
               className={`${ele.code === active
-                ? 'bg-gray-700 text-white'
-                : 'bg-gray-100 text-gray-700'
+                ? "bg-gray-700 text-white"
+                : "bg-gray-100 text-gray-700"
               } w-full flex justify-start items-center gap-2 rounded-md hover:bg-gray-700 hover:text-white`}
               onClick={() => setActive(ele.code)}
             >

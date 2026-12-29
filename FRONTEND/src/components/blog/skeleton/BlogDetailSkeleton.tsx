@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const BlogDetailSkeleton = () => {
   return (
@@ -39,5 +39,5 @@ export const BlogDetailSkeleton = () => {
         </div>
       </div>
     </article>
-  )
-}
+  );
+};

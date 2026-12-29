@@ -1,4 +1,4 @@
-'use client'
+"use client";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -9,16 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function FilterHomeFeature() {
-  // Define
   const router = useRouter();
-  // State
   const [category, setCategory] = useState<number>(0);
-  const [keyword, setKeyword] = useState<string>('');
-  // Fectch API
+  const [keyword, setKeyword] = useState<string>("");
   const { data: categories } = useCategories();
-  // Handler
-  const searchData = () => router.push(`/blog?keyword=${keyword}&category_id=${category}`)
-  
+  const searchData = () => router.push(`/blog?keyword=${keyword}&category_id=${category}`);
+
   return (
     <div className="flex flex-wrap items-center gap-2 mb-8">
       <div className="relative flex-1">
@@ -40,7 +36,7 @@ export default function FilterHomeFeature() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="0">Tất cả</SelectItem>
-            {categories?.map((c: any) => (
+            {categories?.map((c) => (
               <SelectItem key={c.id} value={String(c.id)}>
                 {c.name}
               </SelectItem>
@@ -57,5 +53,5 @@ export default function FilterHomeFeature() {
         Tìm kiếm
       </Button>
     </div>
-  )
+  );
 }

@@ -1,14 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
+import { memo } from "react";
 
 import type { BlogType } from "@/types";
 
+import { UserAvatar } from "@/components/commons/UserAvatar";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { memo } from "react";
 
 interface BlogCardProps {
-  featured?: boolean;
   post: BlogType;
 }
 
@@ -41,10 +40,7 @@ function BlogCard({ post }: BlogCardProps) {
           </h3>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-            <Avatar className="cursor-pointer">
-              <AvatarImage src={post.author.avatar} alt={post.author.name} />
-              <AvatarFallback>{post.author.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-            </Avatar>
+              <UserAvatar name={post.author.name} src={post.author.avatar} className="cursor-pointer" />
               <span className="text-xs font-medium">{post.author.name}</span>
             </div>
           </div>
@@ -54,4 +50,4 @@ function BlogCard({ post }: BlogCardProps) {
   );
 };
 
-export default memo(BlogCard)
+export default memo(BlogCard);

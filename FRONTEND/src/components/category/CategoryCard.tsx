@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function CategoryCard({ cat }: { cat: CategoryBlogType }) {
-  
+
   return (
     <Link href={`blog?category_id=${cat.id}`}>
       <Card className="h-full transition-all duration-300 hover:shadow-lg hover:scale-105 cursor-pointer group">
@@ -19,7 +19,7 @@ export function CategoryCard({ cat }: { cat: CategoryBlogType }) {
                   {cat.name}
                 </CardTitle>
               </div>
-              <Badge className='text-xs' style={{ backgroundColor: cat.color }}>
+              <Badge className="text-xs" style={{ backgroundColor: cat.color }}>
                 {cat.count} bài viết
               </Badge>
             </div>

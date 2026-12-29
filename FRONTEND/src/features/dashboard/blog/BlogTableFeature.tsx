@@ -1,14 +1,11 @@
 "use client";
 import { useState } from "react";
 
-import type { BlogType } from "@/types";
-
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { LoadingSpinner } from "@/components/commons/LoadingSpinner";
-import { PaginationCommon } from "@/components/commons/PagePagination";
-import {  useGetFullBlogs } from "@/hooks/blog/useBlog";
+import { PagePagination } from "@/components/commons/PagePagination";
+import { useGetFullBlogs } from "@/hooks/blog/useBlog";
 import { convertDate } from "@/utils";
 import { Badge } from "@/components/ui/badge";
 
@@ -16,9 +13,7 @@ import { Badge } from "@/components/ui/badge";
 export default function BlogTableFeature() {
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, isError } = useGetFullBlogs(page);
-  const blogs: BlogType[] = data?.items || [];
-  if (!data && !isLoading) return <p>Không có dữ liệu hiển thị</p>
+  const { data } = useGetFullBlogs(page);
   return (
     <div className="bg-white p-6 rounded-lg shadow-sm border">
       <div className="flex justify-between items-center mb-4">
@@ -37,14 +32,7 @@ export default function BlogTableFeature() {
           </TableRow>
         </TableHeader>
         <TableBody className="block">
-        {isLoading ? 
-          (<TableRow className="flex w-full">
-            <TableCell className="w-full text-center py-6">
-              <LoadingSpinner />
-            </TableCell>
-          </TableRow>
-          ) : 
-          (blogs.map((blog) => (
+          {data.items.map((blog) => (
             <TableRow key={blog.id} className="flex w-full">
               <TableCell className="w-50 flex items-center gap-2">
                 {blog.title}
@@ -72,13 +60,11 @@ export default function BlogTableFeature() {
                 {convertDate(blog.createdAt)}
               </TableCell>
             </TableRow>
-          ))
-          )
-        }
-      </TableBody>
+          ))}
+        </TableBody>
       </Table>
       <div className="flex justify-center">
-        <PaginationCommon 
+        <PagePagination
           currentPage={data.page}
           limit={data.limit}
           onChangePage={(newPage: number) => setPage(newPage)}

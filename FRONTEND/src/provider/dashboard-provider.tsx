@@ -20,7 +20,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 export function useDashboard() {
   const ctx = useContext(SidebarContext);
   if (!ctx) {
-    throw new Error("useSidebar must be used within a SidebarProvider");
+    throw new Error("useDashboard must be used inside DashboardProvider");
   }
   return ctx;
 }

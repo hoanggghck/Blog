@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react"
+import { useEffect } from "react";
 
 import { useGetUser } from "@/hooks/auth/useAuth";
 import { useAuthenStore } from "@/stores/useAuthenStore";
@@ -14,6 +14,6 @@ const UserHydrator = () => {
   }, [data, setUser]);
 
   return null;
-}
+};
 
 export default UserHydrator;

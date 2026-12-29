@@ -1,11 +1,11 @@
-import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
 import type { AxiosError } from "axios";
 import type { BlogFormType, BlogType } from "@/types";
-import type { ApiResponseListType } from "@/types/common";
+import type { ApiResponseListType, FilterState } from "@/types/common";
 
-import { blogCreate, blogFindAll, blogFindAllFull, blogFindOne } from "@/apis/blog";
+import { blogCreate, blogFindAll, blogFindAllFull } from "@/apis/blog";
 import { toastError } from "@/lib/toast-error";
 import { toBlog, toBlogBody, toBlogQuery } from "@/mappers/blog";
 import { toPage } from "@/mappers/common";
@@ -22,11 +22,11 @@ export function useCreateBlog() {
 }
 
 export const useGetBlogs = (
-  params: any,
+  params: FilterState,
   initialData?: ApiResponseListType<BlogType>,
-  initialParams?: any
+  initialParams?: FilterState,
 ) => {
-  const shouldUseInitialData = initialData && initialParams && 
+  const shouldUseInitialData = initialData && initialParams &&
     params.page === initialParams.page &&
     params.limit === initialParams.limit &&
     params.keyword === initialParams.keyword &&
@@ -45,7 +45,7 @@ export const useGetBlogs = (
       return toPage(result, toBlog);
     },
     initialData: shouldUseInitialData ? initialData : undefined,
-    staleTime: 5 * 60 * 1000, // Cache 5 phút
+    staleTime: 5 * 60 * 1000,
   });
 };
 
@@ -62,18 +62,5 @@ export const useGetFullBlogs = (
       return toPage(result, toBlog);
     },
     staleTime: 5 * 60 * 1000
-  });
-};
-
-export const useGetBlog = (id: number, options?: { enabled?: boolean }) => {
-  return useQuery<BlogType, Error>({
-    queryKey: ["blogs", id],
-    queryFn: async () => {
-      const { result } = await blogFindOne(id);
-      return toBlog(result);
-    },
-    staleTime: Infinity,
-    retry: false,
-    ...options,
   });
 };

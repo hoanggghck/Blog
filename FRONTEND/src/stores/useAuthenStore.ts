@@ -20,9 +20,9 @@ const initialUser: UserInfoType = {
   avatarUrl: "",
   role: {
     id: ROLES.BLOGGER,
-    name: ''
+    name: ""
   }
-}
+};
 
 export const useAuthenStore = create<AuthType>((set) => ({
   isAuthorize: false,

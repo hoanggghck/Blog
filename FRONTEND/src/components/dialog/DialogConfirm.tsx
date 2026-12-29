@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
-interface ConfirmDialogProps {
+interface DialogConfirmProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
@@ -19,13 +19,13 @@ interface ConfirmDialogProps {
   description?: string;
 }
 
-export function ConfirmDialog({
+export function DialogConfirm({
   open,
   onOpenChange,
   onConfirm,
   title = "Xác nhận",
   description = "Bạn có chắc chắn muốn thực hiện hành động này?",
-}: ConfirmDialogProps) {
+}: DialogConfirmProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-sm">
@@ -41,7 +41,7 @@ export function ConfirmDialog({
             variant="destructive"
             onClick={() => {
               onConfirm();
-              onOpenChange(false); // tự đóng dialog sau khi confirm
+              onOpenChange(false);
             }}
           >
             Xác nhận

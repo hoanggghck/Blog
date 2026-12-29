@@ -1,46 +1,36 @@
-export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
+export type Season = "winter" | "spring" | "summer" | "autumn";
 
 export interface SeasonConfig {
   season: Season;
   gradientFrom: string;
   gradientTo: string;
-  accentColor: string;
-  description: string;
   textColor: string;
 }
 
 const seasonConfig: Record<Season, SeasonConfig> = {
   winter: {
-    season: 'winter',
-    gradientFrom: 'from-blue-600',
-    gradientTo: 'to-cyan-400',
-    accentColor: 'text-blue-100',
-    description: 'Winter',
-    textColor: 'text-white'
+    season: "winter",
+    gradientFrom: "from-blue-600",
+    gradientTo: "to-cyan-400",
+    textColor: "text-white"
   },
   spring: {
-    season: 'spring',
-    gradientFrom: 'from-green-400',
-    gradientTo: 'to-emerald-300',
-    accentColor: 'text-green-100',
-    description: 'Spring',
-    textColor: 'text-black'
+    season: "spring",
+    gradientFrom: "from-green-400",
+    gradientTo: "to-emerald-300",
+    textColor: "text-black"
   },
-  summer: { 
-    season: 'summer',
-    gradientFrom: 'from-orange-500',
-    gradientTo: 'to-yellow-300',
-    accentColor: 'text-yellow-100',
-    description: 'Summer',
-    textColor: 'text-white'
+  summer: {
+    season: "summer",
+    gradientFrom: "from-orange-500",
+    gradientTo: "to-yellow-300",
+    textColor: "text-white"
   },
-  autumn: { 
-    season: 'autumn',
-    gradientFrom: 'from-orange-600',
-    gradientTo: 'to-red-400',
-    accentColor: 'text-orange-100',
-    description: 'Autumn',
-    textColor: 'text-white'
+  autumn: {
+    season: "autumn",
+    gradientFrom: "from-orange-600",
+    gradientTo: "to-red-400",
+    textColor: "text-white"
   },
 };
 export function getSeason(date: Date = new Date()): SeasonConfig {

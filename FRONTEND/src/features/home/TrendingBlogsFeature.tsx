@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { TrendingUp } from "lucide-react";
 
 import { getBlogs } from "@/services/blog";
-import { SkeletonListBlog } from "@/components/blog/skeleton/BlogListSkeleton";
+import { BlogListSkeleton } from "@/components/blog/skeleton/BlogListSkeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BlogList } from "@/components/blog/BlogList";
 
@@ -27,9 +27,9 @@ export default function TrendingBlogsFeature() {
           </TabsList>
         </Tabs>
       </div>
-      <Suspense fallback={<SkeletonListBlog />}>
+      <Suspense fallback={<BlogListSkeleton />}>
         <TrendingBlogsContent />
       </Suspense>
     </>
-  )
+  );
 }

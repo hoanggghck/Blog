@@ -13,7 +13,6 @@ export interface FilterState {
 };
 
 export type FilterAction =
-  | { type: 'SET_PAGE'; payload: number }
-  | { type: 'APPLY_KEYWORD'; payload: { keyword: string } }
-  | { type: 'APPLY_CAT'; payload: { cat: number } }
-  | { type: 'RESET' };
+  | { type: "SET_PAGE"; payload: number }
+  | { type: "APPLY_KEYWORD"; payload: { keyword: string } }
+  | { type: "APPLY_CAT"; payload: { cat: number } };

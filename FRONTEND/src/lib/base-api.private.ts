@@ -3,13 +3,13 @@ import axios, {
   AxiosRequestConfig,
   AxiosResponse,
   InternalAxiosRequestConfig,
-} from 'axios';
-import toast from 'react-hot-toast';
+} from "axios";
+import toast from "react-hot-toast";
 
-import { HTTP_STATUS } from '@/const/httpStatus';
-import { hasSession, renewAccessToken } from '@/lib/session';
-import { useAuthenStore } from '@/stores/useAuthenStore';
-import { navigateTo } from '@/utils/navigation';
+import { HTTP_STATUS } from "@/const/httpStatus";
+import { hasSession, renewAccessToken } from "@/lib/session";
+import { useAuthenStore } from "@/stores/useAuthenStore";
+import { navigateTo } from "@/utils/navigation";
 
 type RetriableConfig = InternalAxiosRequestConfig & { isRetry?: boolean };
 
@@ -18,13 +18,13 @@ const currentBearer = () => `Bearer ${useAuthenStore.getState().accessToken}`;
 /** Forgets the token and the user, so that public pages work again as a guest, and asks for a new login. */
 function endSession(message?: string) {
   useAuthenStore.getState().clearUser();
-  toast.error(message || 'Vui lòng đăng nhập lại');
-  navigateTo('/login');
+  toast.error(message || "Vui lòng đăng nhập lại");
+  navigateTo("/login");
 }
 
 async function requestAccessToken() {
   // A guest. There is no session to end, so only this request fails.
-  if (!hasSession() && !useAuthenStore.getState().accessToken) throw new Error('Not signed in');
+  if (!hasSession() && !useAuthenStore.getState().accessToken) throw new Error("Not signed in");
 
   try {
     await renewAccessToken();
@@ -50,9 +50,9 @@ function ensureAccessToken() {
 export class BaseApiService {
   private static instance: BaseApiService;
   protected client: AxiosInstance;
-  constructor(headers: Record<string, string> = { 'Content-Type': 'application/json' }) {
+  constructor(headers: Record<string, string> = { "Content-Type": "application/json" }) {
     this.client = axios.create({
-      baseURL: '/api',
+      baseURL: "/api",
       headers: {
         ...headers,
         "Cache-Control": "no-cache",
@@ -73,7 +73,7 @@ export class BaseApiService {
       async (config) => {
         // After a reload and in a new tab, only the cookie is there.
         if (!useAuthenStore.getState().accessToken) await ensureAccessToken();
-        config.headers['Authorization'] = currentBearer();
+        config.headers["Authorization"] = currentBearer();
         return config;
       },
       (error) => {
@@ -92,7 +92,7 @@ export class BaseApiService {
         if (status === HTTP_STATUS.Unauthorized && config && !config.isRetry) {
           config.isRetry = true;
           // Not when the token was replaced or removed while this request was on its way.
-          if (config.headers['Authorization'] === currentBearer()) await ensureAccessToken();
+          if (config.headers["Authorization"] === currentBearer()) await ensureAccessToken();
           return this.client.request(config);
         }
         if (status === HTTP_STATUS.Forbidden) {

@@ -1,5 +1,5 @@
-import { Input } from "@/components/ui/input"
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
+import { Input } from "@/components/ui/input";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 
 export const FilterBlockSkeleton = () => {
   return (
@@ -23,5 +23,5 @@ export const FilterBlockSkeleton = () => {
         </Select>
       </div>
     </div>
-  )
-}
+  );
+};

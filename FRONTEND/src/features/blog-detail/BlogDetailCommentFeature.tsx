@@ -1,11 +1,11 @@
-'use client'
+"use client";
 import { Reply, ThumbsUp } from "lucide-react";
 import { useState } from "react";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/commons/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Textarea } from "@/components/ui/textarea"
+import { Textarea } from "@/components/ui/textarea";
 import { useCreateComment, useGetComment } from "@/hooks/comment/useComment";
 import { useDialog } from "@/provider/dialog-login-provider";
 import { useAuthenStore } from "@/stores/useAuthenStore";
@@ -19,7 +19,7 @@ type PropsType = {
 }
 
 export default function BlogDetailCommentFeature({ blogId }: PropsType) {
-  const [content, setContent] = useState<string>('');
+  const [content, setContent] = useState<string>("");
   const { isAuthorize } = useAuthenStore();
   const { openDialog } = useDialog();
 
@@ -28,18 +28,18 @@ export default function BlogDetailCommentFeature({ blogId }: PropsType) {
   const handleCreateComment = () => {
     createComment.mutate({
       content,
-      blogId: blogId,
+      blogId,
     },
     {
       onSuccess: () => {
-        setContent('');
+        setContent("");
       },
     });
-  }
-  if (!blogId) return <p>Ko có dữ liệu hiển thị</p>
+  };
+  if (!blogId) return <p>Ko có dữ liệu hiển thị</p>;
   return (
     <div className="bg-card md:border rounded-xl md:p-6">
-      <h3 className="text-xl font-bold text-foreground mb-6">Bình luận {comments?.total ? `(${comments.total})` : ''}</h3>
+      <h3 className="text-xl font-bold text-foreground mb-6">Bình luận {comments?.total ? `(${comments.total})` : ""}</h3>
       <div className="mb-8">
         <Textarea
           placeholder="Share your thoughts..."
@@ -58,10 +58,7 @@ export default function BlogDetailCommentFeature({ blogId }: PropsType) {
       <div className="space-y-6">
         {comments && comments.items.map((comment) => (
           <div key={comment.id} className="flex gap-4">
-            <Avatar className="w-10 h-10">
-              <AvatarImage src={comment.user.avatar ?? ''} alt={comment.user.name} />
-              <AvatarFallback>{comment.user.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-            </Avatar>
+            <UserAvatar name={comment.user.name} src={comment.user.avatar ?? ""} className="w-10 h-10" />
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2">
                 <span className="font-semibold text-foreground">{comment.user.name}</span>
@@ -90,5 +87,5 @@ export default function BlogDetailCommentFeature({ blogId }: PropsType) {
         </Button>
       )}
     </div>
-  )
+  );
 }

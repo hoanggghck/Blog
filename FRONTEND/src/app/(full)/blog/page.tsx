@@ -8,9 +8,9 @@ interface PageProps {
 
 export async function generateMetadata() {
   return {
-    title: 'Danh sách bài viết',
-    description: 'Mô tả danh sách bài viết',
-   
+    title: "Danh sách bài viết",
+    description: "Mô tả danh sách bài viết",
+
   };
 }
 export default async function Blogs({searchParams}: PageProps) {
@@ -19,5 +19,5 @@ export default async function Blogs({searchParams}: PageProps) {
   const blogs = await getBlogs(filter);
   return (
     <BlogFeature data={blogs} filter={filter} />
-  )
+  );
 }

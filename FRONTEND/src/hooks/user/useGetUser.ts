@@ -16,7 +16,7 @@ export const useGetUsers = (page: number) => {
   return useQuery<ApiResponseListType<UserType>, Error>({
     queryKey: ["users", page],
     queryFn: () => fetchUsers(page),
-    placeholderData: keepPreviousData, 
+    placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
   });
 };

@@ -1,27 +1,17 @@
 "use client";
-import Image from "next/image";
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import logo from "@/assets/logo.png";
+import { Logo } from "@/components/commons/Logo";
 
 export default function Footer() {
   return (
-    <footer className="border-t bg-gray-50 mt-10 ">
+    <footer className="border-t bg-gray-50 mt-10">
       <div className="flex flex-col md:flex-row justify-between items-center gap-8 py-12 container mx-auto max-w-360">
         <div className="flex items-center gap-3">
-          <div className="bg-purple-600 p-2 rounded-full flex items-center justify-center">
-            <Image
-              src={logo}
-              alt="BlogTechnology Logo"
-              width={32}
-              height={32}
-              className="rounded"
-            />
-          </div>
+          <Logo />
           <div>
-            <h2 className="font-bold text-lg text-purple-600">
+            <h2 className="font-bold text-lg text-primary">
               BlogTechnology
             </h2>
             <p className="text-sm text-gray-600">Học • Lập trình • Sáng tạo</p>
