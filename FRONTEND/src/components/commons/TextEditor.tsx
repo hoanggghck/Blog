@@ -27,9 +27,10 @@ const MenuBar = ({ editor }: { editor: Editor | null }) => {
   return (
     <div className="flex items-center gap-1 border-b py-2 overflow-y-auto w-full">
       <Button
-        type='button'
+        type="button"
         variant="ghost"
         size="sm"
+        aria-label="In đậm"
         onClick={() => editor.chain().focus().toggleBold().run()}
         className={editor.isActive("bold") ? "bg-muted" : ""}
       >
@@ -37,8 +38,9 @@ const MenuBar = ({ editor }: { editor: Editor | null }) => {
       </Button>
       <Button
         variant="ghost"
-        type='button'
+        type="button"
         size="sm"
+        aria-label="In nghiêng"
         onClick={() => editor.chain().focus().toggleItalic().run()}
         className={editor.isActive("italic") ? "bg-muted" : ""}
       >
@@ -46,30 +48,31 @@ const MenuBar = ({ editor }: { editor: Editor | null }) => {
       </Button>
       <Button
         variant="ghost"
-        type='button'
+        type="button"
         size="sm"
+        aria-label="Gạch chân"
         onClick={() => editor.chain().focus().toggleUnderline().run()}
         className={editor.isActive("underline") ? "bg-muted" : ""}
       >
         <Underline className="h-4 w-4" />
       </Button>
 
-      {/* Heading */}
       <Button
         variant="ghost"
-        type='button'
+        type="button"
         size="sm"
+        aria-label="Tiêu đề"
         onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
         className={editor.isActive("heading", { level: 1 }) ? "bg-muted" : ""}
       >
         <Heading className="h-4 w-4" />
       </Button>
 
-      {/* Lists */}
       <Button
         variant="ghost"
-        type='button'
+        type="button"
         size="sm"
+        aria-label="Danh sách"
         onClick={() => editor.chain().focus().toggleBulletList().run()}
         className={editor.isActive("bulletList") ? "bg-muted" : ""}
       >
@@ -77,19 +80,20 @@ const MenuBar = ({ editor }: { editor: Editor | null }) => {
       </Button>
       <Button
         variant="ghost"
-        type='button'
+        type="button"
         size="sm"
+        aria-label="Danh sách đánh số"
         onClick={() => editor.chain().focus().toggleOrderedList().run()}
         className={editor.isActive("orderedList") ? "bg-muted" : ""}
       >
         <ListOrdered className="h-4 w-4" />
       </Button>
 
-      {/* Quote & Code */}
       <Button
         variant="ghost"
-        type='button'
+        type="button"
         size="sm"
+        aria-label="Trích dẫn"
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
         className={editor.isActive("blockquote") ? "bg-muted" : ""}
       >
@@ -97,19 +101,19 @@ const MenuBar = ({ editor }: { editor: Editor | null }) => {
       </Button>
       <Button
         variant="ghost"
-        type='button'
+        type="button"
         size="sm"
+        aria-label="Khối mã"
         onClick={() => editor.chain().focus().toggleCodeBlock().run()}
         className={editor.isActive("codeBlock") ? "bg-muted" : ""}
       >
         <Code className="h-4 w-4" />
       </Button>
 
-      {/* Link & Image */}
-      <Button variant="ghost" size="sm" type='button' onClick={() => {}}>
+      <Button variant="ghost" size="sm" type="button" aria-label="Chèn liên kết" onClick={() => {}}>
         <Link className="h-4 w-4" />
       </Button>
-      <Button variant="ghost" size="sm" type='button' onClick={() => {}}>
+      <Button variant="ghost" size="sm" type="button" aria-label="Chèn ảnh" onClick={() => {}}>
         <ImageIcon className="h-4 w-4" />
       </Button>
     </div>
@@ -130,13 +134,7 @@ export function TextEditor({
       extensions: [StarterKit],
       content: "",
       onUpdate: ({ editor }) => {
-        const html = editor.getHTML();
-        const text = editor.getText();
-        const words = text.trim().split(/\s+/).filter(Boolean).length;
-        const chars = text.length;
-        const reading = Math.ceil(words / 200); // 200 words/min
-
-        setContent(html);
+        setContent(editor.getHTML());
       },
       editorProps: {
         attributes: {

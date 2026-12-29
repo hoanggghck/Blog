@@ -1,23 +1,24 @@
 import { useState } from "react";
 
-import { Input } from "@/components/ui/input"
+import type { FilterState } from "@/types/common";
+
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCategories } from "@/hooks/category/useCategory";
 
 type PropsType = {
-  handleCategoryChange: (val: string) => void, 
-  debouncedDispatch: (val: string) => void,
-  queryParams: any
+  handleCategoryChange: (val: string) => void;
+  debouncedDispatch: (val: string) => void;
+  queryParams: FilterState;
 }
 
 export default function FilterBlogFeature({
-  handleCategoryChange, 
+  handleCategoryChange,
   debouncedDispatch,
   queryParams
 }: PropsType) {
   const [inputKeyword, setInputKeyword] = useState(queryParams.keyword);
   const { data: categories } = useCategories();
-  // Handler
   const handleKeywordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setInputKeyword(val);
@@ -45,7 +46,7 @@ export default function FilterBlogFeature({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="0">Tất cả</SelectItem>
-            {categories?.map((c: any) => (
+            {categories?.map((c) => (
               <SelectItem key={c.id} value={String(c.id)}>
                 {c.name}
               </SelectItem>
@@ -54,5 +55,5 @@ export default function FilterBlogFeature({
         </Select>
       </div>
     </div>
-  )
+  );
 }

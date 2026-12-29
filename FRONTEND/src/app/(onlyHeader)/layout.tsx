@@ -1,7 +1,7 @@
-import type { Metadata } from "next"
+import type { Metadata } from "next";
 
-import Header from "@/layouts/header"
-import UserHydrator from "@/app/(full)/UserHydrator"
+import Header from "@/layouts/header";
+import UserHydrator from "@/app/(full)/UserHydrator";
 
 export const metadata: Metadata = {
   title: "Blog",

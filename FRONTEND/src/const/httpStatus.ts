@@ -5,4 +5,4 @@ export const HTTP_STATUS = {
     Unauthorized: 401,
     Forbidden: 403,
     NotFound: 404,
-}
+};

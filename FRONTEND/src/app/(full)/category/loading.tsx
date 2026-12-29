@@ -3,5 +3,5 @@ import { CategoryListCardSkeleton } from "@/components/category/skeleton/Categor
 export default function Loading() {
   return (
     <CategoryListCardSkeleton />
-  )
+  );
 }

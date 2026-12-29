@@ -1,6 +1,6 @@
 export enum BLOG_STATUS {
   PUBLISH = 1,
-  DARFT = 2
+  DRAFT = 2
 }
 
 export enum USER_STATUS {

@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { Menu, Search, PenSquare, LogOut } from "lucide-react";
-import Image from "next/image";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { DialogTitle } from "@radix-ui/react-dialog";
 
@@ -11,28 +10,17 @@ import {
   SheetContent,
   SheetTrigger
 } from "@/components/ui/sheet";
-import logo from "@/assets/logo.png";
+import { Logo } from "@/components/commons/Logo";
 import { useLogout } from "@/hooks/auth/useAuth";
 
 export default function MobilePart({navItems = []}: {navItems: Record<string, string>[]}) {
-  const logoutMution = useLogout();
-    const logoutHandle = () => {
-      logoutMution.mutate();
-    }
+  const logout = useLogout();
 
   return (
     <div className="flex w-full items-center justify-between gap-2 md:hidden">
       <div className="flex items-center py-2">
         <Link href="/" className="flex items-center gap-2">
-          <div className="bg-purple-600 p-1.5 rounded-full flex items-center justify-center">
-            <Image
-              src={logo}
-              alt="BlogTechnology Logo"
-              width={28}
-              height={28}
-              className="rounded"
-            />
-          </div>
+          <Logo size={28} className="p-1.5" />
           <span className="text-xl font-bold text-white">
             BlogTechnology
           </span>
@@ -40,7 +28,7 @@ export default function MobilePart({navItems = []}: {navItems: Record<string, st
       </div>
       <Sheet>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="icon">
+          <Button variant="ghost" size="icon" aria-label="Mở menu">
             <Menu className="h-6 w-6" />
           </Button>
         </SheetTrigger>
@@ -58,7 +46,7 @@ export default function MobilePart({navItems = []}: {navItems: Record<string, st
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-sm font-medium hover:text-purple-600"
+                className="text-sm font-medium hover:text-primary"
               >
                 {item.label}
               </Link>
@@ -69,7 +57,7 @@ export default function MobilePart({navItems = []}: {navItems: Record<string, st
                 <PenSquare className="w-4 h-4" /> Viết bài
               </Button>
             </Link>
-            <Button onClick={logoutHandle} className="bg-purple-600 text-white flex items-center gap-2 hover:bg-purple-700">
+            <Button onClick={() => logout.mutate()} className="bg-purple-600 text-white flex items-center gap-2 hover:bg-purple-700">
               <LogOut className="w-4 h-4" /> Đăng xuất
             </Button>
           </nav>

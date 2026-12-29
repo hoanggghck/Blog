@@ -6,19 +6,19 @@ import type { UserType } from "@/types";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useGetUsers } from "@/hooks/user/useGetUser";
-import { convertDate, convertOptionToLabel } from "@/utils";
+import { convertDate, convertOptionToLabel, getInitials } from "@/utils";
 import { USER_STATUS_OPTIONS } from "@/const/options";
 import { Badge } from "@/components/ui/badge";
 import { LoadingSpinner } from "@/components/commons/LoadingSpinner";
-import { PaginationCommon } from "@/components/commons/PagePagination";
+import { PagePagination } from "@/components/commons/PagePagination";
 
 
-export default function UserTable() {
+export default function UserTableFeature() {
   const [page, setPage] = useState(1);
 
   const { data, isLoading, isError } = useGetUsers(page);
   const users: UserType[] = data?.items ? data.items : [];
-  if (!data && !isLoading) return <p>Không có dữ liệu hiển thị</p>
+  if (!data && !isLoading) return <p>Không có dữ liệu hiển thị</p>;
   return (
     <div className="bg-white p-6 rounded-lg shadow-sm border">
       <div className="flex justify-between items-center mb-4">
@@ -36,20 +36,20 @@ export default function UserTable() {
           </TableRow>
         </TableHeader>
         <TableBody className="block overflow-y-auto">
-        {isLoading ? 
+        {isLoading ?
           (<TableRow className="flex w-full">
             <TableCell className="w-full text-center py-6">
               <LoadingSpinner />
             </TableCell>
           </TableRow>
-          ) : 
+          ) :
           (users.map((user) => (
             <TableRow key={user.id} className="flex w-full">
               <TableCell className="w-20 flex items-center gap-2">
                 <Avatar className="h-10 w-10">
                   <AvatarImage src={user.avatarUrl} />
                   <AvatarFallback>
-                    {user.name.split(" ").map(n => n[0]).join("")}
+                    {getInitials(user.name)}
                   </AvatarFallback>
                 </Avatar>
               </TableCell>
@@ -69,8 +69,8 @@ export default function UserTable() {
         </TableBody>
         </Table>
       <div className="flex justify-center">
-        {data && 
-          <PaginationCommon 
+        {data &&
+          <PagePagination
             currentPage={data.page}
             limit={data.limit}
             onChangePage={(newPage: number) => setPage(newPage)}

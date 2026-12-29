@@ -11,7 +11,7 @@ import { BLOG_STATUS } from "@/const/status";
 
 const STATUS: Record<BLOG_STATUS, CreateBlogFormDto["status"]> = {
   [BLOG_STATUS.PUBLISH]: "published",
-  [BLOG_STATUS.DARFT]: "draft",
+  [BLOG_STATUS.DRAFT]: "draft",
 };
 
 export const toBlog = (dto: BlogSummaryDto): BlogType => ({

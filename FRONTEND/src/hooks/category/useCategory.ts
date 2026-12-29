@@ -26,8 +26,8 @@ export function useCreateCategory(onSuccessCallback?: () => void) {
     mutationFn: async (p: CategoryFormType) => await categoryCreate(toCategoryBody(p)),
     onSuccess: async (res) => {
       const { message } = res;
-      toast.success(message ?? '');
-      queryClient.invalidateQueries({ queryKey: ['categories'] });
+      toast.success(message ?? "");
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
       if (onSuccessCallback) onSuccessCallback();
     },
     onError: (err: AxiosError<{ message: string }>) => toastError(err, "Tạo danh mục thất bại"),
@@ -40,8 +40,8 @@ export function useUpdateCategory(onSuccessCallback?: () => void) {
     mutationFn: async ({p, id}: {p: CategoryFormType, id: number}) => await categoryUpdate(id, toCategoryBody(p)),
     onSuccess: async (res) => {
       const { message } = res;
-      toast.success(message ?? '');
-      queryClient.invalidateQueries({ queryKey: ['categories'] });
+      toast.success(message ?? "");
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
       if (onSuccessCallback) onSuccessCallback();
     },
     onError: (err: AxiosError<{ message: string }>) => toastError(err, "Cập nhật danh mục thất bại"),
@@ -54,8 +54,8 @@ export function useRemoveCategory() {
     mutationFn: async (p: number) => await categoryRemove(p),
     onSuccess: async (res) => {
       const { message } = res;
-      toast.success(message ?? '');
-      queryClient.invalidateQueries({ queryKey: ['categories'] });
+      toast.success(message ?? "");
+      queryClient.invalidateQueries({ queryKey: ["categories"] });
     },
     onError: (err: AxiosError<{ message: string }>) => toastError(err, "Xóa danh mục thất bại"),
   });
@@ -68,7 +68,7 @@ export function useGetCategory(id: number) {
       if (id) {
         const { result } = await categoryFindOne(id);
         return toCategory(result);
-      } return null
+      } return null;
     },
     staleTime: 0,
   });

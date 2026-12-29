@@ -4,17 +4,17 @@ import { Sparkles } from "lucide-react";
 import { getBlogs } from "@/services/blog";
 import { getTags } from "@/services/tag";
 import { BlogList } from "@/components/blog/BlogList";
-import { SkeletonListBlog } from "@/components/blog/skeleton/BlogListSkeleton";
+import { BlogListSkeleton } from "@/components/blog/skeleton/BlogListSkeleton";
 
 
-const MatchingCotent = async () => {
+const MatchingContent = async () => {
   const { items } = await getBlogs();
-  return <BlogList blogs={items} />
-}
+  return <BlogList blogs={items} />;
+};
 
 const TagsDisplay = async () => {
   const displayedTags = (await getTags()).slice(0, 3);
-  
+
   return (
     <div className="flex gap-2">
       {displayedTags.map((tag) => (
@@ -26,8 +26,8 @@ const TagsDisplay = async () => {
         </span>
       ))}
     </div>
-  )
-}
+  );
+};
 
 export default function MatchingBlogsFeature() {
 
@@ -48,9 +48,9 @@ export default function MatchingBlogsFeature() {
           <TagsDisplay />
         </Suspense>
       </div>
-      <Suspense fallback={<SkeletonListBlog />}>
-        <MatchingCotent />
+      <Suspense fallback={<BlogListSkeleton />}>
+        <MatchingContent />
       </Suspense>
     </>
-  )
+  );
 }

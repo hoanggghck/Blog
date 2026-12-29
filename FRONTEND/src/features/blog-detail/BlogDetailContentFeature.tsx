@@ -1,14 +1,14 @@
-'use client'
-import { Calendar, HeartIcon, Share2 } from "lucide-react"
+"use client";
+import { Calendar, HeartIcon, Share2 } from "lucide-react";
 
 import type { BlogDetailType } from "@/types";
 
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { convertDate } from "@/utils";
 import { useCreateReaction, useGetReactionsByBlog, useGetUserHasReactionBlog, useRemoveReaction } from "@/hooks/reaction/useReaction";
 import { useDialog } from "@/provider/dialog-login-provider";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/commons/UserAvatar";
 
 export default function BlogDetailContentFeature({ blog } : { blog: BlogDetailType }) {
   const createReaction = useCreateReaction();
@@ -18,15 +18,15 @@ export default function BlogDetailContentFeature({ blog } : { blog: BlogDetailTy
   const { data: isReact } = useGetUserHasReactionBlog(blog.id);
   const { data: count } = useGetReactionsByBlog(blog.id);
 
-  const handleLikeBlog = async () => {
+  const handleLikeBlog = () => {
     openDialog(() => {
       if (isReact) {
         removeReaction.mutate(blog.id);
       } else {
         createReaction.mutate(blog.id);
       }
-    })
-  }
+    });
+  };
 
   return (
     <>
@@ -45,10 +45,7 @@ export default function BlogDetailContentFeature({ blog } : { blog: BlogDetailTy
         </h1>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Avatar className="w-12 h-12">
-              <AvatarImage src={blog.author.avatar} alt={blog.author.name} />
-              <AvatarFallback>{blog.author.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-            </Avatar>
+            <UserAvatar name={blog.author.name} src={blog.author.avatar} className="w-12 h-12" />
             <div>
               <p className="font-semibold text-foreground">{blog.author.name}</p>
             </div>
@@ -75,13 +72,10 @@ export default function BlogDetailContentFeature({ blog } : { blog: BlogDetailTy
       <div className="prose prose-lg max-w-none mb-12" dangerouslySetInnerHTML={{ __html: blog.content }}></div>
       <div className="bg-card border rounded-xl p-6 mb-8">
         <div className="flex items-center gap-4">
-          <Avatar className="w-16 h-16">
-            <AvatarImage src={blog.author.avatar} alt={blog.author.name} />
-            <AvatarFallback>{blog.author.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-          </Avatar>
+          <UserAvatar name={blog.author.name} src={blog.author.avatar} className="w-16 h-16" />
           <h3 className="text-xl font-bold text-foreground">{blog.author.name}</h3>
         </div>
       </div>
     </>
-  )
+  );
 }

@@ -1,9 +1,9 @@
-"use client"
-import { zodResolver } from "@hookform/resolvers/zod"
+"use client";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import z from "zod";
-import { Label } from "@radix-ui/react-label"
-import { useForm } from "react-hook-form"
+import { Label } from "@radix-ui/react-label";
+import { useForm } from "react-hook-form";
 
 import type { TagFormType } from "@/types";
 
@@ -14,13 +14,13 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateTag, useGetTag, useUpdateTag } from "@/hooks/tag/useTag";
 
-const categorySchema = z.object({
+const tagSchema = z.object({
   name: z.string().min(1, "Tên không được để trống"),
   slug: z.string().max(30, "Mô tả phải nhiều nhất nhất 30 ký tự").min(1, ("Mô tả không được để trống")),
   description: z.string().optional(),
@@ -37,34 +37,32 @@ export default function DialogTag({
   isUpdate?: boolean,
   selectedId?: number
 }) {
-  const { data: categoryData, isLoading } = useGetTag(selectedId);
-  
+  const { data: tagData } = useGetTag(selectedId);
+
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<TagFormType>({
-    resolver: zodResolver(categorySchema),
+    resolver: zodResolver(tagSchema),
     mode: "onChange",
   });
-  const createCategory = useCreateTag(() => setActive(false));
-  const updateCategory = useUpdateTag(() => setActive(false));
-  // Hooks
+  const createTag = useCreateTag(() => setActive(false));
+  const updateTag = useUpdateTag(() => setActive(false));
   useEffect(() => {
-    if (isUpdate && categoryData) {
-      reset(categoryData);
+    if (isUpdate && tagData) {
+      reset(tagData);
     }
-  }, [isUpdate, categoryData, reset]);
-  // Methods
+  }, [isUpdate, tagData, reset]);
   const onSubmit = (data: TagFormType) => {
     if (isUpdate) {
-      updateCategory.mutate({p: {...data}, id: selectedId});
+      updateTag.mutate({p: {...data}, id: selectedId});
     } else {
-      createCategory.mutate(data);
+      createTag.mutate(data);
     }
   };
-  
+
   return (
     <>
       <Dialog open={active} onOpenChange={setActive}>
@@ -131,5 +129,5 @@ export default function DialogTag({
         </DialogContent>
       </Dialog>
     </>
-  )
+  );
 }

@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import _ from "lodash";
@@ -19,7 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import logo from "@/assets/logo.png";
+import { Logo } from "@/components/commons/Logo";
 import { useAuthenStore } from "@/stores/useAuthenStore";
 import { useLogout } from "@/hooks/auth/useAuth";
 import { useDialog } from "@/provider/dialog-login-provider";
@@ -29,26 +28,15 @@ import { ROLES } from "@/const/enum";
 export default function DesktopPart({navItems = []}: {navItems: Record<string, string>[]}) {
   const { user } = useAuthenStore();
   const { textColor } = getSeason();
-  const logoutMution = useLogout();
-  const logoutHandle = () => {
-    logoutMution.mutate();
-  }
+  const logout = useLogout();
   const router = useRouter();
   const { openDialog } = useDialog();
-  const isAdmin = user.role?.id === ROLES.ADMIN
-  
+  const isAdmin = user.role?.id === ROLES.ADMIN;
+
   return (
     <>
       <Link href="/" className="flex items-center gap-2">
-        <div className="bg-purple-600 p-1.5 rounded-full flex items-center justify-center">
-          <Image
-            src={logo}
-            alt="BlogTechnology Logo"
-            width={28}
-            height={28}
-            className="rounded"
-          />
-        </div>
+        <Logo size={28} className="p-1.5" />
         <span className={`text-xl font-bold ${textColor}`}>
           BlogTechnology
         </span>
@@ -60,12 +48,12 @@ export default function DesktopPart({navItems = []}: {navItems: Record<string, s
               <NavigationMenuItem key={index}>
                 <Link
                   href={ele.href}
-                  className={`text-sm font-medium hover:text-purple-600 ${textColor}`}
+                  className={`text-sm font-medium hover:text-primary ${textColor}`}
                 >
                   {ele.label}
                 </Link>
               </NavigationMenuItem>
-            )
+            );
           })}
         </NavigationMenuList>
       </NavigationMenu>
@@ -89,7 +77,7 @@ export default function DesktopPart({navItems = []}: {navItems: Record<string, s
                 </DropdownMenuItem>
                 }
                 <DropdownMenuItem asChild>
-                  <a className="cursor-pointer" onClick={logoutHandle}>
+                  <a className="cursor-pointer" onClick={() => logout.mutate()}>
                     Đăng xuất
                   </a>
                 </DropdownMenuItem>
@@ -106,13 +94,13 @@ export default function DesktopPart({navItems = []}: {navItems: Record<string, s
             )}
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button 
-          className="hidden md:flex bg-purple-600 hover:bg-purple-700 text-white cursor-pointer" 
+        <Button
+          className="hidden md:flex bg-purple-600 hover:bg-purple-700 text-white cursor-pointer"
           onClick={() => openDialog(() => router.push("/blog/create"))}
         >
           Viết bài
         </Button>
       </div>
     </>
-  )
+  );
 }

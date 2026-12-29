@@ -1,13 +1,13 @@
-import { Geist, Geist_Mono } from "next/font/google"
-import { Toaster } from 'react-hot-toast'
+import { Geist, Geist_Mono } from "next/font/google";
+import { Toaster } from "react-hot-toast";
 import NextTopLoader from "nextjs-toploader";
 
 import type { Metadata } from "next";
 
-import DialogLoginProvider from "@/provider/dialog-login-provider"
-import ReactQueryProvider from "@/provider/react-provider"
-import RouterProvider from "@/provider/router-provider"
-import '@/styles/index.css'
+import DialogLoginProvider from "@/provider/dialog-login-provider";
+import ReactQueryProvider from "@/provider/react-provider";
+import RouterProvider from "@/provider/router-provider";
+import "@/styles/index.css";
 
 // No text uses these two yet, so no visitor should have to load them.
 const geistSans = Geist({

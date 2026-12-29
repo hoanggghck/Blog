@@ -1,6 +1,6 @@
-import DashBoardContentFeature from "@/features/dashboard/DashBoardContentFeature"
-import SidebarFeature from "@/features/dashboard/SidebarFeature"
-import { DashboardProvider } from "@/provider/dashboard-provider"
+import DashBoardContentFeature from "@/features/dashboard/DashBoardContentFeature";
+import SidebarFeature from "@/features/dashboard/SidebarFeature";
+import { DashboardProvider } from "@/provider/dashboard-provider";
 
 export default function Dashboard() {
   return (

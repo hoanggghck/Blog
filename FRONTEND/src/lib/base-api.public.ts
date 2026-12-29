@@ -2,16 +2,16 @@ import axios, {
   AxiosInstance,
   AxiosRequestConfig,
   AxiosResponse,
-} from 'axios';
+} from "axios";
 
-import { BACKEND_URL } from '@/lib/backend-url';
+import { BACKEND_URL } from "@/lib/backend-url";
 
 export class BaseApiService {
   private static instance: BaseApiService;
   protected client: AxiosInstance;
-  constructor(headers: Record<string, string> = { 'Content-Type': 'application/json' }) {
+  constructor(headers: Record<string, string> = { "Content-Type": "application/json" }) {
     this.client = axios.create({
-      baseURL: typeof window === 'undefined' ? BACKEND_URL : '/api',
+      baseURL: typeof window === "undefined" ? BACKEND_URL : "/api",
       headers: {
         ...headers,
         "Cache-Control": "no-cache",

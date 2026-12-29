@@ -1,0 +1,111 @@
+{
+  "src/components/auth/LoginOptions.tsx": {
+    "blog/brand-color": {
+      "count": 3
+    }
+  },
+  "src/components/blog/ThumbnailInput.tsx": {
+    "blog/clickable-element": {
+      "count": 1
+    },
+    "blog/next-image": {
+      "count": 1
+    }
+  },
+  "src/components/commons/PagePagination.tsx": {
+    "blog/brand-color": {
+      "count": 1
+    }
+  },
+  "src/components/filter/FilterBlockSkeleton.tsx": {
+    "blog/brand-color": {
+      "count": 2
+    }
+  },
+  "src/components/membership/PricingCard.tsx": {
+    "blog/brand-color": {
+      "count": 4
+    }
+  },
+  "src/features/auth/LoginFeature.tsx": {
+    "blog/brand-color": {
+      "count": 1
+    }
+  },
+  "src/features/auth/RegisterFeature.tsx": {
+    "blog/brand-color": {
+      "count": 1
+    }
+  },
+  "src/features/blog-create/CreateBlogFeature.tsx": {
+    "blog/brand-color": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/features/blog-detail/BlogDetailContentFeature.tsx": {
+    "blog/next-image": {
+      "count": 1
+    }
+  },
+  "src/features/blog/FilterBlogFeature.tsx": {
+    "blog/brand-color": {
+      "count": 2
+    }
+  },
+  "src/features/dashboard/category/CategoryTableFeature.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/features/dashboard/statistics/StatisticsFeature.tsx": {
+    "blog/brand-color": {
+      "count": 5
+    }
+  },
+  "src/features/dashboard/user/UserTableFeature.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/features/home/FilterHomeFeature.tsx": {
+    "blog/brand-color": {
+      "count": 2
+    }
+  },
+  "src/features/home/HotBlogsFeature.tsx": {
+    "blog/brand-color": {
+      "count": 1
+    }
+  },
+  "src/features/home/MatchingBlogsFeature.tsx": {
+    "blog/brand-color": {
+      "count": 1
+    }
+  },
+  "src/features/home/TrendingBlogsFeature.tsx": {
+    "blog/brand-color": {
+      "count": 1
+    }
+  },
+  "src/layouts/footer/index.tsx": {
+    "blog/brand-color": {
+      "count": 1
+    }
+  },
+  "src/layouts/header/DesktopPart.tsx": {
+    "blog/brand-color": {
+      "count": 1
+    },
+    "blog/clickable-element": {
+      "count": 1
+    }
+  },
+  "src/layouts/header/MobilePart.tsx": {
+    "blog/brand-color": {
+      "count": 2
+    }
+  }
+}

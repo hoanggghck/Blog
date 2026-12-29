@@ -26,8 +26,8 @@ export function useCreateTag(onSuccessCallback?: () => void) {
     mutationFn: async (p: TagFormType) => await tagCreate(toTagBody(p)),
     onSuccess: async (res) => {
       const { message } = res;
-      toast.success(message ?? '');
-      queryClient.invalidateQueries({ queryKey: ['tags'] });
+      toast.success(message ?? "");
+      queryClient.invalidateQueries({ queryKey: ["tags"] });
       if (onSuccessCallback) onSuccessCallback();
     },
     onError: (err: AxiosError<{ message: string }>) => toastError(err, "Tạo thẻ thất bại"),
@@ -40,9 +40,9 @@ export function useUpdateTag(onSuccessCallback?: () => void) {
     mutationFn: async ({p, id}: {p: TagFormType, id: number}) => await tagUpdate(id, toTagBody(p)),
     onSuccess: async (res, { id }) => {
       const { message } = res;
-      toast.success(message ?? '');
-      queryClient.invalidateQueries({ queryKey: ['tags'] });
-      queryClient.invalidateQueries({ queryKey: ['tag', id] });
+      toast.success(message ?? "");
+      queryClient.invalidateQueries({ queryKey: ["tags"] });
+      queryClient.invalidateQueries({ queryKey: ["tag", id] });
       if (onSuccessCallback) onSuccessCallback();
     },
     onError: (err: AxiosError<{ message: string }>) => toastError(err, "Cập nhật thẻ thất bại"),
@@ -55,8 +55,8 @@ export function useRemoveTag() {
     mutationFn: async (p: number) => await tagRemove(p),
     onSuccess: async (res) => {
       const { message } = res;
-      toast.success(message ?? '');
-      queryClient.invalidateQueries({ queryKey: ['tags'] });
+      toast.success(message ?? "");
+      queryClient.invalidateQueries({ queryKey: ["tags"] });
     },
     onError: (err: AxiosError<{ message: string }>) => toastError(err, "Xóa thẻ thất bại"),
   });
@@ -69,7 +69,7 @@ export function useGetTag(id: number) {
       if (id) {
         const { result } = await tagFindOne(id);
         return toTag(result);
-      } return null
+      } return null;
     },
     staleTime: 0,
     refetchOnWindowFocus: false,

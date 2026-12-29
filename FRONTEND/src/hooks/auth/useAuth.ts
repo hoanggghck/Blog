@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { useRouter } from 'next/navigation';
+import { useRouter } from "next/navigation";
 
 import type { AxiosError } from "axios";
 import type { UserInfoType } from "@/types";
@@ -22,16 +22,12 @@ const startSession = ({ accessToken }: LoginResponseType) => {
 };
 
 export function useLogin() {
-  const router = useRouter();
   return useMutation({
     mutationFn: async (p: LoginType) => await authLogin(toLoginBody(p)),
     onSuccess: async (res) => {
-    const { result, message } = res;
-    toast.success(message ?? '');
-    if (result) {
-      startSession(toTokens(result));
-      router.back()
-    }
+      const { result, message } = res;
+      toast.success(message ?? "");
+      if (result) startSession(toTokens(result));
     },
     onError: (err: AxiosError<{ message: string }>) => {
       toast.error(err.response?.data?.message ?? "Đăng nhập thất bại");
@@ -40,23 +36,22 @@ export function useLogin() {
 }
 
 export function useRegister() {
-    const router = useRouter();
+  const router = useRouter();
 
-    return useMutation({
-        mutationFn: async (payload: RegisterType) => await authRegister(toRegisterBody(payload)),
-        onSuccess: async (res) => {
-            const { result, message } = res;
-            toast.success(message ?? '');
-            if (result) {
-                startSession(toTokens(result));
-                router.push('/');
-            }
-        },
-        onError: (err: any) => {
-            const res = err.response
-            toast.error(res.data.message || "Đăng ký thất bại");
-        },
-    });
+  return useMutation({
+    mutationFn: async (payload: RegisterType) => await authRegister(toRegisterBody(payload)),
+    onSuccess: async (res) => {
+      const { result, message } = res;
+      toast.success(message ?? "");
+      if (result) {
+        startSession(toTokens(result));
+        router.push("/");
+      }
+    },
+    onError: (err: AxiosError<{ message: string }>) => {
+      toast.error(err.response?.data?.message ?? "Đăng ký thất bại");
+    },
+  });
 }
 
 export function useAuthGoogle() {
@@ -66,7 +61,7 @@ export function useAuthGoogle() {
     onSuccess: ({ result, message }) => {
       toast.success(message);
       startSession(toTokens(result));
-      router.push('/');
+      router.push("/");
     },
     onError: (err: AxiosError<{ message: string }>) => {
       toast.error(err.response?.data?.message ?? "Đăng nhập Google thất bại");
@@ -77,20 +72,20 @@ export function useAuthGoogle() {
 export function useLogout() {
   const router = useRouter();
   const { clearUser } = useAuthenStore();
-    return useMutation({
-        mutationFn: async () => {
-            await waitForRenewal();
-            return await authLogout();
-        },
-        onSuccess: (res) => {
-            toast.success(res.message);
-            clearUser();
-            // A page that needs a login must not stay open.
-            router.refresh();
-        },
-        // Only the backend can remove the cookies, so the user is still signed in.
-        onError: (err: AxiosError<{ message: string }>) => toastError(err, 'Đăng xuất thất bại, vui lòng thử lại'),
-    });
+  return useMutation({
+    mutationFn: async () => {
+      await waitForRenewal();
+      return await authLogout();
+    },
+    onSuccess: (res) => {
+      toast.success(res.message);
+      clearUser();
+      // A page that needs a login must not stay open.
+      router.refresh();
+    },
+    // Only the backend can remove the cookies, so the user is still signed in.
+    onError: (err: AxiosError<{ message: string }>) => toastError(err, "Đăng xuất thất bại, vui lòng thử lại"),
+  });
 }
 
 export const useGetUser = () => {
@@ -105,6 +100,6 @@ export const useGetUser = () => {
     enabled: hasSession(),
     retry: false,
     staleTime: 5 * 60 * 1000,
-    gcTime: 5 * 60 * 1000,  
+    gcTime: 5 * 60 * 1000,
   });
-}
+};

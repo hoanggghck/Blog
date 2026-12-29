@@ -1,12 +1,12 @@
-import Header from "@/layouts/header"
-import UserHydrator from '@/app/(full)/UserHydrator'
-import Footer from "@/layouts/footer"
+import Header from "@/layouts/header";
+import UserHydrator from "@/app/(full)/UserHydrator";
+import Footer from "@/layouts/footer";
 
 export async function generateMetadata() {
   return {
-    title: 'Trang chủ',
-    description: 'Mô tả trang chủ',
-   
+    title: "Trang chủ",
+    description: "Mô tả trang chủ",
+
   };
 }
 export default async function RootLayout({

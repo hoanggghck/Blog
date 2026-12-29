@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Edit, Trash } from "lucide-react";
 
-import type { CategoryType } from "@/types";
+import type { TagType } from "@/types";
 
 import { LoadingSpinner } from "@/components/commons/LoadingSpinner";
 import { Button } from "@/components/ui/button";
@@ -14,24 +14,22 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ConfirmDialog } from "@/components/dialog/DialogConfirm";
+import { DialogConfirm } from "@/components/dialog/DialogConfirm";
 import { useGetTags, useRemoveTag } from "@/hooks/tag/useTag";
 import DialogTag from "./DialogTag";
 
-export default function CategoryTable() {
-  // Define
+export default function TagTableFeature() {
   const [active, setActive] = useState<boolean>(false);
   const [isUpdate, setIsUpdate] = useState<boolean>(false);
   const [open, setOpen] = useState<boolean>(false);
   const [selectedId, setSelectedId] = useState<number>(0);
   const { data, isLoading, isError } = useGetTags();
-  const tags: CategoryType[] = data ?? [];
-  const removeCategory = useRemoveTag();
-  // Methods
+  const tags: TagType[] = data ?? [];
+  const removeTag = useRemoveTag();
 
   const handleConfirm = () => {
     if (selectedId) {
-      removeCategory.mutate(selectedId);
+      removeTag.mutate(selectedId);
       setSelectedId(0);
     }
   };
@@ -39,7 +37,7 @@ export default function CategoryTable() {
     setActive(true);
     setSelectedId(id);
     setIsUpdate(isUpdate);
-  }
+  };
   const handleDeleteClick = (id: number) => {
     setSelectedId(id);
     setOpen(true);
@@ -73,23 +71,25 @@ export default function CategoryTable() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {tags.map((cat) => (
-              <TableRow key={cat.id}>
-                <TableCell>{cat.name}</TableCell>
-                <TableCell>{cat.slug}</TableCell>
-                <TableCell>{cat.description}</TableCell>
+            {tags.map((tag) => (
+              <TableRow key={tag.id}>
+                <TableCell>{tag.name}</TableCell>
+                <TableCell>{tag.slug}</TableCell>
+                <TableCell>{tag.description}</TableCell>
                 <TableCell className="flex gap-2">
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => handleOpenDialog(cat.id, true)}
+                    aria-label="Sửa thẻ"
+                    onClick={() => handleOpenDialog(tag.id, true)}
                   >
                     <Edit />
                   </Button>
                   <Button
                     variant="destructive"
                     size="sm"
-                    onClick={() => handleDeleteClick(cat.id)}
+                    aria-label="Xóa thẻ"
+                    onClick={() => handleDeleteClick(tag.id)}
                   >
                     <Trash />
                   </Button>
@@ -105,7 +105,7 @@ export default function CategoryTable() {
         isUpdate={isUpdate}
         selectedId={selectedId}
       />
-      <ConfirmDialog
+      <DialogConfirm
         open={open}
         onOpenChange={setOpen}
         onConfirm={handleConfirm}

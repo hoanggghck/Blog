@@ -1,4 +1,5 @@
 import type { BlogType } from "@/types";
+
 import BlogCard from "./BlogCard";
 
 interface BlogListProps {
@@ -16,9 +17,9 @@ export function BlogList({ blogs }: BlogListProps) {
 
   return (
     <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
-      {blogs.map((post) => ( 
+      {blogs.map((post) => (
         <BlogCard post={post} key={post.id} />
       ))}
     </div>
-  )
+  );
 }

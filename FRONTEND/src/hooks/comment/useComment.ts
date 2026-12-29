@@ -1,23 +1,23 @@
-import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
 import type { AxiosError } from "axios";
 import type { CommentType } from "@/types/comment";
 
 import { commentCreate, commentGetCommentsByBlogId } from "@/apis/comment";
-import { queryClient } from "@/lib/react-query";
 import { toastError } from "@/lib/toast-error";
 import { toComment, toCommentBody } from "@/mappers/comment";
 import { toPage } from "@/mappers/common";
 
 export function useCreateComment() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (p: CommentType) => {
-      return await commentCreate(toCommentBody(p))
+      return await commentCreate(toCommentBody(p));
     },
-    onSuccess: (_res) => {
-      toast.success(_res.message);
-      queryClient.invalidateQueries({ queryKey: ['comment'] });
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.invalidateQueries({ queryKey: ["comment"] });
     },
     onError: (err: AxiosError<{ message: string }>) => toastError(err, "Gửi bình luận thất bại"),
   });

@@ -16,17 +16,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useCategories, useRemoveCategory } from "@/hooks/category/useCategory";
-import { ConfirmDialog } from "@/components/dialog/DialogConfirm";
+import { DialogConfirm } from "@/components/dialog/DialogConfirm";
 
 export default function CategoryTableFeature() {
-  // Define
   const [active, setActive] = useState<boolean>(false);
   const [open, setOpen] = useState<boolean>(false);
   const [selectedId, setSelectedId] = useState<number>(0);
   const { data, isLoading, isError } = useCategories();
   const categories: CategoryType[] = data ?? [];
   const removeCategory = useRemoveCategory();
-  // Methods
 
   const handleConfirm = () => {
     if (selectedId) {
@@ -37,7 +35,7 @@ export default function CategoryTableFeature() {
   const handleOpenDialog = (id: number) => {
     setActive(true);
     setSelectedId(id);
-  }
+  };
   const handleDeleteClick = (id: number) => {
     setSelectedId(id);
     setOpen(true);
@@ -58,7 +56,7 @@ export default function CategoryTableFeature() {
       </div>
       {isLoading ? (
         <LoadingSpinner />
-      ): (
+      ) : (
         <Table className="table-auto w-full">
           <TableHeader className="block">
             <TableRow className="flex w-full">
@@ -78,6 +76,7 @@ export default function CategoryTableFeature() {
                   <Button
                     variant="outline"
                     size="sm"
+                    aria-label="Sửa danh mục"
                     onClick={() => handleOpenDialog(cat.id)}
                   >
                     <Edit />
@@ -85,6 +84,7 @@ export default function CategoryTableFeature() {
                   <Button
                     variant="destructive"
                     size="sm"
+                    aria-label="Xóa danh mục"
                     onClick={() => handleDeleteClick(cat.id)}
                   >
                     <Trash />
@@ -102,7 +102,7 @@ export default function CategoryTableFeature() {
           selectedId={selectedId}
         />
       }
-      <ConfirmDialog
+      <DialogConfirm
         open={open}
         onOpenChange={setOpen}
         onConfirm={handleConfirm}

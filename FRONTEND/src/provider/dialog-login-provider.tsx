@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 
-import { RequestLoginDialog } from "@/components/dialog/DialogRequestLogin";
+import { DialogRequestLogin } from "@/components/dialog/DialogRequestLogin";
 import { hasSession } from "@/lib/session";
 
 type ConfirmCallback = () => void | Promise<void>; 
@@ -33,25 +33,25 @@ export default function DialogLoginProvider({
       return;
     } else {
       confirmRef.current = callback;
-      setIsOpen(true)
+      setIsOpen(true);
     }
   };
 
   const closeDialog = () => {
     confirmRef.current = null;
     setIsOpen(false);
-  }
+  };
 
   useEffect(() => {
     if (!isOpen) {
       confirmRef.current = null;
     }
-  }, [isOpen])
+  }, [isOpen]);
 
   return (
     <DialogContext.Provider value={{ openDialog, closeDialog }}>
       {children}
-      <RequestLoginDialog isOpen={isOpen} onClose={closeDialog} />
+      <DialogRequestLogin isOpen={isOpen} onClose={closeDialog} />
     </DialogContext.Provider>
   );
 }

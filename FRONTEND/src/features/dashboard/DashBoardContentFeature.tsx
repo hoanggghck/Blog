@@ -1,4 +1,4 @@
-'use client'
+"use client";
 import UserTableFeature from "./user/UserTableFeature";
 import CategoryTableFeature from "./category/CategoryTableFeature";
 import BlogTableFeature from "./blog/BlogTableFeature";

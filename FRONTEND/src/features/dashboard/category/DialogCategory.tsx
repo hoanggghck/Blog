@@ -1,11 +1,11 @@
-"use client"
-import { zodResolver } from "@hookform/resolvers/zod"
+"use client";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import z from "zod";
-import { Label } from "@radix-ui/react-label"
-import { useForm } from "react-hook-form"
+import { Label } from "@radix-ui/react-label";
+import { useForm } from "react-hook-form";
 
-import type { CategoryFormType } from "@/types"
+import type { CategoryFormType } from "@/types";
 
 import {
   Dialog,
@@ -14,9 +14,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateCategory, useGetCategory, useUpdateCategory } from "@/hooks/category/useCategory";
 
@@ -36,7 +36,7 @@ export default function DialogCategory({
   selectedId: number
 }) {
   const { data: categoryData } = useGetCategory(selectedId);
-  
+
   const {
     register,
     handleSubmit,
@@ -48,13 +48,11 @@ export default function DialogCategory({
   });
   const createCategory = useCreateCategory(() => setActive(false));
   const updateCategory = useUpdateCategory(() => setActive(false));
-  // Hooks
   useEffect(() => {
     if (categoryData) {
       reset(categoryData);
     }
   }, [categoryData, reset]);
-  // Methods
   const onSubmit = (data: CategoryFormType) => {
     if (selectedId) {
       updateCategory.mutate({p: {...data}, id: selectedId});
@@ -62,7 +60,7 @@ export default function DialogCategory({
       createCategory.mutate(data);
     }
   };
-  
+
   return (
     <>
       <Dialog open={active} onOpenChange={setActive}>
@@ -129,5 +127,5 @@ export default function DialogCategory({
         </DialogContent>
       </Dialog>
     </>
-  )
+  );
 }

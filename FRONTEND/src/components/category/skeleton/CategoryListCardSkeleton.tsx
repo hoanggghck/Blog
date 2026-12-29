@@ -28,7 +28,7 @@ function CategoryCardSkeleton() {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 export function CategoryListCardSkeleton() {

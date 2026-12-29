@@ -6,8 +6,8 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }: PageProps) {
-  const { id } = await params
-  const postId = parseInt(id.split('-').pop()!, 10)
+  const { id } = await params;
+  const postId = parseInt(id.split("-").pop()!, 10);
   const blog = await getBlogDetail(postId);
 
   if (!blog) return {};
@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: PageProps) {
   };
 }
 export default async function Blog({ params }: PageProps) {
-  const { id } = await params
-  const postId = parseInt(id.split('-').pop()!, 10)
+  const { id } = await params;
+  const postId = parseInt(id.split("-").pop()!, 10);
   const blog = await getBlogDetail(postId);
 
   if (!blog) return <p>Không có dữ liệu hiển thị</p>;

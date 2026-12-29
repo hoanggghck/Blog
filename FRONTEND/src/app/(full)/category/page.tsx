@@ -3,13 +3,13 @@ import { Badge } from "@/components/ui/badge";
 import { getCategoryBlogs } from "@/services/blog";
 
 // Rendered per request: a static page needs the API during the build and keeps showing the posts of that day.
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   return {
-    title: 'Danh sách danh mục bài viết',
-    description: 'Mô tả danh sách danh mục bài viết',
-   
+    title: "Danh sách danh mục bài viết",
+    description: "Mô tả danh sách danh mục bài viết",
+
   };
 }
 export default async function Category() {
@@ -29,6 +29,6 @@ export default async function Category() {
         ))}
       </div>
     </>
-  )
-  
+  );
+
 }

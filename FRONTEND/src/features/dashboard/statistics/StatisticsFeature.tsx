@@ -1,9 +1,10 @@
 "use client";
 import { FileText, BookOpen, PenLine, TrendingUp, Users } from "lucide-react";
 
-// ---------------------------------------------------------------------------
-// Mock data — replace with real API calls when backend is ready
-// ---------------------------------------------------------------------------
+import { CategoryBar } from "@/components/statistics/CategoryBar";
+import { StatCard } from "@/components/statistics/StatCard";
+
+// Sample numbers: the API has no statistics yet.
 const MOCK_STATS = {
   total: 128,
   published: 95,
@@ -65,55 +66,6 @@ const MOCK_STATS = {
     },
   ],
 };
-// ---------------------------------------------------------------------------
-
-function StatCard({
-  label,
-  value,
-  icon,
-  color,
-}: {
-  label: string;
-  value: number;
-  icon: React.ReactNode;
-  color: string;
-}) {
-  return (
-    <div className="bg-white rounded-xl border shadow-sm p-5 flex items-center gap-4">
-      <div className={`p-3 rounded-lg ${color}`}>{icon}</div>
-      <div>
-        <p className="text-sm text-gray-500">{label}</p>
-        <p className="text-2xl font-bold text-gray-800">{value}</p>
-      </div>
-    </div>
-  );
-}
-
-function CategoryBar({
-  name,
-  count,
-  max,
-  color,
-}: {
-  name: string;
-  count: number;
-  max: number;
-  color?: string;
-}) {
-  const pct = max > 0 ? Math.round((count / max) * 100) : 0;
-  return (
-    <div className="flex items-center gap-3">
-      <span className="w-28 text-sm text-gray-600 truncate text-right">{name}</span>
-      <div className="flex-1 bg-gray-100 rounded-full h-3 overflow-hidden">
-        <div
-          className="h-3 rounded-full transition-all duration-500"
-          style={{ width: `${pct}%`, backgroundColor: color || "#6366f1" }}
-        />
-      </div>
-      <span className="w-6 text-sm font-medium text-gray-700 text-right">{count}</span>
-    </div>
-  );
-}
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("vi-VN", {
@@ -133,7 +85,6 @@ export default function StatisticsFeature() {
     <div className="space-y-6">
       <h2 className="text-xl font-semibold text-gray-800">Thống kê bài viết</h2>
 
-      {/* Summary cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard
           label="Tổng bài viết"
@@ -156,7 +107,6 @@ export default function StatisticsFeature() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Category distribution */}
         <div className="bg-white rounded-xl border shadow-sm p-5">
           <div className="flex items-center gap-2 mb-4">
             <TrendingUp className="w-4 h-4 text-indigo-500" />
@@ -175,7 +125,6 @@ export default function StatisticsFeature() {
           </div>
         </div>
 
-        {/* Top authors */}
         <div className="bg-white rounded-xl border shadow-sm p-5">
           <div className="flex items-center gap-2 mb-4">
             <Users className="w-4 h-4 text-indigo-500" />
@@ -195,7 +144,6 @@ export default function StatisticsFeature() {
         </div>
       </div>
 
-      {/* Recent posts */}
       <div className="bg-white rounded-xl border shadow-sm p-5">
         <h3 className="font-semibold text-gray-700 mb-4">Bài viết mới (7 ngày qua)</h3>
         <table className="w-full text-sm">

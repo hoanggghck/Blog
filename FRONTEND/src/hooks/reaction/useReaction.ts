@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { AxiosError } from "axios";
 
@@ -8,30 +8,32 @@ import {
   reactionHadReaction,
   reactionRemoveReaction,
 } from "@/apis/reaction";
-import { queryClient } from "@/lib/react-query";
 import { toastError } from "@/lib/toast-error";
 import { useAuthenStore } from "@/stores/useAuthenStore";
 
 export function useCreateReaction() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (blogId: number) => {
-      return await reactionAddReaction(blogId)
+      return await reactionAddReaction(blogId);
     },
     onSuccess: (_res, blogId) => {
-      queryClient.invalidateQueries({ queryKey: ['reactionsLiked', blogId] });
-      queryClient.invalidateQueries({ queryKey: ['hasReaction', blogId] });
+      queryClient.invalidateQueries({ queryKey: ["reactionsLiked", blogId] });
+      queryClient.invalidateQueries({ queryKey: ["hasReaction", blogId] });
     },
     onError: (err: AxiosError<{ message: string }>) => toastError(err, "Thích bài viết thất bại"),
   });
 }
+
 export function useRemoveReaction() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (blogId: number) => {
-      return await reactionRemoveReaction(blogId)
+      return await reactionRemoveReaction(blogId);
     },
     onSuccess: (_res, blogId) => {
-      queryClient.invalidateQueries({ queryKey: ['reactionsLiked', blogId] });
-      queryClient.invalidateQueries({ queryKey: ['hasReaction', blogId] });
+      queryClient.invalidateQueries({ queryKey: ["reactionsLiked", blogId] });
+      queryClient.invalidateQueries({ queryKey: ["hasReaction", blogId] });
     },
     onError: (err: AxiosError<{ message: string }>) => toastError(err, "Bỏ thích bài viết thất bại"),
   });
@@ -46,7 +48,7 @@ export const useGetUserHasReactionBlog = (id: number) => {
     retry: false,
     staleTime: Infinity,
   });
-}
+};
 
 export const useGetReactionsByBlog = (id: number) => {
   return useQuery<number, Error>({
@@ -57,4 +59,4 @@ export const useGetReactionsByBlog = (id: number) => {
     retry: false,
     staleTime: Infinity,
   });
-}
+};

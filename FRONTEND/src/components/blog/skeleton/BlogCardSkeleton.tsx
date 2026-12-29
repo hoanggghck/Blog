@@ -16,5 +16,5 @@ export function BlogCardSkeleton() {
         </div>
       </article>
     </div>
-  )
+  );
 }
