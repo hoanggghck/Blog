@@ -58,7 +58,7 @@ Model: `app/(full)/blog/page.tsx` with `features/blog/`.
 1. The page awaits `searchParams`, fetches the first result on the server and passes it down.
 2. The feature holds the filters. Changing a filter resets the page to 1, and typing is debounced.
 3. The list hook receives the server result as `initialData`, only while the filters still equal the first ones.
-4. Render paging with `PaginationCommon` from `components/commons/PagePagination.tsx`.
+4. Render paging with `PagePagination` from `components/commons/PagePagination.tsx`.
 
 ## Add a page
 
