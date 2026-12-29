@@ -1,5 +1,6 @@
 # Local notes, not for the public repository
 /docs/OPTIMIZATION_PLAN.md
+/docs/CONVENTION_AUDIT.md
 
 # Personal Claude Code files
 /.claude/settings.local.json

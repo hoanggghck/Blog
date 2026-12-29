@@ -7,7 +7,17 @@
       "Read(./FRONTEND/.env.local)",
       "Edit(./BACKEND/.env)",
       "Edit(./FRONTEND/.env)",
-      "Edit(./FRONTEND/.env.local)"
+      "Edit(./FRONTEND/.env.local)",
+      "Bash(gh pr merge*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push origin main*)",
+      "Bash(git push origin HEAD:main*)",
+      "PowerShell(gh pr merge*)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push origin main*)",
+      "PowerShell(git push origin HEAD:main*)"
     ],
     "ask": [
       "Bash(npm run seed*)",
